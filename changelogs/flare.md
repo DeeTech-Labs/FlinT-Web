@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **FlinT Desktop** are documented here.
+All notable changes to **Flint Flare** are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Application versions in `CMakeLists.txt` aim to follow

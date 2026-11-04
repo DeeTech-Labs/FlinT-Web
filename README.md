@@ -1,6 +1,6 @@
 # FlinT Web
 
-The shared website for **FlinT Spark**, **FlinT OS** and **FlinT Desktop**, by DeeTech Labs.
+The shared website for **FlinT Spark**, **FlinT OS** and **Flint Flare**, by DeeTech Labs.
 Extracted from [FlinT OS](https://github.com/DeeTech-Labs/FlinT-OS/tree/main/site).
 The firmware and companion remain in their own repositories.
 
@@ -9,8 +9,8 @@ The firmware and companion remain in their own repositories.
 - `index.html` — ecosystem overview
 - `spark.html` — device and hardware documentation
 - `os.html` — firmware and developer overview
-- `desktop.html` — companion, supported features and availability
-- `changelog.html` / `desktop-changelog.html` — product release histories
+- `flare.html` — companion, supported features and availability
+- `changelog.html` / `flare-changelog.html` — product release histories
 
 ## Preview and validation
 

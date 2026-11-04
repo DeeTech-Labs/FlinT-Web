@@ -7,7 +7,7 @@ from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parent
 PRODUCTS = (("os", "FlinT-OS", "changelog.data.js"),
-            ("desktop", "FlinT-Desktop", "desktop-changelog.data.js"))
+            ("flare", "Flint-Flare", "flare-changelog.data.js"))
 
 
 def main():
