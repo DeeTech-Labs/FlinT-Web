@@ -1,6 +1,75 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="340" viewBox="0 0 1280 340" role="img" aria-labelledby="title desc">
-<title id="title">FlinT Web</title><desc id="desc">Your entry point to the FlinT ecosystem.</desc>
-<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#171b20"/><stop offset="1" stop-color="#24201d"/></linearGradient><radialGradient id="glow"><stop stop-color="#f57a32" stop-opacity=".18"/><stop offset="1" stop-color="#f57a32" stop-opacity="0"/></radialGradient><linearGradient id="disc" x2="1" y2="1"><stop stop-color="#322b25"/><stop offset="1" stop-color="#1d1c1b"/></linearGradient><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" fill="none" stroke="#fff" stroke-opacity=".025"/></pattern><clipPath id="clip"><rect x="1" y="1" width="1278" height="338" rx="20"/></clipPath></defs>
-<g clip-path="url(#clip)"><rect width="1280" height="340" fill="url(#bg)"/><rect width="1280" height="340" fill="url(#grid)"/><ellipse cx="1040" cy="145" rx="370" ry="320" fill="url(#glow)"/><path d="M64 63h28" stroke="#ff873e" stroke-width="3"/>
-<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif"><text x="108" y="68" fill="#c8ad98" font-size="12" font-weight="600" letter-spacing="3">ECOSYSTEM / WEB</text><text x="61" y="159" fill="#faf5ee" font-size="62" font-weight="700" letter-spacing="-2">FlinT Web</text><text x="64" y="207" fill="#c5bcb2" font-size="23">Your entry point to the FlinT ecosystem.</text><text x="64" y="283" fill="#8e8a85" font-size="13" letter-spacing="1">FLINT ECOSYSTEM</text><text x="245" y="283" fill="#a7a09a" font-size="13">/</text><text x="265" y="283" fill="#c6b8aa" font-size="13">by DeeTech Labs</text><rect x="882" y="72" width="244" height="177" rx="14" fill="url(#disc)" stroke="#65503f"/><path d="M882 106h244" stroke="#514236"/><circle cx="902" cy="89" r="3" fill="#ff8c48"/><path d="M920 89h89" stroke="#786352" stroke-width="3" stroke-linecap="round"/><rect x="904" y="126" width="94" height="101" rx="6" fill="#3a2b20"/><path d="M1020 137h82m-82 16h58" stroke="#aa9078" stroke-width="4" stroke-linecap="round"/><rect x="1020" y="182" width="83" height="33" rx="5" fill="#ff8c48"/><text x="1008" y="303" text-anchor="middle" fill="#b9a38f" font-size="11" letter-spacing="3">SPARK · OS · FLARE</text></g></g><rect x=".5" y=".5" width="1279" height="339" rx="20" stroke="#69625c" stroke-opacity=".35" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 1120 560" role="img" aria-labelledby="title desc">
+<title id="title">FlinT Web</title>
+<desc id="desc">Your guide to FlinT. Original graphite-and-amber schematic.</desc>
+<defs>
+ <clipPath id="frame"><rect width="1120" height="560" rx="34"/></clipPath>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" stroke="#94827d" stroke-opacity=".17" fill="none"/><circle cx="0" cy="0" r="2" fill="#a39188" fill-opacity=".4"/></pattern>
+ <linearGradient id="slate" x2=".95" y2=".75"><stop stop-color="#0c0e14"/><stop offset=".57" stop-color="#211c1f"/><stop offset="1" stop-color="#151419"/></linearGradient>
+ <radialGradient id="heat"><stop stop-color="#ff6825" stop-opacity=".73"/><stop offset=".57" stop-color="#a0381a" stop-opacity=".3"/><stop offset="1" stop-color="#1e1418" stop-opacity="0"/></radialGradient>
+ <linearGradient id="ink" x2="0" y2="1"><stop stop-color="#4b4b53"/><stop offset=".14" stop-color="#1a191f"/><stop offset=".7" stop-color="#100e13"/><stop offset="1" stop-color="#32313a"/></linearGradient>
+ <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#46434d"/><stop offset=".13" stop-color="#121318"/><stop offset=".68" stop-color="#08090b"/><stop offset="1" stop-color="#383039"/></linearGradient>
+ <linearGradient id="screen" x2="0" y2="1"><stop stop-color="#180f22"/><stop offset=".53" stop-color="#a1392c"/><stop offset="1" stop-color="#ff9441"/></linearGradient>
+ <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe0a3"/><stop offset=".53" stop-color="#ffa463"/><stop offset="1" stop-color="#ff6a36"/></linearGradient>
+ <linearGradient id="signal"><stop stop-color="#ff6f26" stop-opacity="0"/><stop offset=".52" stop-color="#ff7033" stop-opacity=".28"/><stop offset="1" stop-color="#ffbb82" stop-opacity=".8"/></linearGradient>
+ <pattern id="phosphor" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h4" stroke="#080811" stroke-opacity=".35"/></pattern>
+ <path id="mark" d="M0-32l6 19 18-9-10 18 18 4-18 6 10 18-18-10-6 18-6-18-18 10 10-18-18-6 18-4-10-18 18 9z"/>
+ <clipPath id="s"><rect x="24" y="24" width="236" height="196" rx="23"/></clipPath>
+ <g id="device">
+  <path d="M40-2h209q45 0 54 38l9 179q3 52-43 55H73q-46 0-49-43L20 58Z" fill="url(#ink)" stroke="#8d6b57" stroke-width="2"/>
+  <rect width="285" height="264" x="0" y="0" rx="38" fill="url(#glass)" stroke="#ba8f72" stroke-width="2.5"/>
+  <rect width="271" height="251" x="7" y="7" rx="32" fill="none" stroke="#716063" stroke-opacity=".66"/>
+  <g clip-path="url(#s)">
+   <rect x="24" y="24" width="236" height="196" fill="url(#screen)"/>
+   <path d="M40 48h2m31 3h1m21-15h2m137 19h1m-29 5h3m-41-15h1m47 45h2m-168-4h1" stroke="#ffe0c0" stroke-opacity=".65"/>
+   <circle cx="143" cy="159" r="35" fill="#fff0a0"/>
+   <path d="m24 136 46 23 29 9 15 9 23 6 33-7 36-18 54-18v80H24z" fill="#c65025"/>
+   <path d="m24 154 31 14 44 15-18 6 35 8 32 4 15-4 43-5-23-6 77-28v64H24z" fill="#612737"/>
+   <path d="m112 187 70-5-15 6-28 2 49 2-33 3-36 1 54 3-36 7h-31l-38-7 61-4-37-2z" fill="#ffb351"/>
+   <path d="m24 166 25 15 51 16 22 13 33 1 25-10 80-25v44H24z" fill="#191421"/>
+   <rect x="24" y="24" width="236" height="196" fill="url(#phosphor)"/>
+  </g>
+  <rect x="23" y="23" width="238" height="198" rx="23" stroke="#06070b" stroke-width="2" fill="none"/>
+  <text x="142" y="106" text-anchor="middle" fill="#fff5da" font-size="61" font-weight="750" letter-spacing="-3">10:08</text>
+  <text x="143" y="125" text-anchor="middle" fill="#ffe1bf" font-size="9" letter-spacing="3">FLINT / SPARK</text>
+  <text x="144" y="245" text-anchor="middle" fill="#dfa887" font-size="13" font-weight="700">FlinT</text>
+ </g>
+</defs>
+<g clip-path="url(#frame)" font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif">
+ <rect width="1120" height="560" fill="url(#slate)"/>
+<rect x="564" width="556" height="560" fill="url(#grid)"/>
+<ellipse cx="876" cy="345" rx="420" ry="320" fill="url(#heat)"/>
+<g fill="none">
+ <path d="M21 506h1087M21 496h1087M590 0v558" stroke="#82605b" stroke-opacity=".32"/>
+ <g stroke="url(#signal)" stroke-width="1.35"><path d="M60 449C401 490 481 470 657 337S913 454 1170 154"/><path d="M60 456C401 496 481 476 657 345S913 462 1170 170"/><path d="M60 463C401 502 481 482 657 353S913 470 1170 186"/><path d="M60 470C401 508 481 488 657 361S913 478 1170 202"/><path d="M60 477C401 514 481 494 657 369S913 486 1170 218"/><path d="M60 484C401 520 481 500 657 377S913 494 1170 234"/><path d="M60 491C401 526 481 506 657 385S913 502 1170 250"/><path d="M60 498C401 532 481 512 657 393S913 510 1170 266"/><path d="M60 505C401 538 481 518 657 401S913 518 1170 282"/><path d="M60 512C401 544 481 524 657 409S913 526 1170 298"/><path d="M60 519C401 550 481 530 657 417S913 534 1170 314"/><path d="M60 526C401 556 481 536 657 425S913 542 1170 330"/><path d="M60 533C401 562 481 542 657 433S913 550 1170 346"/><path d="M60 540C401 568 481 548 657 441S913 558 1170 362"/><path d="M60 547C401 574 481 554 657 449S913 566 1170 378"/></g>
+</g>
+ <use href="#mark" transform="translate(77 96) scale(.8)" fill="url(#copper)"/>
+ <text x="117" y="105" fill="#ffb181" font-family="monospace" font-size="23" letter-spacing="1.3">PRODUCT SHOWCASE / WEB</text>
+ <text x="49" y="250" fill="#fff6ef" font-size="86" font-weight="760" letter-spacing="-5">FlinT Web</text>
+ <text x="54" y="312" fill="#e3c0af" font-size="35" font-weight="540" letter-spacing="-.7">Your guide to FlinT</text>
+ <rect x="57" y="368" width="77" height="5" rx="2" fill="url(#copper)"/>
+ <rect x="147" y="368" width="14" height="5" rx="2" fill="#ff9562" opacity=".55"/>
+ <rect x="169" y="368" width="14" height="5" rx="2" fill="#ff9562" opacity=".3"/>
+ <g transform="translate(649 104) rotate(-7 205 140)">
+  <rect x="0" y="13" width="405" height="298" rx="20" fill="#101014" stroke="#b27055" stroke-width="2"/>
+  <rect width="405" height="298" rx="19" fill="#1d191f" stroke="#bc9379" stroke-width="2"/>
+  <rect x="9" y="9" width="388" height="38" rx="12" fill="#312830"/>
+  <circle cx="27" cy="28" r="4" fill="#ff9d5b"/><circle cx="42" cy="28" r="4" fill="#ae7e62"/><circle cx="57" cy="28" r="4" fill="#74646a"/>
+  <rect x="76" y="19" width="213" height="18" rx="5" fill="#1a181d"/>
+  <text x="88" y="32" fill="#e9d3c7" font-family="monospace" font-size="10">flint.deetech.ru</text>
+  <path d="M26 81h118m-118 36h131" stroke="#f4e7dd" stroke-width="12" stroke-linecap="round"/>
+  <path d="M26 146h119m-119 13h82m-82 13h99" stroke="#c2a89b" stroke-width="4" stroke-linecap="round"/>
+  <rect x="24" y="194" width="110" height="24" rx="6" fill="url(#copper)"/>
+  <use href="#device" transform="translate(210 59) scale(.46)"/>
+  <rect x="203" y="196" width="152" height="23" rx="7" fill="#2d2125" stroke="#704d40"/>
+  <path d="M254 200v15m50-15v15" stroke="#704d40"/>
+  <path d="M212 208h31m21 0h30m19 0h31" stroke="#ffa163" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M22 241h361" stroke="#69535a"/>
+  <rect x="22" y="255" width="82" height="25" rx="6" fill="#2c232a" stroke="#76564d"/><use href="#mark" transform="translate(37 268) scale(.17)" fill="#ff9862"/><path d="M50 268h38" stroke="#be9d8f" stroke-width="2.5"/><rect x="114" y="255" width="82" height="25" rx="6" fill="#2c232a" stroke="#76564d"/><use href="#mark" transform="translate(129 268) scale(.17)" fill="#ff9862"/><path d="M142 268h38" stroke="#be9d8f" stroke-width="2.5"/><rect x="206" y="255" width="82" height="25" rx="6" fill="#2c232a" stroke="#76564d"/><use href="#mark" transform="translate(221 268) scale(.17)" fill="#ff9862"/><path d="M234 268h38" stroke="#be9d8f" stroke-width="2.5"/><rect x="298" y="255" width="82" height="25" rx="6" fill="#2c232a" stroke="#76564d"/><use href="#mark" transform="translate(313 268) scale(.17)" fill="#ff9862"/><path d="M326 268h38" stroke="#be9d8f" stroke-width="2.5"/>
+</g>
+<path d="M828 396v48h-85m125-43v69h115m-74-72v17h185" stroke="#ff9962" stroke-opacity=".62" stroke-dasharray="4 7" fill="none"/>
+<g fill="#ffa865"><circle cx="743" cy="444" r="5"/><circle cx="983" cy="470" r="5"/><circle cx="1094" cy="415" r="5"/></g>
+ <text x="57" y="523" fill="#ffd1ab" font-family="monospace" font-size="17" letter-spacing="1.3">SPARK  /  OS  /  FLARE  /  IGNITE</text>
+ <text x="1061" y="524" fill="#ffd1ab" text-anchor="end" font-family="monospace" font-size="17" letter-spacing="1.3">WEBSITE CONCEPT</text>
+</g>
+<rect x="1" y="1" width="1118" height="558" rx="34" fill="none" stroke="#766157" stroke-width="2"/>
 </svg>

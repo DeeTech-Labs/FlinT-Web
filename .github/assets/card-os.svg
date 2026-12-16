@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="396" height="144" viewBox="0 0 396 144" aria-hidden="true">
+  <defs>
+  <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#191921"/><stop offset="1" stop-color="#392622"/></linearGradient>
+  <linearGradient id="hot" x2="1" y2="1"><stop stop-color="#ffe7a6"/><stop offset=".53" stop-color="#ffa464"/><stop offset="1" stop-color="#ff772f"/></linearGradient>
+</defs>
+  <rect x="1" y="1" width="394" height="142" rx="20" fill="url(#bg)" stroke="#896456" stroke-width="2"/>
+  <path d="M273 17h80l25 25v82h-87l-28-29V38Z" fill="#321e24" stroke="#6f514d"/>
+  <path d="M268 34h-49l-12 13h-18m166 72 10 10h26M247 83h19m-18 22h28" stroke="#d5805d" stroke-opacity=".55" fill="none" stroke-dasharray="2 5"/>
+  <g transform="translate(244 13) scale(.91)"><path d="m92 35 51 21v28l-52 28-55-25V58z" fill="#372b31" stroke="#e39468"/><path d="m92 51 49 19v13l-50 24-53-23V72" fill="#382729"/><path d="m92 14 52 23-52 23-55-23Z" fill="#7d4433" stroke="#ffad73"/><path d="m92 28 24 10-24 10-23-10Z" fill="url(#hot)"/><path d="M37 87v15l54 23 50-22V90" stroke="#a8745b" fill="none"/></g>
+  <text x="23" y="39" font-family="monospace" font-size="14" letter-spacing="1.5" fill="#ffb27d">02</text>
+  <text x="21" y="80" font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif" font-size="33" letter-spacing="-1.8" font-weight="750" fill="#fff1e5">FlinT OS</text>
+  <text x="23" y="113" font-family="monospace" font-size="13.5" letter-spacing=".5" fill="#ffc19b">ESP-IDF / FIRMWARE</text>
+  <path d="M363 22h12v12m-14 2 14-14" stroke="#ffbb84" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
