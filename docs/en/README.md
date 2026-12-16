@@ -21,15 +21,16 @@
 ---
 
 The shared website for **FlinT Spark**, **FlinT OS** and **Flint Flare**, by DeeTech Labs.
-Extracted from [FlinT OS](https://github.com/DeeTech-Labs/FlinT-OS/tree/main/site).
+Originally extracted from the FlinT OS repository.
 The firmware and companion remain in their own repositories.
 
 ## Pages
 
-- `index.html` — ecosystem overview
+- `index.html` — interactive Spark concept and ecosystem overview
 - `spark.html` — device and hardware documentation
 - `os.html` — firmware and developer overview
 - `flare.html` — companion, supported features and availability
+- `ignite.html` — creating Ignite faces and applications
 - `changelog.html` / `flare-changelog.html` — product release histories
 
 ## Quick start
@@ -41,6 +42,11 @@ python3 -m http.server 8080
 ```
 
 Open http://localhost:8080. No build tools or third-party packages are required.
+
+The browser language selects English or Russian; the header switch saves a local preference.
+Changelogs stay in the source language. Without JavaScript, the English pages, screen
+controls, layer diagrams and direct GitHub changelog links still work. The clock uses
+browser time. PC readings are illustrative; the website never connects to a device.
 
 ## Release histories
 

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 240" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#170e1b"/>
+      <stop offset=".26" stop-color="#762634"/>
+      <stop offset=".45" stop-color="#ff6524"/>
+      <stop offset=".68" stop-color="#ffd670"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fff6b8"/>
+      <stop offset="1" stop-color="#ffaf35"/>
+    </linearGradient>
+    <radialGradient id="haze">
+      <stop stop-color="#ffb31b"/>
+      <stop offset="1" stop-color="#ff7211" stop-opacity="0"/>
+    </radialGradient>
+    <path id="pine" d="M0 0 3-8 1-7 3-11 2-10 4-17 6-10 5-11 7-7 5-8 8 0Z"/>
+    <g id="wood">
+      <use href="#pine" x="1" y="1"/>
+      <use href="#pine" x="6" y="4"/>
+      <use href="#pine" x="10" y="2"/>
+      <use href="#pine" x="16" y="4"/>
+      <use href="#pine" x="20"/>
+      <use href="#pine" x="25" y="3"/>
+      <use href="#pine" x="30" y="1"/>
+      <use href="#pine" x="34" y="4"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h280v240H0z"/>
+  <path stroke="#ffc799" opacity=".8" stroke-linecap="round" d="M30 37h.4m18-17h1m-13 38h.4m55-45h.3m92 2h.2m72 40h.3m-28-26h.7m-12 11h.1m-34-6h1M20 92h.4m227-7h.4m-22-8h1"/>
+  <circle cx="140" cy="148" r="75" fill="url(#haze)"/>
+  <circle cx="140" cy="148" r="38" fill="url(#sun)"/>
+  <path fill="#ffe383" opacity=".34" d="m1 107 86 1-51 1H0zm192 10 27-2 60 1v1zm-43 4 68-1-19 2zm-79 6 62 2H66zm-56-13 93-1-33 2z"/>
+  <path fill="#f28234" d="m0 106 50 17 20 12 15 1 20 8 12-1 19 6 14 1 19-5 9-6 19-5 20-12 12 2 38-12 13-9v137H0Z"/>
+  <path fill="#bc4220" d="m0 95 17 11 10 3 12 10 18 7 17 12 19 3 24 13 15 3 13-3 23 1 34-15 7-1 20-15 16-1 13-10 22-6v133H0Z"/>
+  <path fill="#74202a" d="m0 110 25 11 7 7 16 7 8 8 19 3 12 11 19 4 14 5-30 6H0zm280-11-24 24-10 4-23 9-18 18-9 1-29 9-7 1 28 8h92Z"/>
+  <path fill="#ffaf49" d="M53 165h193v75H53z"/>
+  <path fill="#ffe391" d="m120 166 46-1-12 2h-34zm-12 4 39-1 28 1-10 1h-45zm12 3 54 1h-46zm4 6 24-2 16 1-4 1zm15 5 41-1-9 2zm-6 4 17-1 17 1z"/>
+  <path fill="#db4722" d="m76 169 50-2-20 2zm13 5 27-2 19 2h-14zm50 1 70-1-26 3zm-40 4h38l-12 2zm15 4 34-2 16 1zm15 4 21 2-48 1zm18 3h36l6 2zm-22 4 60-1-53 7z"/>
+  <path fill="#511627" d="m0 126 27 12 14 10 25 5 5 4 27 4 16 6-65 2 36 3 33 7 12 1-97 5L0 200zm280 5-13 2-17 8-9 8-20 6-6 5-30 3-24 4 51 1-8 3h-21l-11 2 36 2 72-3Z"/>
+  <g fill="#220f1e">
+    <path d="m0 143 39 16 31 1 19 4 7 2-41 3 37 6 15 5-38 4-69 3zm280-2-39 9-20 12-15 4 45 2-46 8-42 4 18 3 99 4Z"/>
+    <use href="#wood" transform="translate(-4 151) rotate(18) scale(.8)"/>
+    <use href="#wood" transform="translate(26 161) rotate(4) scale(.65)"/>
+    <use href="#wood" transform="translate(211 165) rotate(-17) scale(.7)"/>
+    <use href="#wood" transform="translate(231 159) rotate(-14) scale(1.2)"/>
+  </g>
+  <g fill="#0b0b16">
+    <path d="m0 157 46 21 25 3 14 7 23 1 36 14 11 4-24 3 31 1 35-9 12-4 35-6-81-8 36-2 51-12 30-13v83H0Z"/>
+    <use href="#wood" transform="translate(1 169) rotate(20) scale(1.7)"/>
+    <use href="#wood" transform="translate(49 184) rotate(10)"/>
+    <use href="#wood" transform="translate(86 192) rotate(13) scale(.7)"/>
+    <use href="#wood" transform="translate(208 184) rotate(-8) scale(.86)"/>
+    <use href="#wood" transform="translate(245 178) rotate(-14) scale(1.45)"/>
+    <use href="#pine" transform="translate(11 166) scale(2.6)"/>
+    <use href="#pine" transform="translate(262 172) scale(2.2)"/>
+  </g>
+</svg>

@@ -47,7 +47,7 @@
       const line = raw.trimEnd();
       const linkDef = line.match(/^\[([^\]]+)\]:\s+(\S+)\s*$/);
       if (linkDef) {
-        links[linkDef[1]] = linkDef[2];
+        if (/^https?:\/\//.test(linkDef[2])) links[linkDef[1]] = linkDef[2];
         continue;
       }
 
@@ -124,7 +124,7 @@
     }
 
     parts.push('<ol class="cl-timeline">');
-    data.releases.forEach((rel, idx) => {
+    data.releases.forEach((rel) => {
       const ver = rel.href
         ? `<a class="cl-ver" href="${esc(rel.href)}" rel="noopener noreferrer">${esc(rel.id)}</a>`
         : `<span class="cl-ver">${esc(rel.id)}</span>`;
@@ -133,8 +133,8 @@
         : "";
 
       parts.push(
-        `<li class="cl-release" data-reveal style="--i:${idx}">` +
-          `<div class="cl-release__head">${ver}${date}</div>`
+        `<li class="cl-release">` +
+          `<div class="cl-release__head"><h2>${ver}</h2>${date}</div>`
       );
 
       for (const note of rel.notes) {
@@ -159,22 +159,11 @@
     rootEl.innerHTML = parts.join("");
     rootEl.hidden = false;
     statusEl.hidden = true;
-
-    // Re-run reveal for injected nodes
-    document.dispatchEvent(new CustomEvent("flint:content"));
-  };
-
-  const fail = (msg) => {
-    statusEl.textContent = msg;
-    statusEl.classList.add("is-error");
   };
 
   const md = window.__FLINT_CHANGELOG_MD__;
   if (typeof md === "string" && md.trim()) {
-    render(parseChangelog(md));
-  } else {
-    fail(
-      "Changelog data missing. Run: python3 site/sync_changelog.py"
-    );
+    const parsed = parseChangelog(md);
+    if (parsed.releases.length) render(parsed);
   }
 })();

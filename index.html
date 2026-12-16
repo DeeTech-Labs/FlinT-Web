@@ -1,31 +1,163 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>FlinT — Spark, OS & Flare</title>
-    <meta
-      name="description"
-      content="Meet the FlinT ecosystem: Spark devices, FlinT OS firmware and the Flare companion."
-    />
-    <meta name="theme-color" content="#0a0a0a" />
-    <link rel="icon" href="./assets/FlinT_logo.png" type="image/png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <div class="atmosphere" aria-hidden="true">
-      <canvas class="atmosphere__field" id="signal-field"></canvas>
-      <div class="atmosphere__grid"></div>
-      <div class="atmosphere__spark"></div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-ru="FlinT Spark · Программируемые настольные часы">FlinT Spark · A programmable desk clock</title>
+  <meta name="description" content="Meet the FlinT Spark desk clock. Try different screens, explore FlinT OS and Flare, and build your first Ignite app." data-description-ru="Настольные часы FlinT Spark. Попробуй разные экраны, познакомься с FlinT OS и Flare и собери своё первое приложение Ignite.">
+  <meta name="theme-color" content="#0d0d0e">
+  <link rel="icon" href="./assets/FlinT_logo.webp" type="image/webp">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-ru="К содержанию">Skip to content</a>
+  <header class="mast">
+    <div class="wrap bar">
+      <a class="brand" href="./index.html"><svg aria-hidden="true" class="icon icon-star"><use href="./assets/icons.svg#star"></use></svg>FlinT</a>
+      <nav id="nav" aria-label="Navigation" data-label-ru="Навигация">
+        <a href="./index.html" aria-current="page" data-ru="Главная">Home</a>
+        <a href="./spark.html">Spark</a>
+        <a href="./os.html">FlinT OS</a>
+        <a href="./flare.html">Flare</a>
+        <a href="./ignite.html">Ignite</a>
+        <a href="./changelog.html" data-ru="Обновления">Changelog</a>
+      </nav>
+      <div class="utilities">
+        <button type="button" id="language" hidden lang="ru" aria-label="RU: Переключить на русский">RU</button>
+        <a class="github" href="https://github.com/DeeTech-Labs"><span>GitHub</span><svg aria-hidden="true" class="icon icon-out"><use href="./assets/icons.svg#out"></use></svg></a>
+        <button type="button" id="menu" hidden aria-expanded="false" aria-controls="nav" aria-label="Menu" data-label-ru="Меню"><svg aria-hidden="true" class="icon icon-menu"><use href="./assets/icons.svg#menu"></use></svg><svg aria-hidden="true" class="icon icon-close"><use href="./assets/icons.svg#close"></use></svg></button>
+      </div>
     </div>
+  </header>
 
-    <div class="scroll-progress" aria-hidden="true"><span></span></div>
-    <div class="cursor-glow" aria-hidden="true"></div>
+  <main id="main">
+    <section class="hero home">
+      <div class="wrap split">
+        <div class="pitch">
+          <p class="eyebrow" data-ru="Программируемые настольные часы">Programmable desk clock</p>
+          <h1>FlinT <em>Spark</em></h1>
+          <p class="lead" data-ru="Время, нагрузка на компьютер или твоё приложение. Выбирай, что показывать на маленьком экране рядом с монитором.">A clock when you need the time. A tiny display for PC stats, custom faces and apps you write yourself.</p>
+          <div class="actions"><a class="button" href="./spark.html"><span data-ru="О Spark">Meet Spark</span><svg aria-hidden="true" class="icon icon-arrow"><use href="./assets/icons.svg#arrow"></use></svg></a><a class="text-link" href="#ecosystem"><span data-ru="Экосистема">Explore FlinT</span><svg aria-hidden="true" class="icon icon-arrow"><use href="./assets/icons.svg#arrow"></use></svg></a></div>
+        </div>
+        <fieldset class="demo">
+          <legend class="sr" data-ru="Выберите демонстрационный экран Spark">Try a Spark display concept</legend>
+          <input class="sr" name="face" type="radio" id="dusk" checked>
+          <input class="sr" name="face" type="radio" id="dial">
+          <input class="sr" name="face" type="radio" id="metrics" aria-describedby="stats-note">
+          <div class="device" aria-hidden="true">
+            <div class="glass">
+              <div class="screen">
+                <div class="face dusk">
+                  <time data-time>10:08</time>
+                  <span data-date>Wed · 16 Dec</span>
+                </div>
+                <div class="face analog">
+                  <div class="dial">
+                    <span>12</span><span>3</span><span>6</span><span>9</span>
+                    <svg aria-hidden="true" class="icon icon-star"><use href="./assets/icons.svg#star"></use></svg>
+                    <i class="hour"></i><i class="minute"></i>
+                  </div>
+                </div>
+                <div class="face metrics">
+                  <div>PC Monitor <time data-time>10:08</time></div>
+                  <span>CPU <b>38%</b></span>
+                  <svg viewBox="0 0 240 50" fill="none" stroke="currentColor" stroke-width="3">
+                    <path d="M0 38h10l6-7 9 4 6-8h8l6-6 7 6h11l12-20 5 29 6-6 6 8h9l5-4h11l8-16 5 10 8-3h10l17-15 11 27 10-8 8 5 13-10 12 4 7-12 6 12h8"/>
+                  </svg>
+                  <span>RAM <b>62%</b></span>
+                  <i></i>
+                </div>
+              </div>
+              <b class="etch">FlinT</b>
+            </div>
+          </div>
+          <div class="modes">
+            <label for="dusk"><svg aria-hidden="true" class="icon icon-sky"><use href="./assets/icons.svg#sky"></use></svg><span data-ru="Закат">Dusk</span></label>
+            <label for="dial"><svg aria-hidden="true" class="icon icon-dial"><use href="./assets/icons.svg#dial"></use></svg><span data-ru="Стрелки">Dial</span></label>
+            <label for="metrics"><svg aria-hidden="true" class="icon icon-graph"><use href="./assets/icons.svg#graph"></use></svg><span data-ru="Нагрузка">PC stats</span></label>
+          </div>
+          <span class="sr" id="stats-note" data-ru="Демонстрация: ЦП 38%, ОЗУ 62%.">Simulated readings: CPU 38%, RAM 62%.</span>
+          <p class="caption">
+            <span class="sample" data-ru="Концепт Spark · примеры экранов">Spark concept · sample screens</span>
+            <span class="simulated" data-ru="Концепт Spark · условные данные CPU и RAM">Spark concept · simulated CPU and RAM</span>
+          </p>
+        </fieldset>
+      </div>
+    </section>
 
-    <nav class="topnav" aria-label="Main navigation"><div class="shell topnav__inner"><a class="topnav__brand" href="./index.html">FlinT <span>by DeeTech Labs</span></a><div class="topnav__links"><a href="./index.html" aria-current="page">Home</a><a href="./spark.html">Spark</a><a href="./os.html">FlinT OS</a><a href="./flare.html">Flare</a><a href="./changelog.html">Changelog</a></div></div></nav><header class="hero"><div class="shell hero__inner"><div class="hero__brand"><img class="hero__mark" src="./assets/FlinT_logo.png" width="280" height="280" alt="FlinT logo" /></div><div class="hero__copy"><p class="hero__eyebrow">DEVICES · FIRMWARE · COMPANION</p><h1 class="hero__title">Small spark.<br/><span>Your world.</span></h1><p class="hero__lede">A device on your desk. Open firmware at its heart. A companion on your computer. Meet FlinT, by DeeTech Labs.</p><div class="hero__cta"><a class="btn btn--primary" href="#ecosystem">Explore FlinT</a><a class="btn btn--ghost" href="./spark.html">Meet Spark</a></div></div></div></header><main><section class="block" id="ecosystem"><div class="shell"><p class="block__label">One ecosystem</p><h2 class="block__title">Made to work together.</h2><div class="product-grid"><a class="product-card" href="./spark.html"><span class="block__label">01 / DEVICE</span><h3>Spark</h3><p>The first FlinT device. A compact display powered by ESP32-S3.</p><span class="product-card__link">Explore Spark ↗</span></a><a class="product-card" href="./os.html"><span class="block__label">02 / FIRMWARE</span><h3>FlinT OS</h3><p>The firmware behind the clock: faces, time, settings and companion connectivity.</p><span class="product-card__link">Explore FlinT OS ↗</span></a><a class="product-card" href="./flare.html"><span class="block__label">03 / COMPANION</span><h3>Flare</h3><p>Connect your device, sync time and make it yours from your computer.</p><span class="product-card__link">Explore Flare ↗</span></a></div></div></section><section class="block"><div class="shell"><div class="block__copy block__copy--wide"><p class="block__label">From desk to desktop</p><h2 class="block__title">Connect. Set up. Make it yours.</h2><p class="block__body">Start with Spark running FlinT OS. Connect over USB, or Bluetooth LE with compatible firmware. Use Flare to sync time, adjust settings and choose a face.</p><div class="hero__cta hero__cta--static"><a class="btn btn--primary" href="./flare.html">Explore Flare</a><a class="btn btn--ghost" href="./os.html">Explore the firmware</a></div></div></div></section></main><footer class="foot"><div class="shell foot__inner"><p class="foot__brand">FlinT · DeeTech Labs</p><p class="foot__meta"><a href="https://github.com/DeeTech-Labs/FlinT-Web">Website source</a> · <a href="https://github.com/DeeTech-Labs">GitHub</a> · <a href="./changelog.html">Release history</a></p></div></footer><script src="./site.js" defer></script></body></html>
+    <dl class="wrap specs">
+      <div>
+        <dt><svg aria-hidden="true" class="icon icon-chip"><use href="./assets/icons.svg#chip"></use></svg><span data-ru="Плата">Board</span></dt>
+        <dd>ESP32-S3</dd>
+      </div>
+      <div>
+        <dt><svg aria-hidden="true" class="icon icon-panel"><use href="./assets/icons.svg#panel"></use></svg><span data-ru="Дисплей">Display</span></dt>
+        <dd>ST7789 · 280 × 240</dd>
+      </div>
+      <div>
+        <dt><svg aria-hidden="true" class="icon icon-link"><use href="./assets/icons.svg#link"></use></svg><span data-ru="Подключение">Connection</span></dt>
+        <dd>USB / Bluetooth LE</dd>
+      </div>
+      <div>
+        <dt><svg aria-hidden="true" class="icon icon-box"><use href="./assets/icons.svg#box"></use></svg><span data-ru="Приложения">Apps</span></dt>
+        <dd>Ignite · .ignit</dd>
+      </div>
+    </dl>
+
+    <section class="wrap section" id="ecosystem">
+      <header>
+        <p class="eyebrow" data-ru="Экосистема">The ecosystem</p>
+        <h2 data-ru="От платы до приложения.">From board to app.</h2>
+      </header>
+      <div class="products">
+        <a href="./spark.html">
+          <img src="./assets/spark.svg" alt="" width="520" height="430" loading="lazy">
+          <div>
+            <p class="kicker" data-ru="Устройство">Hardware</p>
+            <h3>Spark<svg aria-hidden="true" class="icon icon-arrow"><use href="./assets/icons.svg#arrow"></use></svg></h3>
+            <p data-ru="Посмотри, как устроены дисплей и плата.">Explore the display and board behind the clock.</p>
+          </div>
+        </a>
+        <a href="./os.html">
+          <img src="./assets/os.svg" alt="" width="520" height="430" loading="lazy">
+          <div>
+            <p class="kicker" data-ru="Прошивка">Firmware</p>
+            <h3>FlinT OS<svg aria-hidden="true" class="icon icon-arrow"><use href="./assets/icons.svg#arrow"></use></svg></h3>
+            <p data-ru="Собери прошивку, которая ведёт отсчёт времени и запускает приложения.">Build the firmware that keeps time and runs your apps.</p>
+          </div>
+        </a>
+        <a href="./flare.html">
+          <img src="./assets/flare.svg" alt="" width="520" height="430" loading="lazy">
+          <div>
+            <p class="kicker" data-ru="Компаньон">Companion</p>
+            <h3>Flare<svg aria-hidden="true" class="icon icon-arrow"><use href="./assets/icons.svg#arrow"></use></svg></h3>
+            <p data-ru="Синхронизируй часы, ставь приложения и управляй их доступом с компьютера.">Sync the clock, install apps and manage access from your computer.</p>
+          </div>
+        </a>
+        <a href="./ignite.html">
+          <img src="./assets/ignite.svg" alt="" width="520" height="430" loading="lazy">
+          <div>
+            <p class="kicker" data-ru="Разработка">Developer tools</p>
+            <h3>Ignite<svg aria-hidden="true" class="icon icon-arrow"><use href="./assets/icons.svg#arrow"></use></svg></h3>
+            <p data-ru="Собери свой циферблат или приложение в пакет для Spark.">Turn your own clock face or app into a package for Spark.</p>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="wrap cta">
+      <p class="eyebrow" data-ru="Начни с Flare">Start with Flare</p>
+      <h2 data-ru="Ещё нет платы?">No hardware yet?</h2>
+      <div class="actions"><a class="button" href="./flare.html#simulator"><span data-ru="О симуляторе">Try the simulator</span><svg aria-hidden="true" class="icon icon-arrow"><use href="./assets/icons.svg#arrow"></use></svg></a><a class="text-link" href="./ignite.html"><span data-ru="Создать приложение">Build an app</span><svg aria-hidden="true" class="icon icon-arrow"><use href="./assets/icons.svg#arrow"></use></svg></a></div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <a class="brand" href="./index.html"><svg aria-hidden="true" class="icon icon-star"><use href="./assets/icons.svg#star"></use></svg>FlinT</a>
+    <span>DeeTech Labs</span>
+    <a class="text-link" href="https://github.com/DeeTech-Labs/FlinT-Web"><span data-ru="Код сайта">Website source</span><svg aria-hidden="true" class="icon icon-out"><use href="./assets/icons.svg#out"></use></svg></a>
+    <a class="text-link" href="https://github.com/DeeTech-Labs/FlinT-Web/blob/main/docs/en/LICENSING.md"><span data-ru="Лицензии">Licensing</span><svg aria-hidden="true" class="icon icon-out"><use href="./assets/icons.svg#out"></use></svg></a>
+  </footer>
+</body>
+</html>

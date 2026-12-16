@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 430" fill="none">
+  <defs>
+    <linearGradient id="metal" x2=".95" y2=".2">
+      <stop stop-color="#656569"/><stop offset=".46" stop-color="#363639"/><stop offset=".5" stop-color="#676568"/><stop offset=".54" stop-color="#272629"/><stop offset="1" stop-color="#121215"/>
+    </linearGradient>
+    <linearGradient id="plane" x2=".9" y2=".6">
+      <stop stop-color="#626369"/><stop offset=".55" stop-color="#373639"/><stop offset="1" stop-color="#1b1c20"/>
+    </linearGradient>
+    <linearGradient id="heat" x2=".7" y2=".5">
+      <stop stop-color="#ffe0a3"/><stop offset=".46" stop-color="#ff9147"/><stop offset="1" stop-color="#ff4c13"/>
+    </linearGradient>
+    <path id="star" d="m0-58 9 36 32-19-19 32 36 9-36 9 19 32L9 22 0 58l-9-36-32 19 19-32-36-9 36-9-19-32 32 19Z"/>
+
+    <g id="plate">
+      <path d="M74 0v15q0 6 9 10l167 76q10 5 20 0l167-76q9-4 9-10V0Z" fill="url(#metal)" stroke="#79767a"/>
+      <path d="M83-10 250-86q10-5 20 0l167 76q20 10 0 20L270 86q-10 5-20 0L83 10Q64 0 83-10Z" fill="url(#plane)" stroke="#908f94" stroke-width="1.3"/>
+    </g>
+    <path id="pane" d="m98 0 162-74L422 0 260 74Z"/>
+    <g id="pill"><rect width="10" height="7" rx="1" fill="#ffb760"/></g>
+    <g id="edge">
+      <use href="#pill"/><use href="#pill" x="18"/><use href="#pill" x="36"/><use href="#pill" x="54"/><use href="#pill" x="72"/>
+      <use href="#pill" x="90"/><use href="#pill" x="108"/><use href="#pill" x="126"/><use href="#pill" x="144"/><use href="#pill" x="162"/>
+    </g>
+  </defs>
+  <g id="board"><use href="#plate" y="292"/>
+  <use href="#pane" y="292" fill="#1b1b1f" stroke="#868082"/>
+  <g transform="matrix(.92 .42 -.92 .42 260 213)">
+    <use href="#edge" x="8" y="4"/>
+    <use href="#edge" x="8" y="175"/>
+    <path stroke="#d67936" stroke-width="2" d="M8 80h40l12-12h26V0m20 0v80l17 17h57m0 17h-74v67m-20 0v-35l-45-45H8m0 13h25l16 16v50m73-2v-41h56M8 64h30l26-26V0m60 0v57l20 20h36m-7-72v55h-16l-14-14V4M23 172v-37"/>
+    <rect x="52" y="48" width="84" height="84" fill="#0b0b0d" stroke="#38393a" stroke-width="5"/>
+    <path stroke="#bebcbf" stroke-width="3" d="M54 41h80m-80 98h80M45 50v80m98-80v80" stroke-dasharray="3 4"/>
+    <text x="94" y="97" font-family="monospace" text-anchor="middle" fill="#e0deda" font-size="18">S3</text>
+  </g></g>
+  <g id="connections">
+  <path d="M80 127v160m360-160v160M260 211v63" stroke="#ff8a41" stroke-width="1.4" stroke-dasharray="4 6"/>
+  <path d="M235 188v44l25 13 25-13v-44" fill="#bf4616" stroke="#f87127" stroke-width="3"/>
+  <path d="M246 196v32l14 7 14-7v-32" stroke="#ffbb59" stroke-width="2"/>
+  </g>
+  <g id="display">
+  <use href="#plate" y="120"/>
+  <use href="#pane" y="120" fill="#101013" stroke="#ff8b42" stroke-width="2"/>
+  <g transform="matrix(.94 .43 -.94 .43 260 120)">
+    <rect x="-80" y="-80" width="160" height="160" rx="11" fill="url(#heat)"/>
+    <text text-anchor="middle" font-family="sans-serif" letter-spacing="-4" font-weight="700" font-size="57" fill="#141416" y="13">10:08</text>
+    <path stroke="#141416" stroke-width="3" d="M-32 39h64"/>
+  </g>
+  </g>
+</svg>

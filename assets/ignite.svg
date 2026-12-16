@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 430" fill="none">
+  <defs>
+    <linearGradient id="metal" x2=".95" y2=".2">
+      <stop stop-color="#656569"/><stop offset=".46" stop-color="#363639"/><stop offset=".5" stop-color="#676568"/><stop offset=".54" stop-color="#272629"/><stop offset="1" stop-color="#121215"/>
+    </linearGradient>
+    <linearGradient id="plane" x2=".9" y2=".6">
+      <stop stop-color="#626369"/><stop offset=".55" stop-color="#373639"/><stop offset="1" stop-color="#1b1c20"/>
+    </linearGradient>
+    <linearGradient id="heat" x2=".7" y2=".5">
+      <stop stop-color="#ffe0a3"/><stop offset=".46" stop-color="#ff9147"/><stop offset="1" stop-color="#ff4c13"/>
+    </linearGradient>
+    <path id="star" d="m0-58 9 36 32-19-19 32 36 9-36 9 19 32L9 22 0 58l-9-36-32 19 19-32-36-9 36-9-19-32 32 19Z"/>
+    <g id="file">
+      <path d="M0 0h94l28 28v102H0Z" fill="url(#plane)" stroke="#99999c" stroke-width="2"/>
+      <path d="M94 0v28h28M22 48h62M22 65h77M22 82h49" stroke="#c7c6cd" stroke-width="4"/>
+    </g>
+  </defs>
+  <path d="M95 175 260 98l165 77-165 77Z" fill="#1a191a" stroke="#a7a6a6" stroke-width="2"/>
+  <path d="M95 175 260 98l-44-52L51 123Zm330 0L260 98l44-52 165 77Z" fill="url(#plane)" stroke="#898788"/>
+  <use href="#file" transform="translate(135 68) rotate(-19)"/>
+  <use href="#file" transform="translate(259 28) rotate(14)"/>
+  <path d="m194 88 121 17-16 119-122-16Z" fill="url(#heat)" stroke="#ffc991" stroke-width="2"/>
+  <use href="#star" transform="translate(243 154) scale(.75)" fill="#1a1619"/>
+  <path d="m95 175 165 77 165-77v145l-165 77-165-77Z" fill="url(#metal)" stroke="#878587" stroke-width="2"/>
+  <path d="M260 252v145" stroke="#989696" stroke-width="2"/>
+  <path d="m95 175 165 77-45 53-165-77Zm330 0-165 77 45 53 165-77Z" fill="url(#plane)" stroke="#b5b2b2" stroke-width="2"/>
+  <text transform="matrix(1 .46 0 1 121 305)" font-family="monospace" fill="#ffaf66" font-size="27" font-weight="700">.ignit</text>
+</svg>
