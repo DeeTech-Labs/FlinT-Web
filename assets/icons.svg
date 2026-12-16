@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="star" viewBox="0 0 36 36" fill="currentColor" stroke="none">
+    <path d="m18 0 2.8 11.4 9.9-6.1-6.1 9.9L36 18l-11.4 2.8 6.1 9.9-9.9-6.1L18 36l-2.8-11.4-9.9 6.1 6.1-9.9L0 18l11.4-2.8-6.1-9.9 9.9 6.1z"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="sky" viewBox="0 0 24 24"><path d="M2 17h20M7 21h10M6 17a6 6 0 0 1 12 0m-6-14v4m-9 1 2 2m16-2-2 2"/></symbol>
+  <symbol id="dial" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="graph" viewBox="0 0 24 24"><path d="M2 12h4l3-8 5 16 3-8h5"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M4 4l16 16M4 20 20 4"/></symbol>
+  <symbol id="chip" viewBox="0 0 24 24">
+    <rect x="4" y="4" width="16" height="16" rx="3"/>
+    <path d="M8 1v3m4-3v3m4-3v3M8 20v3m4-3v3m4-3v3M1 8h3m-3 4h3m-3 4h3M20 8h3m-3 4h3m-3 4h3M9 9h6v6H9z"/>
+  </symbol>
+  <symbol id="panel" viewBox="0 0 24 24">
+    <rect x="2" y="4" width="20" height="16" rx="2"/>
+    <path d="M6 8h4m-4 0v4m12 0v4h-4"/>
+  </symbol>
+  <symbol id="link" viewBox="0 0 24 24">
+    <path d="m10 7 2-2a5 5 0 0 1 7 7l-2 2m-3 3-2 2a5 5 0 0 1-7-7l2-2m1 6 8-8"/>
+  </symbol>
+  <symbol id="box" viewBox="0 0 24 24">
+    <path d="m12 1 10 5v12l-10 5-10-5V6zm0 22V11L2 6m10 5 10-5M7 3.5l10 5"/>
+  </symbol>
+</svg>

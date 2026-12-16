@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" fill="none" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="ink">
+      <stop stop-color="#ef4b13" stop-opacity="0"/>
+      <stop offset=".22" stop-color="#f34f17" stop-opacity=".15"/>
+      <stop offset=".74" stop-color="#ff6820" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#ffae63" stop-opacity=".65"/>
+    </linearGradient>
+    <path id="wave" d="M-20 454C188 464 172 174 494 365S901 605 1260 70"/>
+    <g id="ripple">
+      <use href="#wave"/>
+      <use href="#wave" transform="translate(0 10) scale(1 .983)"/>
+      <use href="#wave" transform="translate(0 20) scale(1 .966)"/>
+      <use href="#wave" transform="translate(0 30) scale(1 .949)"/>
+      <use href="#wave" transform="translate(0 40) scale(1 .932)"/>
+      <use href="#wave" transform="translate(0 50) scale(1 .915)"/>
+    </g>
+  </defs>
+  <g stroke="url(#ink)" stroke-width="1.05">
+    <use href="#ripple"/>
+    <use href="#ripple" transform="translate(0 60) scale(1 .898)"/>
+    <use href="#ripple" transform="translate(0 114) scale(1 .806)"/>
+    <use href="#ripple" transform="translate(0 162) scale(1 .724)"/>
+    <use href="#ripple" transform="translate(0 205) scale(1 .65)"/>
+    <use href="#ripple" transform="translate(0 244) scale(1 .584)"/>
+    <use href="#ripple" transform="translate(0 279) scale(1 .524)"/>
+    <use href="#ripple" transform="translate(0 310) scale(1 .471)"/>
+    <use href="#ripple" transform="translate(0 338) scale(1 .423)"/>
+  </g>
+</svg>
