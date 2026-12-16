@@ -1,11 +1,17 @@
 <p align="center">
-  <img src="../../.github/assets/readme-hero.en.svg" width="1000" alt="FlinT Web: the FlinT ecosystem website">
+  <img src="../../.github/assets/readme-hero.en.svg" width="1120" alt="FlinT Web. Schematic illustration of the interactive Spark showcase">
 </p>
 
 <p align="center">
-  <a href="https://flint.deetech.ru/"><strong>Visit the website</strong></a> ·
-  <a href="../../README.md">Русский</a> ·
-  <a href="https://github.com/DeeTech-Labs">DeeTech Labs</a>
+  <a href="https://flint.deetech.ru/"><img src="../../.github/assets/badge-site.svg" height="35" alt="FlinT website"></a>
+  <a href="https://flint.deetech.ru/ignite.html"><img src="../../.github/assets/badge-docs.svg" height="35" alt="Ignite development guide"></a>
+  <a href="https://github.com/DeeTech-Labs/FlinT-Web"><img src="../../.github/assets/badge-repo.svg" height="35" alt="FlinT Web repository"></a>
+  <a href="../../LICENSE"><img src="../../.github/assets/badge-license.svg" height="35" alt="Apache 2.0 license"></a>
+</p>
+
+<p align="center">
+  <a href="https://flint.deetech.ru/">Visit the website</a> ·
+  <a href="../../README.md">Русский</a> · <a href="https://github.com/DeeTech-Labs">DeeTech Labs</a>
 </p>
 
 # FlinT Web
@@ -16,13 +22,21 @@ The public website for FlinT Spark, FlinT OS, Flint Flare and Ignite. It uses st
 
 Try the example Spark screens on the [home page](https://flint.deetech.ru/). The clock uses browser time and the CPU/RAM readings are simulated; the website never connects to the device. The interface is available in English and Russian. Changelogs stay in their source language.
 
-| Section | What to find there |
-| --- | --- |
-| [FlinT Spark](https://flint.deetech.ru/spark.html) | Hardware, display and first connection. |
-| [FlinT OS](https://flint.deetech.ru/os.html) | Spark firmware and build guide. |
-| [Flint Flare](https://flint.deetech.ru/flare.html) | Desktop companion and simulator. |
-| [Ignite](https://flint.deetech.ru/ignite.html) | Build .ignit packages for clock faces, themes and apps. |
-| [FlinT OS](https://flint.deetech.ru/changelog.html) / [Flare](https://flint.deetech.ru/flare-changelog.html) | Release histories. |
+<p align="center">
+  <a href="https://flint.deetech.ru/spark.html"><img src="../../.github/assets/card-spark.svg" width="396" alt="FlinT Spark"></a>
+  <a href="https://flint.deetech.ru/os.html"><img src="../../.github/assets/card-os.svg" width="396" alt="FlinT OS"></a>
+</p>
+
+<p align="center">
+  <a href="https://flint.deetech.ru/flare.html"><img src="../../.github/assets/card-flare.svg" width="396" alt="Flint Flare"></a>
+  <a href="https://flint.deetech.ru/ignite.html"><img src="../../.github/assets/card-ignite.svg" width="396" alt="Ignite"></a>
+</p>
+
+- [Spark](https://flint.deetech.ru/spark.html): board, display and first connection.
+- [FlinT OS](https://flint.deetech.ru/os.html): Spark firmware and build guide.
+- [Flare](https://flint.deetech.ru/flare.html): desktop companion and simulator.
+- [Ignite](https://flint.deetech.ru/ignite.html): clock faces, themes and apps in `.ignit` format.
+- Release histories: [FlinT OS](https://flint.deetech.ru/changelog.html) · [Flare](https://flint.deetech.ru/flare-changelog.html).
 
 ## Quick start
 
