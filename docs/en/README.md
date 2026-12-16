@@ -1,85 +1,49 @@
 <p align="center">
-  <img src="../../.github/assets/readme-hero.en.svg" alt="FlinT Web — Your entry point to the FlinT ecosystem." width="1280"/>
+  <img src="../../.github/assets/readme-hero.en.svg" width="1000" alt="FlinT Web: the FlinT ecosystem website">
 </p>
 
 <p align="center">
-  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-ff873e?style=flat-square&amp;labelColor=20242a" alt="Apache--2.0"/></a>
-  <img src="https://img.shields.io/badge/status-website-c4b7aa?style=flat-square&amp;labelColor=20242a" alt="website"/>
-  <img src="https://img.shields.io/badge/stack-HTML_%C2%B7_CSS_%C2%B7_JS-c4b7aa?style=flat-square&amp;labelColor=20242a" alt="ECOSYSTEM / WEB"/>
-</p>
-
-<p align="center">
-  <a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="#documentation">Documentation</a> &nbsp; · &nbsp; <a href="#license">License</a> &nbsp; · &nbsp; <a href="#contributors">Contributors</a>
-</p>
-
-<p align="center">
-  <a href="../../README.md">Русская версия</a> &nbsp; / &nbsp;
-  <a href="https://flint.deetech.ru/">Website</a> &nbsp; / &nbsp;
+  <a href="https://flint.deetech.ru/"><strong>Visit the website</strong></a> ·
+  <a href="../../README.md">Русский</a> ·
   <a href="https://github.com/DeeTech-Labs">DeeTech Labs</a>
 </p>
 
----
+# FlinT Web
 
-The shared website for **FlinT Spark**, **FlinT OS** and **Flint Flare**, by DeeTech Labs.
-Originally extracted from the FlinT OS repository.
-The firmware and companion remain in their own repositories.
+The public website for FlinT Spark, FlinT OS, Flint Flare and Ignite. It uses static HTML, CSS and JavaScript with no bundler or third-party packages.
 
 ## Pages
 
-- `index.html` — interactive Spark concept and ecosystem overview
-- `spark.html` — device and hardware documentation
-- `os.html` — firmware and developer overview
-- `flare.html` — companion, supported features and availability
-- `ignite.html` — creating Ignite faces and applications
-- `changelog.html` / `flare-changelog.html` — product release histories
+Try the example Spark screens on the [home page](https://flint.deetech.ru/). The clock uses browser time and the CPU/RAM readings are simulated; the website never connects to the device. The interface is available in English and Russian. Changelogs stay in their source language.
+
+| Section | What to find there |
+| --- | --- |
+| [FlinT Spark](https://flint.deetech.ru/spark.html) | Hardware, display and first connection. |
+| [FlinT OS](https://flint.deetech.ru/os.html) | Spark firmware and build guide. |
+| [Flint Flare](https://flint.deetech.ru/flare.html) | Desktop companion and simulator. |
+| [Ignite](https://flint.deetech.ru/ignite.html) | Build .ignit packages for clock faces, themes and apps. |
+| [FlinT OS](https://flint.deetech.ru/changelog.html) / [Flare](https://flint.deetech.ru/flare-changelog.html) | Release histories. |
 
 ## Quick start
+
+From the repository root, run these commands with Python 3.9 or later:
 
 ```sh
 python3 sync_changelog.py
 python3 tools/check_site.py
-python3 -m http.server 8080
+python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Open http://localhost:8080. No build tools or third-party packages are required.
+Open [localhost:8080](http://localhost:8080/). The default command uses the snapshots in `changelogs/` and does not require a network connection. Run `python3 sync_changelog.py --fetch` to refresh both snapshots from GitHub.
 
-The browser language selects English or Russian; the header switch saves a local preference.
-Changelogs stay in the source language. Without JavaScript, the English pages, screen
-controls, layer diagrams and direct GitHub changelog links still work. The clock uses
-browser time. PC readings are illustrative; the website never connects to a device.
+## Publishing
 
-## Release histories
+[GitHub Actions](../../.github/workflows/pages.yml) deploys the site on pushes to `main`, on a daily schedule or when run manually. Before uploading, the workflow refreshes both changelogs, checks links and assets, and stages the static files.
 
-`changelogs/` contains snapshots from the product repositories; run
-`python3 sync_changelog.py --fetch` to refresh them from their `main` branches.
-Without `--fetch`, generation works offline. The deployment refreshes both
-changelogs on each push, manual run and daily schedule. Product repositories
-remain the source of truth; their code is not copied into this repository.
+Choose **GitHub Actions** as the Pages source. [CNAME](../../CNAME) records the `flint.deetech.ru` domain, and GitHub Pages manages its HTTPS certificate.
 
-## Hosting
+## Documentation and license
 
-`.github/workflows/pages.yml` deploys only the public HTML/CSS/JS and assets to
-GitHub Pages. Select **GitHub Actions** as the Pages source.
-`CNAME` preserves `flint.deetech.ru`; the domain must belong to this repository's
-Pages configuration before domain deployment. Existing DNS should point to
-`deetech-labs.github.io`. HTTPS certificate issuance is managed by GitHub.
+[FlinT OS](https://github.com/DeeTech-Labs/FlinT-OS) · [Flint Flare](https://github.com/DeeTech-Labs/Flint-Flare) · [Flint IgniteSDK](https://github.com/DeeTech-Labs/Flint-IgniteSDK)
 
-## License
-
-Apache-2.0. Original FlinT OS site © 2026 DeeTech Labs. Brand rights are separate; see [brand policy](TRADEMARKS.md).
-
-
-
-## Documentation
-
-[Guides and licensing](LICENSING.md).
-
-## Contributors
-
-Thank you to everyone who contributes code, tests, bug reports, documentation and translations to **FlinT Web**.
-
-<a href="https://github.com/DeeTech-Labs/FlinT-Web/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=DeeTech-Labs/FlinT-Web" alt="Contributors to FlinT Web"/>
-</a>
-
-<p><sub>FlinT Web · Part of the FlinT ecosystem · Developed by DeeTech Labs</sub></p>
+Website code: [Apache-2.0](../../LICENSE). [Ecosystem licensing](LICENSING.md) · [Brand policy](TRADEMARKS.md) · [Notices](../../NOTICE) · [Contributors](https://github.com/DeeTech-Labs/FlinT-Web/graphs/contributors).
