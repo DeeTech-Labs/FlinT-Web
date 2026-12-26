@@ -18,6 +18,7 @@ class SiteChecks(unittest.TestCase):
         self.site = Path(directory.name)
         (self.site / "tools").mkdir()
         shutil.copyfile(ROOT / "tools/check_site.py", self.site / "tools/check_site.py")
+        self.write(".nojekyll", "")
         self.write("index.html", '<a href="guide.html#start">Guide</a>')
         self.write("guide.html", '<main id="start"></main>')
         self.write("assets/icons.svg", '<svg><g id="menu"/></svg>')
@@ -56,6 +57,22 @@ class SiteChecks(unittest.TestCase):
         result = self.check(optimized=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("index.html", result.stderr)
+
+    def test_pages_copy_requires_root_inputs_even_without_links(self):
+        self.write("styles.css", "")
+        for name in ("assets/nested/theme.css", "assets/nested/app.js", ".draft.css", ".draft.js"):
+            self.write(name, "")
+        for name, detail in ((".nojekyll", ".nojekyll"), ("styles.css", "*.css"),
+                             ("site.js", "*.js"), ("assets", "assets/")):
+            original = self.site / name
+            current = original
+            for replacement in ("held", name.upper()):
+                current = current.rename(self.site / replacement)
+                with self.subTest(name=name, replacement=replacement):
+                    result = self.check(optimized=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(detail, result.stderr)
+            current.rename(self.site / "held").rename(original)
 
     def test_optimization_keeps_validation_enabled(self):
         for html, detail in (

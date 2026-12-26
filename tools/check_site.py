@@ -39,15 +39,21 @@ class Page(HTMLParser):
 def published_files():
     # Match "Prepare public files" in .github/workflows/pages.yml. URL paths must
     # retain their exact spelling even when the local filesystem ignores case.
+    missing = {'index.html', '.nojekyll', '*.css', '*.js', 'assets/'}
     for path in ROOT.iterdir():
         if path.name == 'assets' and path.is_dir() and not path.is_symlink():
+            missing.discard('assets/')
             for asset in path.rglob('*'):
                 if asset.is_file() and asset.resolve().is_relative_to(ROOT):
                     yield asset
         elif path.name in ('.nojekyll', 'CNAME') or (
                 not path.name.startswith('.') and path.suffix in ('.html', '.css', '.js')):
             if path.is_file() and path.resolve().is_relative_to(ROOT):
+                missing.discard(path.name)
+                missing.discard('*' + path.suffix)
                 yield path
+    if missing:
+        raise ValueError(f'Missing Pages inputs: {", ".join(sorted(missing))}')
 
 
 def check_link(source, link, files, anchors):
@@ -72,8 +78,6 @@ def check_link(source, link, files, anchors):
 
 def main():
     files = {path.relative_to(ROOT).as_posix(): path for path in published_files()}
-    if 'index.html' not in files:
-        raise ValueError('Missing Pages entry point: index.html')
     pages = {name: Page(path) for name, path in files.items() if name.endswith('.html')}
     anchors = {name: page.ids for name, page in pages.items()}
     for name, path in files.items():
