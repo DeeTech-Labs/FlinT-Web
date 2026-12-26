@@ -18,4 +18,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Open relative documentation links in the correct product repository and keep Markdown examples inside code spans literal.
+- Reject changelogs without a supported release heading before replacing either product snapshot. Offline generation now leaves both Markdown sources untouched.
 - Corrected the Spark board and build guidance for ESP32-S3, and replaced obsolete pin assignments and documentation links with maintained guides.

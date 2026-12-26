@@ -50,6 +50,10 @@ python3 -m http.server 8080 --bind 127.0.0.1
 
 Open [localhost:8080](http://localhost:8080/). The default command uses the snapshots in `changelogs/` and does not require a network connection. Run `python3 sync_changelog.py --fetch` to refresh both snapshots from GitHub.
 
+The generator checks both changelogs before writing files. Each needs a heading such as `## [Unreleased]` or `## [1.0.0] - 2026-01-01`. Links to `docs/…` open in the corresponding product repository.
+
+Run `python3 -m unittest discover -s tools` to test the generator. The rendering tests use `node --test tools/test_changelog.cjs` with Node.js 18 or later. The site runs without Node.js.
+
 ## Publishing
 
 [GitHub Actions](../../.github/workflows/pages.yml) deploys the site on pushes to `main`, on a daily schedule or when run manually. Before uploading, the workflow refreshes both changelogs, checks links and assets, and stages the static files.

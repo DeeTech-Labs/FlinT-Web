@@ -1,6 +1,7 @@
 (() => {
   const statusEl = document.getElementById("changelog-status");
   const rootEl = document.getElementById("changelog-root");
+  const sourceEl = document.getElementById("changelog-source");
   if (!statusEl || !rootEl) return;
 
   const esc = (s) =>
@@ -10,24 +11,37 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
 
+  const linkTarget = (path) => {
+    if (/^https?:\/\//.test(path)) return path;
+    if (sourceEl && /^(?:\.\/)?docs\//.test(path)) return new URL(path, sourceEl.href).href;
+    return null;
+  };
+
   const inline = (text) => {
-    let t = esc(text);
-    t = t.replace(
-      /`([^`]+)`/g,
-      '<code class="cl-code">$1</code>'
-    );
-    t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-    t = t.replace(
-      /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,
-      '<a href="$2" rel="noopener noreferrer">$1</a>'
-    );
-    return t;
+    // Only labels and bold text can contain formatting. Code and URLs stay literal.
+    const tokens = /`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*/g;
+    let html = "";
+    let offset = 0;
+    for (const match of text.matchAll(tokens)) {
+      const [raw, code, label, path, bold] = match;
+      html += esc(text.slice(offset, match.index));
+      if (code) html += `<code class="cl-code">${esc(code)}</code>`;
+      else if (bold) html += `<strong>${inline(bold)}</strong>`;
+      else {
+        const href = linkTarget(path);
+        html += href
+          ? `<a href="${esc(href)}" rel="noopener noreferrer">${inline(label)}</a>`
+          : esc(raw);
+      }
+      offset = match.index + raw.length;
+    }
+    return html + esc(text.slice(offset));
   };
 
   const parseChangelog = (md) => {
     const lines = md.replace(/\r\n/g, "\n").split("\n");
     const releases = [];
-    const links = {};
+    const links = new Map();
     let release = null;
     let section = null;
     let intro = [];
@@ -47,7 +61,7 @@
       const line = raw.trimEnd();
       const linkDef = line.match(/^\[([^\]]+)\]:\s+(\S+)\s*$/);
       if (linkDef) {
-        if (/^https?:\/\//.test(linkDef[2])) links[linkDef[1]] = linkDef[2];
+        links.set(linkDef[1], linkTarget(linkDef[2]));
         continue;
       }
 
@@ -110,7 +124,7 @@
     flushPara();
 
     for (const r of releases) {
-      r.href = links[r.id] || null;
+      r.href = links.get(r.id);
     }
     return { intro, releases };
   };

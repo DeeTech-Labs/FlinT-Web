@@ -8,12 +8,65 @@ for firmware (`FLINT_OS_VERSION_*` / git tags).
 
 ## [Unreleased]
 
+### Changed
+- Pin IgniteSDK `1e3f6d5` for fairer background scheduling, bounded service memory and text updates, reliable IPC completion notifications under queue pressure, fewer package reads, and faster RGB565 drawing. The SDK contract, package formats, and factory source assets are unchanged.
+- Avoid scheduling another Core pass when a USB reply or event finishes and no buffered request remains; partial writes and pending requests still make progress.
+- Release USB parser and outgoing frame storage when a physical session closes, rather than retaining unused frame buffers between connections.
+- Pack ST7789 updates into the existing DMA stripe. Spark startup and recovery now use 120 pixel transfers instead of 240; narrow updates need fewer transfers without changing the pixels sent.
+- Mount LittleFS before checking for erased user storage. Fresh Spark storage is checked with 1 KiB reads, while an already mounted volume skips the raw scan entirely. Nonempty volumes are still never autoformatted.
+- Pin the SDK fix that refreshes dispatch time after autostart loading, preventing an immediate invalid_state fault on advancing real clocks; stopped instances report zero current memory.
+- Keep local device-run results outside published documentation; retain reusable verification instructions and remove stale report links.
+- Integrate optional SDK text boxes and explicit system/example layouts with development contract `0x20261115`; rebuild matching firmware, desktop tools and packages together. Unbounded text remains available to application authors.
+- Refresh RU/EN onboarding, build/test/contributor routes, user recovery and extension guides against the implemented shared SDK contract.
+- Integrate SDK `8d53e1b` / breaking contract `0x20261115` and FLM3 component manifests; rebuild firmware and factory packages together. Installed incompatible package data and grants are retained.
+- Move shared I2C/ADC and touch/RTC access to one demand-driven hardware worker with bounded mailboxes, recovery generations and prioritized touch; remove the former Core-task sensor polling and direct measurement helpers.
+- Integrate the SDK sensor/RTC/output contract and reject incompatible SDK configurations early. See [sensor integration and hardware acceptance](docs/en/hardware/sensor-service.md).
+- Keep Spark configuration directly under `config/devices/flint_spark/` with model ID `flint_spark`; retain the future Waveshare-based hardware as an inactive `device.future.toml` alongside the active configuration.
+- Configure each device with one self-contained `device.toml`, including panel parameters; discover profiles automatically, generate C++/CMake settings and exclude unselected hardware drivers. Device tooling now requires Python 3.11 or newer.
+- Integrate the pinned SDK icon/touch/UI contract and generate registries and factory packages in the build directory without rewriting SDK sources.
+- Render the application grid with 48 px color/theme icons, clipped alpha composition and bounded resource caching; rebuild factory packages for FLM3/FLIM v2.
+- Move firmware sources to `src/`, board/version settings to `config/`, and branding/documentation assets to `resources/`; group RU/EN documentation by topic and generate board/version/factory artifacts in build directories. Preserve local `menuconfig` settings in `config/sdkconfig`.
+- Rebuild factory screens for touch: right-edge Apps navigation, inertial grid scrolling, Settings controls and English/Russian labels.
+- Show a protected factory Ignite splash only on physical power-on, then restore the selected clock without blocking command handling.
+- Display actual transfer/verification progress, package-operation results, application failures, pairing comparisons and access-change notices. Keep confirmation in Flare and recovery independent of package storage.
+
+- Require ESP-IDF 6.1.0 or newer; pin the firmware CI build to 6.1.0.
+
+- Replace LovyanGFX with a board-specific ST7789 driver using ESP-IDF SPI Master and synchronous DMA completion. Preserve RGB565 rendering, dirty regions, panel settings and deferred display enable; render recovery with built-in SDK glyphs and a static scanline buffer.
+- Share display scene-cache and DMA scanline storage while preserving dirty-region rendering and framebuffer-independent recovery.
+- Reduce SPI validation code in IRAM by omitting detailed ESP-IDF check-macro messages only in `esp_driver_spi`; retain argument checks, error returns, assertions and FlinT error handling.
+
+### Added
+- Cooperative background-service admission using live internal heap, a model-wide memory/CPU pool, low-voltage pause policy and a factory Services screen for offline start/stop/pause/autostart/revoke. Spark limits are provisional until physical measurements.
+- System battery-voltage freshness, verified asynchronous RTC write/readback, debounced focused buttons, muted/rate-limited buzzer control and diagnostic scheduling counters.
+- Add optional shared-I2C QMI8658C/PCF85063A drivers, calibrated battery ADC, PWM backlight/buzzer and GPIO power/buttons for future Spark hardware; keep its explicit Waveshare pin-revision draft inactive.
+- Add optional BMP280/BME280 forced measurements and VEML7700 ambient light readings with Core deadlines and no periodic polling. Document module usage in headers under `flint::modules`.
+- Add Core-task touch input with generation-safe cancellation, bounded active sampling and a gated CST816 driver; prepare Waveshare wiring without changing the selected Spark profile.
+- Protocol v1 correlated settings/face commands with validation and atomic persistence.
+- Persistent Studio face with configurable colors, text placement and 16x16 icon.
+- NimBLE companion GATT service for INFO/STATUS/TIME with bounded indications.
+- Shared USB/BLE application dispatcher and application-task command queue.
+- Companion face with persistent quick note, autonomous focus timer and PC metrics.
+- USB-only Companion command authorization and find-watch status indicator.
+- Companion protocol and pairing limitations documented.
+
+
+### Fixed
+- Publish verified RTC time and write completion together, without reading the clock a second time after a successful verification.
+- Prevent the hardware worker from sleeping for the maximum timeout when preemption crosses a sensor deadline while computing its wait.
+- Let the next complete scene or recovery screen turn on an initialized ST7789 if the startup fill or display-on command failed, instead of leaving the screen blank until reboot.
+- Keep power hold asserted if worker creation fails, invalidate old touch acquisitions across app generations, and attempt ALS shutdown after cancellation/errors without exposing raw readings through ordinary diagnostics.
+- Register the indication characteristic with the access callback required by NimBLE; without it GATT setup failed and the board did not advertise.
+- Initialize the security key-store callbacks and require encrypted subscription before protocol exchange.
+- Reserve a NimBLE key-store slot for pre-pairing capacity checks while keeping runtime bonding disabled.
+- Retry USB driver allocation on reconnect after temporary memory exhaustion, without requiring a second cable cycle. Stop after two retries or on a non-memory error.
+
 ## [0.2.0] - 2026-08-07
 
 ### Added
 
 - Dirty-aware community face template (`community/face_template.cpp.example`) and FACES.md paint contract notes
-- Host tests for `date_fmt`, day-mode hour/profile, and `tools/gen_*` schema smoke (`tests/host/`, `tools/tests/`)
+- Host tests for `date_fmt`, day-mode hour/profile, and `tools/gen_*` schema smoke (`tests/host/`, `tests/tooling/`)
 - GitHub Action `host-tests` on PR / `main` (host C++ + unittest)
 - `DAY_MODE_WAITING` path when `!hasTime` (neutral profile; no synthetic noon → day)
 - Shell overlay modules `shell_picker` / `shell_settings` (split from monolithic shell)
@@ -43,6 +96,7 @@ for firmware (`FLINT_OS_VERSION_*` / git tags).
 - Keep Face API / pack / digital face version fields at 1 for pre-release
 
 ### Fixed
+
 
 - Event bus logs when `flintEventSubscribe` rejects (full table / null handler)
 
