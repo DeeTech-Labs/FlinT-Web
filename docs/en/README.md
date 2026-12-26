@@ -52,7 +52,11 @@ Open [localhost:8080](http://localhost:8080/). The default command uses the snap
 
 The generator checks both changelogs before writing files. Each needs a heading such as `## [Unreleased]` or `## [1.0.0] - 2026-01-01`. Links to `docs/…` open in the corresponding product repository.
 
-Run `python3 -m unittest discover -s tools` to test the generator. The rendering tests use `node --test tools/test_changelog.cjs` with Node.js 18 or later. The site runs without Node.js.
+`tools/check_site.py` checks that the repository root contains `index.html`, `.nojekyll`, the `assets/` directory, at least one `*.css` file and at least one `*.js` file. `CNAME` is optional.
+
+The script checks local HTML and CSS links against the files the workflow copies into `_site/`. Paths are case-sensitive even on Windows. To link to a file under `docs/`, use its full GitHub URL.
+
+Run `python3 -m unittest discover -s tools` to test the generator and link checker. The rendering tests use `node --test tools/test_changelog.cjs` with Node.js 18 or later. The site runs without Node.js.
 
 ## Publishing
 
