@@ -19,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Corrected the Russian and English descriptions of FlinT Spark as a smartwatch on the home and hardware pages, including search metadata.
 - Detect missing GitHub Pages inputs before staging, even when no page links to them.
 - Check local HTML and CSS links against the exact paths staged for GitHub Pages, including filename case on Windows. Link, ID and anchor checks stay active under `python -O`.
 - Open relative documentation links in the correct product repository and keep Markdown examples inside code spans literal.
