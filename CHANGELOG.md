@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Updated the Spark hardware and setup guides for the touchscreen, current memory configuration and `flint_spark` support in Flare.
 - Redesigned the product pages and both release histories for desktop and mobile.
 - Replaced continuous canvas animation and remote font requests with local SVG artwork and reduced-motion-aware transitions.
 

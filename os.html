@@ -67,8 +67,8 @@
       <div class="steps">
         <article id="board">
           <h3 data-ru="Профиль Spark">Spark profile</h3>
-          <p data-ru="Профиль flint_spark задаёт плату ESP32-S3 Super Mini и драйвер ST7789. Актуальная распиновка есть в руководстве к плате.">The flint_spark profile selects the ESP32-S3 Super Mini and the ST7789 driver. The hardware guide tracks the current pin assignments.</p>
-          <a class="text-link" href="https://github.com/DeeTech-Labs/FlinT-OS/blob/main/docs/en/hardware/spark-s3-supermini.md"><span data-ru="Распиновка">Board reference</span><svg aria-hidden="true" class="icon icon-out"><use href="./assets/icons.svg#out"></use></svg></a>
+          <p data-ru="Профиль flint_spark включает драйверы дисплея ST7789V2 и сенсорной панели CST816T. FlinT OS также поддерживает часы реального времени, датчик движения и зуммер.">The flint_spark profile enables the ST7789V2 display and CST816T touch drivers. FlinT OS also supports the real-time clock, motion sensor and buzzer.</p>
+          <a class="text-link" href="https://github.com/DeeTech-Labs/FlinT-OS/blob/main/docs/en/hardware/spark.md"><span data-ru="Распиновка">Pinout</span><svg aria-hidden="true" class="icon icon-out"><use href="./assets/icons.svg#out"></use></svg></a>
         </article>
         <article id="architecture">
           <h3 data-ru="Ядро и среда исполнения">Core and runtime</h3>
@@ -113,9 +113,9 @@
         <h2 data-ru="Сборка FlinT OS.">Build FlinT OS.</h2>
       </header>
       <div class="build">
-        <p data-ru="Открой каталог FlinT OS, активируй среду ESP-IDF и установи зависимости Python. Эти команды подключат закреплённую версию SDK и соберут профиль Spark, но не запишут его на плату.">Start in the FlinT OS checkout with the ESP-IDF environment activated and its Python dependencies ready. These commands initialise the pinned SDK and build the Spark profile. They do not flash the board.</p>
+        <p data-ru="В каталоге FlinT OS активируй среду ESP-IDF и установи зависимости Python. Для первого запуска используй новый каталог сборки и отдельный sdkconfig. Эти команды соберут прошивку без записи на плату.">Activate ESP-IDF and install the Python dependencies in the FlinT OS checkout. Start with a fresh build directory and a separate sdkconfig. These commands build the firmware without flashing the board.</p>
         <pre tabindex="0" aria-label="Spark build commands" data-label-ru="Команды сборки Spark"><code>git submodule update --init --recursive
-python tools/select_device.py --device flint_spark --build-dir build/docs-firmware --sdkconfig config/local/sdkconfig.docs --build</code></pre>
+python tools/select_device.py --device flint_spark --build-dir build/spark --sdkconfig build/spark/sdkconfig --build</code></pre>
         <p data-ru="Перед прошивкой сверь ревизию платы, подключение и резервные копии. Используй образы прошивки и заводского раздела из одной сборки.">Check the hardware revision, wiring and backups before flashing. Use the matching firmware and factory images from the same build.</p>
         <div class="actions"><a class="button" href="https://github.com/DeeTech-Labs/FlinT-OS/blob/main/docs/en/getting-started/building.md"><span data-ru="Сборка и прошивка">Build and flash guide</span><svg aria-hidden="true" class="icon icon-out"><use href="./assets/icons.svg#out"></use></svg></a><a class="text-link" href="https://github.com/DeeTech-Labs/FlinT-OS/blob/main/docs/en/getting-started/device-use.md"><span data-ru="Восстановление">Device recovery</span><svg aria-hidden="true" class="icon icon-out"><use href="./assets/icons.svg#out"></use></svg></a></div>
       </div>
