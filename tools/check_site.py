@@ -106,6 +106,9 @@ def check_docs(pages, checkouts_root):
             parts = unquote(url.path).split('/')
             if len(parts) < 4 or parts[1].lower() != 'deetech-labs':
                 continue
+            # Release tags may themselves contain a docs/en/ path.
+            if parts[3] == 'releases':
+                continue
             if parts[3] not in ('blob', 'tree') and 'docs' not in parts[3:]:
                 continue
             if (parts[2] not in REPOSITORIES or parts[3:5] != ['blob', 'main'] or len(parts) < 6

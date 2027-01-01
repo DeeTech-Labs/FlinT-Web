@@ -29,17 +29,28 @@ def latest(name):
 def release_links(name, published, release):
     base = f'https://github.com/DeeTech-Labs/{PROJECTS[name]}/releases'
     tag = release['tag_name']
-    ref = segment(tag)
+    if not isinstance(tag, str):
+        raise ValueError('Invalid release tag')
+    # A Git tag can have several path segments. An asset name is always one.
+    ref = '/'.join(segment(part) for part in tag.split('/'))
     links = [f'<a href="{base}/tag/{ref}">{escape(tag)}</a> <time>{published.date()}</time>']
     assets = release['assets']
     if not isinstance(assets, list):
         raise ValueError('Invalid release assets')
     for asset in assets:
-        if asset['state'] != 'uploaded' or asset['size'] <= 0:
+        if not isinstance(asset, dict) or asset.get('state') not in ('starter', 'uploaded'):
+            raise ValueError('Invalid release asset state')
+        size = asset.get('size')
+        if type(size) is not int or size < 0:
+            raise ValueError('Invalid release asset size')
+        if asset['state'] == 'starter' or size == 0:
             continue
-        filename = asset['name']
-        url = f'{base}/download/{ref}/{segment(filename)}'
-        if url != asset['browser_download_url']:
+        filename = asset.get('name')
+        encoded_name = segment(filename)
+        url = asset.get('browser_download_url')
+        # GitHub may escape the slash inside a tag in the asset URL.
+        if url not in (f'{base}/download/{ref}/{encoded_name}',
+                       f'{base}/download/{quote(tag, safe="")}/{encoded_name}'):
             raise ValueError(f'Unexpected GitHub asset URL for {filename}')
         # Firmware and factory images require a board and build check on the release page.
         if name == 'OS':

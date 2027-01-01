@@ -35,14 +35,14 @@ Try the example Spark screens on the [home page](https://flint.deetech.ru/). The
 - [Spark](https://flint.deetech.ru/spark.html): board, display and first connection.
 - [FlinT OS](https://flint.deetech.ru/os.html): Spark firmware and build guide.
 - [Flare](https://flint.deetech.ru/flare.html): desktop companion and simulator.
-- [The Ignite guide](https://flint.deetech.ru/ignite.html#workflow) walks through installing the SDK on Linux, testing and publishing a first watchface, and exercising permission grants and revocations with a sensor example.
+- [Developers](https://flint.deetech.ru/ignite.html#workflow) covers installing IgniteSDK on Linux, checking it with `ignite doctor --json` and building your first watchface. Compare English and Russian previews with `ignite run`, test sensor permission revocation and prepare the package for release.
 - Release histories: [FlinT OS](https://flint.deetech.ru/changelog.html) · [Flare](https://flint.deetech.ru/flare-changelog.html).
 
 ## Downloads
 
 Choose FlinT OS, Flare or IgniteSDK in the [download centre](https://flint.deetech.ru/downloads.html). Use the arrow keys while the filter has focus. Each product shows the most recently published GitHub release in each channel, stable and preview. The releases link opens the complete list.
 
-When no releases are available, follow the source and build links. For Flare, check the operating system and architecture in the asset description. For Spark, open the release tag, check your board revision and use firmware and factory images from the same build. Counter and Sensors link to Lua example sources.
+When no releases are available, follow the source and build links. For Flare, check the operating system and architecture in the asset description. For Spark, open the release tag, check your board revision and use firmware and factory images from the same build. The [IgniteSDK section](https://flint.deetech.ru/downloads.html#sdk) links to the first watchface guide and the Counter and Sensors Lua sources.
 
 Pages runs `python3 tools/downloads.py` with an authenticated GitHub CLI before publishing. An unavailable API or malformed response stops the refresh before the page is written. Visitors see the last successful deployment.
 

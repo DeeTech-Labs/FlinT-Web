@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import check_site
 import downloads
 
 
@@ -70,10 +71,56 @@ class DownloadsTests(unittest.TestCase):
         self.assertIn('a&lt;b', html)
         self.assertNotIn('/download/', html)
         self.assertEqual(html.count('No releases'), 1)
-        for tag in ('..', '', 'a/b'):
+        for tag in ('.', '..', '', 'a/./b', 'a/../b', '/v1', 'a/', 'a//b', 'a\\b'):
             with patch('compatibility.run', return_value=json.dumps([release(tag, 1)])):
                 with self.assertRaises(ValueError):
                     downloads.render('Flare')
+
+    def test_preview_tag_with_segments_and_assets(self):
+        preview = release('preview/v1', 2, True)
+        for path in ('preview/v1', 'preview%2Fv1'):
+            with self.subTest(path=path):
+                file = asset('Flint-IgniteSDK', path, 'sdk.zip')
+                preview['assets'] = [file, dict(state='uploaded', size=0)]
+                releases = [release('v1.0.0', 1), preview]
+                with patch('compatibility.run', return_value=json.dumps(releases)):
+                    html = downloads.render('SDK')
+                self.assertIn('/tag/v1.0.0"', html)
+                self.assertIn('/tag/preview/v1">preview/v1</a>', html)
+                self.assertIn(file['browser_download_url'], html)
+
+    def test_tag_with_docs_path_survives_site_preflight(self):
+        preview = release('docs/en/v1+test', 1, True)
+        preview['assets'] = [asset('Flint-IgniteSDK', 'docs/en/v1%2Btest', 'sdk.zip')]
+        with patch('downloads.github_releases', return_value=[preview]):
+            html = downloads.render('SDK')
+        self.assertIn('/tag/docs/en/v1%2Btest"', html)
+        with tempfile.TemporaryDirectory(dir=self.temp) as directory:
+            page = Path(directory) / 'downloads.html'
+            page.write_text(html)
+            check_site.check_docs({page.name: check_site.Page(page)}, Path(directory))
+
+    def test_malformed_assets_preserve_page(self):
+        preview = release('preview/v1', 1, True)
+        valid = asset('Flint-Flare', 'preview/v1', 'app.zip')
+        invalid = [dict(valid, size=value) for value in (True, False, -1, 1.5, '512', None)]
+        invalid.extend([dict(valid, state='corrupt'), dict(valid, state='starter', size=True),
+                        asset('Flint-Flare', 'preview/v1', 'extra/app.zip'),
+                        asset('Flint-Flare', 'preview/v1', '.'),
+                        asset('Flint-Flare', 'preview/v1', '..'),
+                        dict(valid, browser_download_url=valid['browser_download_url'].replace(
+                            'preview/v1', 'preview/v2'))])
+        original = downloads.PAGE.read_text()
+        with tempfile.TemporaryDirectory(dir=self.temp) as directory:
+            page = Path(directory) / 'downloads.html'
+            page.write_text(original)
+            for item in invalid:
+                preview['assets'] = [valid, item]
+                with self.subTest(item=item), patch('downloads.github_releases',
+                        side_effect=lambda name: [preview] if name == 'Flare' else []):
+                    with self.assertRaises(ValueError):
+                        downloads.refresh(page)
+                    self.assertEqual(page.read_text(), original)
 
     def test_firmware_only_links_to_release(self):
         os = release('test', 1)
@@ -89,7 +136,7 @@ class DownloadsTests(unittest.TestCase):
         flare = release('test', 1)
         flare['assets'] = [asset('Flint-Flare', 'test', name)
                            for name in ('linux.AppImage', 'macOS.dmg', 'windows.exe')]
-        flare['assets'].append(dict(state='starter'))
+        flare['assets'].append(dict(state='starter', size=0))
         with patch('compatibility.run', return_value=json.dumps([flare])):
             html = downloads.render('Flare')
         for item in flare['assets'][:3]:
