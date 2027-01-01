@@ -47,7 +47,7 @@ jobs:
         working-directory: flint_web
         run: |
           python3 -m unittest discover -s tools
-          node --test tools/test_changelog.cjs
+          node --test tools/test_*.cjs
           python3 tools/check_site.py --checkouts-root ..
           python3 tools/compatibility.py --checkouts-root ..
       - name: Refresh release matrix

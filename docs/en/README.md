@@ -40,7 +40,7 @@ Try the example Spark screens on the [home page](https://flint.deetech.ru/). The
 
 ## Downloads
 
-Choose FlinT OS, Flare or IgniteSDK in the [download centre](https://flint.deetech.ru/downloads.html). Use the arrow keys while the filter has focus. Each product shows the most recently published GitHub release in each channel, stable and preview. The releases link opens the complete list.
+Choose FlinT OS, Flare or IgniteSDK in the [download centre](https://flint.deetech.ru/downloads.html). Use the arrow keys while the filter has focus. If the filter hides a link target such as the [FlinT OS heading](https://flint.deetech.ru/downloads.html#os-title), the page selects All and scrolls to that target. Each product shows the most recently published GitHub release in each channel, stable and preview. The releases link opens the complete list.
 
 When no releases are available, follow the source and build links. For Flare, check the operating system and architecture in the asset description. For Spark, open the release tag, check your board revision and use firmware and factory images from the same build. The [IgniteSDK section](https://flint.deetech.ru/downloads.html#sdk) links to the first watchface guide and the Counter and Sensors Lua sources.
 
@@ -81,7 +81,7 @@ To check DeeTech-Labs file links in HTML, run `python3 tools/check_site.py --che
 
 The script checks local HTML and CSS links against the files the workflow copies into `_site/`. Paths are case-sensitive even on Windows. To link to a file under `docs/`, use its full GitHub URL.
 
-Run `python3 -m unittest discover -s tools` to test the generator and link checker. The rendering tests use `node --test tools/test_changelog.cjs` with Node.js 18 or later. The site runs without Node.js.
+Run `python3 -m unittest discover -s tools` to test the generator and link checker. The rendering tests use `node --test tools/test_*.cjs` with Node.js 18 or later. The site runs without Node.js.
 
 ## Publishing
 
