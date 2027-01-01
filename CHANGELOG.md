@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added offline validation of English and Russian documentation links against local ecosystem checkouts before deployment.
 - Russian and English navigation, product guides and links to localised documentation.
 - An interactive Spark concept with two clock faces and a simulated PC monitor.
 - An Ignite developer page with a route from a starter project to installation.

@@ -56,6 +56,8 @@ python3 -m http.server 8080 --bind 127.0.0.1
 
 Скрипт сверяет локальные ссылки в HTML и CSS с файлами, которые workflow копирует в `_site/`. Регистр имён важен и в Windows. Например, для ссылки на файл из `docs/` используйте полный URL на GitHub.
 
+Для проверки ссылок на файлы DeeTech-Labs в HTML запустите `python3 tools/check_site.py --checkouts-root ..`. Укажите общий каталог с репозиториями `flint_web`, `flint_os`, `Flint-IgniteSDK` и `flint_flare`. Скрипт проверяет файлы локально, включая русские версии, на которые переключает ссылки `site.js`. В CI эта проверка проходит перед публикацией.
+
 Тесты генератора и проверки ссылок запускаются командой `python3 -m unittest discover -s tools`. Для тестов отображения нужен Node.js 18 или новее. Запустите `node --test tools/test_changelog.cjs`. Сайт работает без Node.js.
 
 ## Публикация

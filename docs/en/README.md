@@ -54,6 +54,8 @@ The generator checks both changelogs before writing files. Each needs a heading 
 
 `tools/check_site.py` checks that the repository root contains `index.html`, `.nojekyll`, the `assets/` directory, at least one `*.css` file and at least one `*.js` file. `CNAME` is optional.
 
+To check DeeTech-Labs file links in HTML, run `python3 tools/check_site.py --checkouts-root ..`. Pass the directory containing the `flint_web`, `flint_os`, `Flint-IgniteSDK` and `flint_flare` checkouts. The script checks local files, including the Russian targets selected by `site.js`. CI runs this check before deployment.
+
 The script checks local HTML and CSS links against the files the workflow copies into `_site/`. Paths are case-sensitive even on Windows. To link to a file under `docs/`, use its full GitHub URL.
 
 Run `python3 -m unittest discover -s tools` to test the generator and link checker. The rendering tests use `node --test tools/test_changelog.cjs` with Node.js 18 or later. The site runs without Node.js.

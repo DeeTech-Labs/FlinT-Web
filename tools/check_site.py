@@ -1,4 +1,5 @@
 """Check local assets, links and anchor targets in the GitHub Pages file set."""
+import argparse
 import posixpath
 import re
 from html.parser import HTMLParser
@@ -7,6 +8,12 @@ from urllib.parse import urlsplit, unquote
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
+REPOSITORIES = {
+    'FlinT-OS': 'flint_os',
+    'Flint-IgniteSDK': 'Flint-IgniteSDK',
+    'Flint-Flare': 'flint_flare',
+    'FlinT-Web': 'flint_web',
+}
 
 
 class Page(HTMLParser):
@@ -76,7 +83,51 @@ def check_link(source, link, files, anchors):
         raise ValueError(f'{source}: missing anchor or SVG symbol {link}')
 
 
+def exact_file(checkout, target):
+    file = checkout / target
+    if not file.is_file() or not file.resolve().is_relative_to(checkout.resolve()):
+        return False
+    # Check spelling even on case-insensitive filesystems.
+    directory = checkout
+    for name in target.split('/'):
+        if name not in {entry.name for entry in directory.iterdir()}:
+            return False
+        directory /= name
+    return True
+
+
+def check_docs(pages, checkouts_root):
+    targets = set()
+    for source, page in pages.items():
+        for link in page.links:
+            url = urlsplit(link)
+            if url.hostname != 'github.com':
+                continue
+            parts = unquote(url.path).split('/')
+            if len(parts) < 4 or parts[1].lower() != 'deetech-labs':
+                continue
+            if parts[3] not in ('blob', 'tree') and 'docs' not in parts[3:]:
+                continue
+            if (parts[2] not in REPOSITORIES or parts[3:5] != ['blob', 'main'] or len(parts) < 6
+                    or any(part in ('', '.', '..') or '\\' in part for part in parts[5:])):
+                raise ValueError(f'{source}: unsupported documentation URL: {link}')
+            checkout = checkouts_root / REPOSITORIES[parts[2]]
+            path = '/'.join(parts[5:])
+            # Match the first /docs/en/ replacement in site.js.
+            russian = ('/' + path).replace('/docs/en/', '/docs/ru/', 1)[1:]
+            for target in dict.fromkeys((path, russian)):
+                file = checkout / target
+                if not exact_file(checkout, target):
+                    raise ValueError(f'{source}: missing documentation target {file} ({link})')
+                targets.add(file)
+    print(f'Checked {len(targets)} distinct GitHub file targets')
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--checkouts-root', type=Path,
+                        help='also check GitHub file links against the four local checkouts')
+    args = parser.parse_args()
     files = {path.relative_to(ROOT).as_posix(): path for path in published_files()}
     pages = {name: Page(path) for name, path in files.items() if name.endswith('.html')}
     anchors = {name: page.ids for name, page in pages.items()}
@@ -100,6 +151,8 @@ def main():
                 check_link(name, link, files, anchors)
 
     print(f'Checked links, assets, controls and anchors in {len(pages)} pages')
+    if args.checkouts_root is not None:
+        check_docs(pages, args.checkouts_root)
 
 
 if __name__ == '__main__':

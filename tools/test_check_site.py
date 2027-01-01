@@ -15,8 +15,8 @@ class SiteChecks(unittest.TestCase):
         temp.mkdir(exist_ok=True)
         directory = tempfile.TemporaryDirectory(dir=temp)
         self.addCleanup(directory.cleanup)
-        self.site = Path(directory.name)
-        (self.site / "tools").mkdir()
+        self.site = Path(directory.name) / "flint_web"
+        (self.site / "tools").mkdir(parents=True)
         shutil.copyfile(ROOT / "tools/check_site.py", self.site / "tools/check_site.py")
         self.write(".nojekyll", "")
         self.write("index.html", '<a href="guide.html#start">Guide</a>')
@@ -31,12 +31,43 @@ class SiteChecks(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
-    def check(self, *, optimized=False):
+    def check(self, *, optimized=False, docs=False):
         command = [sys.executable, "-B"]
         if optimized:
             command.append("-O")
-        return subprocess.run(command + ["tools/check_site.py"], cwd=self.site,
+        command.append("tools/check_site.py")
+        if docs:
+            command.extend(["--checkouts-root", str(self.site.parent)])
+        return subprocess.run(command, cwd=self.site,
                               capture_output=True, text=True, timeout=10)
+
+    def test_localized_docs(self):
+        links = []
+        for repo, folder in (("FlinT-OS", "flint_os"), ("Flint-Flare", "flint_flare"),
+                             ("Flint-IgniteSDK", "Flint-IgniteSDK"), ("FlinT-Web", "flint_web")):
+            for language in ("en", "ru"):
+                file = self.site.parent / folder / "docs" / language / "Guide.md"
+                file.parent.mkdir(parents=True)
+                file.touch()
+            links.append(f'<a href="https://github.com/DeeTech-Labs/{repo}/blob/main/'
+                         'docs/en/Guide.md?plain=1#start">Guide</a>')
+        self.write("assets/info.html", "\n".join(links))
+        result = self.check(docs=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("8 distinct", result.stdout)
+
+    def test_missing_localized_docs(self):
+        base = "https://github.com/DeeTech-Labs/FlinT-Web/blob/main/docs"
+        self.write("docs/en/Guide.md", "")
+        self.write("docs/ru/guide.md", "")
+        for path, missing in (("en/Guide.md", "ru/Guide.md"), ("en/Lost.md", "en/Lost.md"),
+                              ("ru/Lost.md", "ru/Lost.md"), ("en/../../index.html", "..")):
+            with self.subTest(path=path):
+                self.write("index.html", f'<a href="{base}/{path}">Guide</a>')
+                result = self.check(docs=True, optimized=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("index.html", result.stderr)
+                self.assertIn(missing, result.stderr)
 
     def test_published_links(self):
         self.write("assets/nested/theme.css", 'body { background: url("../nested/Logo.png"); }')
