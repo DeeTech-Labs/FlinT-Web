@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added an English and Russian download centre with product filters, stable and preview releases, build guides and Lua examples. Pages refreshes the list from GitHub and directs firmware users to the release details for board checks.
 - Added a bilingual release matrix on the OS page with exact IgniteSDK pins, contract versions and device profiles. Pages checks the saved matrix and refreshes it from GitHub before deployment.
 
 - Added offline validation of English and Russian documentation links against local ecosystem checkouts before deployment.
@@ -16,12 +17,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Linked Developers and Downloads throughout the site. The Ignite guide now covers Linux SDK setup, `ignite doctor`, bilingual watchface previews, sensor permissions and publication.
 - Updated the Spark hardware and setup guides for the touchscreen, current memory configuration and `flint_spark` support in Flare.
 - Redesigned the product pages and both release histories for desktop and mobile.
 - Replaced continuous canvas animation and remote font requests with local SVG artwork and reduced-motion-aware transitions.
 
 ### Fixed
 
+- Support release tags with path segments in Downloads and reject invalid asset sizes or states before updating the page.
+- Switch documentation links in both product changelogs with the site language while preserving release URLs.
 - Corrected the Russian and English descriptions of FlinT Spark as a smartwatch on the home and hardware pages, including search metadata.
 - Detect missing GitHub Pages inputs before staging, even when no page links to them.
 - Check local HTML and CSS links against the exact paths staged for GitHub Pages, including filename case on Windows. Link, ID and anchor checks stay active under `python -O`.

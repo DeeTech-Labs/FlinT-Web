@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title data-ru="Ignite · Приложения и SDK для Spark">Ignite · Apps and SDK for Spark</title>
-  <meta name="description" content="Build an Ignite clock face or app, preview it in Flare and install the .ignit package on Spark." data-description-ru="Создай циферблат или приложение Ignite, проверь его во Flare и установи пакет .ignit на Spark.">
+  <title data-ru="Ignite · Руководство разработчика Spark">Ignite · Developer guide for Spark</title>
+  <meta name="description" content="Install IgniteSDK, build and test a watchface, check permissions and publish your .ignit package." data-description-ru="Установи IgniteSDK, собери и проверь циферблат, протестируй права и опубликуй пакет .ignit.">
   <meta name="theme-color" content="#0d0d0e">
   <link rel="icon" href="./assets/FlinT_logo.webp" type="image/webp">
   <link rel="stylesheet" href="./styles.css">
@@ -20,7 +20,8 @@
         <a href="./spark.html">Spark</a>
         <a href="./os.html">FlinT OS</a>
         <a href="./flare.html">Flare</a>
-        <a href="./ignite.html" aria-current="page">Ignite</a>
+        <a href="./ignite.html" aria-current="page" data-ru="Разработчикам">Developers</a>
+        <a href="./downloads.html" data-ru="Загрузки">Downloads</a>
         <a href="./changelog.html" data-ru="Обновления">Changelog</a>
       </nav>
       <div class="utilities">
@@ -32,13 +33,13 @@
   </header>
 
   <main id="main">
-    <section class="hero ">
+    <section class="hero">
       <div class="wrap split">
         <div class="pitch">
-          <p class="eyebrow" data-ru="Инструменты разработки / 04">Developer tools / 04</p>
+          <p class="eyebrow" data-ru="Разработчикам">Developers</p>
           <h1>Ignite</h1>
-          <p class="lead" data-ru="Объедини циферблат, тему или приложение в один файл .ignit. Начни с макета, добавь логику на Lua и проверь результат на компьютере.">Package a clock face, theme or app as a single .ignit file. Start with a layout, add Lua for behaviour and preview the result on your computer.</p>
-          <div class="actions"><a class="button" href="https://github.com/DeeTech-Labs/Flint-IgniteSDK/blob/main/docs/en/APP-QUICKSTART.md"><span data-ru="Первое приложение">Build your first app</span><svg aria-hidden="true" class="icon icon-out"><use href="./assets/icons.svg#out"></use></svg></a><a class="text-link" href="https://github.com/DeeTech-Labs/Flint-IgniteSDK"><span>IgniteSDK</span><svg aria-hidden="true" class="icon icon-out"><use href="./assets/icons.svg#out"></use></svg></a></div>
+          <p class="lead" data-ru="Собери циферблат в формате .ignit и посмотри, как он выглядит на русском и английском. Для первого проекта достаточно компьютера и IgniteSDK.">Build a watchface as an .ignit package and preview it in English and Russian. All you need for your first project is a computer and IgniteSDK.</p>
+          <div class="actions"><a class="button" href="#workflow"><span data-ru="Первый циферблат">Build a watchface</span><svg aria-hidden="true" class="icon icon-arrow"><use href="./assets/icons.svg#arrow"></use></svg></a><a class="text-link" href="./downloads.html#sdk"><span data-ru="Загрузки SDK">SDK downloads</span><svg aria-hidden="true" class="icon icon-arrow"><use href="./assets/icons.svg#arrow"></use></svg></a></div>
         </div>
         <figure class="art">
           <img src="./assets/ignite.svg" width="520" height="430" alt="">
@@ -47,27 +48,108 @@
       </div>
     </section>
 
-    <section class="wrap section" id="workflow">
+    <section class="wrap section guide" id="workflow">
       <header>
-        <p class="eyebrow" data-ru="Разработка">Workflow</p>
-        <h2 data-ru="От JSON до Spark.">From JSON to Spark.</h2>
+        <p class="eyebrow" data-ru="Руководство разработчика">Developer guide</p>
+        <h2 data-ru="Первый циферблат">Your first watchface</h2>
       </header>
-      <div class="steps">
-        <article>
-          <h3 data-ru="Создай циферблат">Create a face</h3>
-          <p data-ru="Начни с шаблона часов из SDK. Макет описан в project.json, поэтому первый циферблат можно сделать без Lua.">Start with the SDK clock template. It defines the layout in project.json, so you can create your first face without writing Lua.</p>
-          <a class="text-link" href="https://github.com/DeeTech-Labs/Flint-IgniteSDK/blob/main/docs/en/UI-LAYOUT.md"><span data-ru="Руководство по макетам">Layout guide</span><svg aria-hidden="true" class="icon icon-out"><use href="./assets/icons.svg#out"></use></svg></a>
-        </article>
-        <article>
-          <h3 data-ru="Собери и проверь">Build and check</h3>
-          <p data-ru="Собери пакет в Studio или инструментами SDK. Проверь совместимость со средой исполнения и протестируй состояния во Flare Preview.">Compile with Studio or the SDK tools. Check the package against your target runtime and test each state in Flare Preview.</p>
-          <a class="text-link" href="./flare.html#simulator"><span data-ru="Симулятор Flare">Flare simulator</span><svg aria-hidden="true" class="icon icon-arrow"><use href="./assets/icons.svg#arrow"></use></svg></a>
-        </article>
-        <article>
-          <h3 data-ru="Установи на Spark">Install on Spark</h3>
-          <p data-ru="Установи готовый файл .ignit через Ignite Hub. Выбери новый циферблат и проверь разрешения приложений, которым нужны данные.">Use Ignite Hub to install the compiled .ignit package. Choose the new face, then review permissions for any app that requests data.</p>
-          <a class="text-link" href="https://github.com/DeeTech-Labs/Flint-Flare/blob/main/docs/en/USER-GUIDE.md"><span data-ru="Инструкция по установке">Installation guide</span><svg aria-hidden="true" class="icon icon-out"><use href="./assets/icons.svg#out"></use></svg></a>
-        </article>
+      <div class="guide-layout">
+        <nav aria-label="Guide sections" data-label-ru="Разделы руководства">
+          <a href="#install" data-ru="Установка SDK">Install the SDK</a>
+          <a href="#project" data-ru="Первый проект">Create a project</a>
+          <a href="#validate" data-ru="Сборка и проверка">Build and check</a>
+          <a href="#permissions" data-ru="Права доступа">Test permissions</a>
+          <a href="#publish" data-ru="Публикация">Publish a package</a>
+        </nav>
+        <div class="guide-content">
+          <section id="install">
+            <h3 data-ru="Установи IgniteSDK">Install IgniteSDK</h3>
+            <p data-ru="В Linux установи Git, CMake 3.21+, Make, Python 3.11+ с venv и pip, компиляторы C и C++20. Начни в пустом каталоге и выполни все шаги в одном терминале.">On Linux, install Git, CMake 3.21+, Make, C and C++20 compilers and Python 3.11+ with venv and pip. Start in an empty directory and use the same terminal throughout.</p>
+            <pre><code>git clone --depth 1 --branch main \
+  https://github.com/DeeTech-Labs/Flint-IgniteSDK.git
+cd Flint-IgniteSDK
+mkdir -p temp
+export TMPDIR="$PWD/temp"
+python3 -m venv build/venv
+. build/venv/bin/activate
+python -m pip install Pillow</code></pre>
+            <p data-ru="Собери инструменты и запусти тесты. Дождись «100% tests passed», затем установи SDK в каталог проекта.">Build the tools and run the tests. Look for “100% tests passed” before installing the SDK locally.</p>
+            <pre><code>cmake -S . -B build/sdk -DCMAKE_BUILD_TYPE=Debug \
+  -DPython3_EXECUTABLE="$VIRTUAL_ENV/bin/python"
+cmake --build build/sdk --parallel 1
+ctest --test-dir build/sdk --output-on-failure &amp;&amp;
+cmake --install build/sdk \
+  --prefix "$PWD/build/installed"
+export PATH="$PWD/build/installed/bin:$PATH"
+ignite doctor --json</code></pre>
+            <p data-ru="Проверь, что в отчёте doctor поле ok равно true. При ошибке найди причину в checks. Если не прошла проверка preview, пересобери и переустанови SDK вместе с темой и локалями.">Look for ok set to true in the doctor report. If a check fails, read its details under checks. For a failed preview check, rebuild and reinstall the SDK with its theme and locales.</p>
+            <p data-ru="В новом терминале снова активируй окружение из корня SDK и повтори обе команды export.">In a new terminal, return to the SDK root, reactivate the environment and repeat both export commands.</p>
+            <div class="actions">
+              <a class="text-link" href="https://github.com/DeeTech-Labs/Flint-IgniteSDK/blob/main/docs/en/APP-QUICKSTART.md"><span data-ru="Команды для Windows и macOS">Windows and macOS setup</span><svg aria-hidden="true" class="icon"><use href="./assets/icons.svg#out"></use></svg></a>
+              <a class="text-link" href="https://github.com/DeeTech-Labs/Flint-IgniteSDK"><span>IgniteSDK</span><svg aria-hidden="true" class="icon"><use href="./assets/icons.svg#out"></use></svg></a>
+              <a class="text-link" href="https://github.com/DeeTech-Labs/Flint-IgniteSDK/blob/main/docs/en/SDK.md"><span data-ru="Справочник SDK">SDK reference</span><svg aria-hidden="true" class="icon"><use href="./assets/icons.svg#out"></use></svg></a>
+            </div>
+          </section>
+
+          <section id="project">
+            <h3 data-ru="Создай проект без Lua">Create a project without Lua</h3>
+            <p data-ru="Шаблон показывает время на экране 280 × 240. Команда init создаёт новый каталог. Если он уже есть, открой свой project.json или выбери другое имя каталога во всех командах.">The starter face shows the time on a 280 × 240 display. The init command needs a new directory. If it already exists, open your project.json or use a new directory name throughout.</p>
+            <pre><code>ignite init build/my-clock --id demo.clock --publisher demo</code></pre>
+            <p data-ru="Открой build/my-clock/project.json. В массиве components[0].ui найди три текстовых элемента для названия, времени и даты. Сначала проверь исходный макет.">Open build/my-clock/project.json. Find the three text nodes for the title, time and date in components[0].ui. Check the original layout first.</p>
+            <div class="actions">
+              <a class="text-link" href="https://github.com/DeeTech-Labs/Flint-IgniteSDK/blob/main/docs/en/UI-LAYOUT.md"><span data-ru="Макеты экранов">Screen layouts</span><svg aria-hidden="true" class="icon"><use href="./assets/icons.svg#out"></use></svg></a>
+            </div>
+          </section>
+
+          <section id="validate">
+            <h3 data-ru="Собери и проверь пакет">Build and check the package</h3>
+            <pre><code>ignite build build/my-clock/project.json build/my-clock.ignit &amp;&amp;
+ignite check build/my-clock.ignit</code></pre>
+            <p data-ru="Обе команды должны завершиться с кодом 0. В отчёте проверь поле runtime_compatible — оно должно быть true. После ошибки сборки на диске может остаться прошлый пакет. Исправь ошибку и повтори обе команды.">Both commands should exit with code 0. Look for runtime_compatible set to true in the report. A failed build can leave the previous package on disk. Fix the error and repeat both commands.</p>
+            <p data-ru="Создай два снимка одного циферблата без Lua. Задай одинаковое время и меняй только язык.">Render the same watchface in two languages without Lua. Keep the time fixed and change only the locale.</p>
+            <pre><code>ignite run build/my-clock.ignit --time 12:34 --locale en \
+  --image build/clock-en.ppm
+ignite run build/my-clock.ignit --time 12:34 --locale ru \
+  --image build/clock-ru.ppm</code></pre>
+            <p data-ru="Открой оба файла PPM. На снимках 280 × 240 должны быть заголовки «Clock» и «Часы», время 12:34 и дата 01.01.2025. Повтори каждую команду и сравни pixel_hash с предыдущим результатом для того же языка.">Open both PPM files. The 280 × 240 images should show “Clock” and “Часы”, both with 12:34 and 01.01.2025. Run each command again and compare pixel_hash with the previous result for that locale.</p>
+            <p data-ru="Чтобы поднять время на 10 пикселей, у элемента ${time.read} измени y со 150 на 140. Сохрани project.json, повтори сборку, проверку и обе команды предпросмотра.">To move the time up 10 pixels, change y from 150 to 140 on the ${time.read} node. Save project.json, then repeat the build, check and both previews.</p>
+            <p data-ru="Для интерактивной проверки открой во Flare Connection → Simulator. В Ignite Hub нажми Install Ignite, выбери build/my-clock.ignit и дождись подтверждения. Назначь новый циферблат для показа времени.">For an interactive test, choose Connection → Simulator in Flare. In Ignite Hub, select Install Ignite, open build/my-clock.ignit and wait for confirmation. Select the face for the clock role.</p>
+            <p data-ru="При ошибке incompatible_contract сверь версию SDK с той, которую использует Flare, и пересобери пакет с совместимой версией.">For incompatible_contract, check which SDK revision Flare uses and rebuild the package with a matching SDK.</p>
+            <div class="actions">
+              <a class="text-link" href="./flare.html#simulator"><span data-ru="Симулятор Flare">Flare simulator</span><svg aria-hidden="true" class="icon"><use href="./assets/icons.svg#arrow"></use></svg></a>
+              <a class="text-link" href="./os.html#compatibility"><span data-ru="Совместимость выпусков">Release compatibility</span><svg aria-hidden="true" class="icon"><use href="./assets/icons.svg#arrow"></use></svg></a>
+            </div>
+          </section>
+
+          <section id="permissions">
+            <h3 data-ru="Проверь выдачу и отзыв прав">Test granting and revoking access</h3>
+            <p data-ru="Циферблат объявляет ui.render, time.read и system.locale.read в permissions своего компонента. Все три права выдаются автоматически. Для доступа к температуре открой отдельный пример examples/sensors/project.json и найди sensors.temperature в разрешениях компонента main.">The face lists ui.render, time.read and system.locale.read in its component permissions. All three are automatic. For a permission that needs consent, open examples/sensors/project.json and find sensors.temperature in the main component’s permissions.</p>
+            <pre><code>ignite build examples/sensors/project.json build/sensors.ignit &amp;&amp;
+ignite run build/sensors.ignit \
+  --scenario examples/sensors/scenario.json \
+  --image build/sensors.ppm</code></pre>
+            <p data-ru="Сценарий выдаёт доступ, проверяет показание temperature=23.5, отзывает доступ и ждёт error=5 (permission_denied) после нажатия. При успехе команда возвращает код 0 и сохраняет последний кадр в build/sensors.ppm.">The scenario grants access, checks for temperature=23.5, revokes access and expects error=5 (permission_denied) after a press. On success the command exits with code 0 and saves the final frame to build/sensors.ppm.</p>
+            <p data-ru="Сценарий управляет правами только в тесте. Для ручной проверки установи sensors.ignit в симуляторе. В Ignite Hub открой Permissions для demo.sensors, выбери sensors.temperature и подтверди Allow, затем Revoke. Каждый раз дождись ответа Core.">The scenario controls access only for the test. To try it manually, install sensors.ignit in Simulator. In Ignite Hub, open Permissions for demo.sensors, select sensors.temperature and confirm Allow, then Revoke. Wait for Core to confirm each change.</p>
+            <div class="actions">
+              <a class="text-link" href="https://github.com/DeeTech-Labs/Flint-IgniteSDK/blob/main/docs/en/REGISTRY.md"><span data-ru="Реестр прав">Permission registry</span><svg aria-hidden="true" class="icon"><use href="./assets/icons.svg#out"></use></svg></a>
+              <a class="text-link" href="https://github.com/DeeTech-Labs/Flint-IgniteSDK/blob/main/docs/en/SENSORS.md"><span data-ru="Датчики">Sensors</span><svg aria-hidden="true" class="icon"><use href="./assets/icons.svg#out"></use></svg></a>
+              <a class="text-link" href="https://github.com/DeeTech-Labs/Flint-Flare/blob/main/docs/en/USER-GUIDE.md"><span data-ru="Управление во Flare">Manage access in Flare</span><svg aria-hidden="true" class="icon"><use href="./assets/icons.svg#out"></use></svg></a>
+            </div>
+          </section>
+
+          <section id="publish">
+            <h3 data-ru="Опубликуй циферблат">Publish your watchface</h3>
+            <ol>
+              <li data-ru="В build/my-clock/project.json замени demo.clock и demo на свои id и publisher. При обновлении сохрани их и увеличь значение version на единицу. Сохрани копию исходников вне build/.">In build/my-clock/project.json, replace demo.clock and demo with your own id and publisher. For updates, keep both stable and increment version by one. Save a copy of the sources outside build/.</li>
+              <li data-ru="Повтори сборку и проверку с итоговым project.json. Установи пакет в новой сессии симулятора и проверь циферблат. Запиши ревизию SDK командой git rev-parse HEAD в корне SDK.">Repeat the build and checks with the final project.json. Install the package in a fresh simulator session and inspect the face. Record the SDK revision with git rev-parse HEAD in the SDK root.</li>
+              <li data-ru="Создай выпуск в своём репозитории на GitHub и приложи проверенный my-clock.ignit. Укажи версию, ревизию SDK, где проверял пакет, нужные права и инструкцию по установке через Ignite Hub. Добавь лицензию и сведения об авторах ресурсов.">Create a release in your GitHub repository and attach the verified my-clock.ignit. Include the version, SDK revision, test environment, required permissions and Ignite Hub installation steps. Add the licence and asset credits.</li>
+            </ol>
+            <div class="actions">
+              <a class="text-link" href="#validate"><span data-ru="Повторить проверку">Repeat the checks</span><svg aria-hidden="true" class="icon"><use href="./assets/icons.svg#arrow"></use></svg></a>
+              <a class="text-link" href="https://github.com/DeeTech-Labs/Flint-IgniteSDK/blob/main/docs/en/LICENSING.md"><span data-ru="Лицензии SDK">SDK licensing</span><svg aria-hidden="true" class="icon"><use href="./assets/icons.svg#out"></use></svg></a>
+            </div>
+          </section>
+        </div>
       </div>
     </section>
 

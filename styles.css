@@ -50,7 +50,8 @@ button { border: none; padding: 0; background: none; color: inherit; font: inher
 .brand { width: fit-content; gap: 10px; font-size: 28px; font-weight: 700; letter-spacing: -.06em; }
 .brand .icon { color: var(--accent); width: 1.1em; height: 1.1em; }
 .bar nav, .utilities { gap: clamp(18px, 2.4vw, 40px); font-size: 15px; font-weight: 500; }
-.bar nav { color: #c5c4c3; }
+.bar nav { color: #c5c4c3; flex-wrap: wrap; }
+.bar nav a { white-space: nowrap; }
 .bar nav a, .github, .bar button { min-height: 44px; }
 .bar nav [aria-current] { color: var(--accent); }
 .utilities { gap: 20px; }
@@ -348,13 +349,13 @@ footer .text-link { color: #c1bfc0; font-size: 14px; font-weight: 400; gap: 6px;
   .device { width: 75%; }
   .specs div { padding-left: 40px; }
   .specs .icon { width: 25px; }
+  .bar { flex-wrap: wrap; column-gap: 12px; row-gap: 0; min-height: 72px; }
+  .bar nav { order: 3; width: 100%; padding-block: 10px; gap: 2px 22px; }
+  .bar:has(#menu[aria-expanded="false"]:not([hidden])) nav { display: none; }
+  #menu { display: grid; place-content: center; width: 44px; }
+  #menu .icon { width: 25px; height: 25px; }
 }
 @media (max-width: 920px) {
-  .bar { flex-wrap: wrap; column-gap: 12px; row-gap: 0; min-height: 72px; }
-  .bar nav { order: 3; width: 100%; flex-wrap: wrap; padding-block: 10px; gap: 2px 22px; }
-  .bar:has(#menu[aria-expanded="false"]:not([hidden])) nav { display: none; }
-  #menu { display: grid; place-content: center; width: 44px; margin-right: -10px; }
-  #menu .icon { width: 25px; height: 25px; }
   .split { grid-template-columns: 1fr; gap: 54px; justify-items: center; padding-block: 54px 48px; }
   .pitch { max-width: 640px; text-align: center; padding-right: 0; }
   .pitch .actions, .pitch .eyebrow { justify-content: center; }
@@ -377,10 +378,11 @@ footer .text-link { color: #c1bfc0; font-size: 14px; font-weight: 400; gap: 6px;
 }
 @media (max-width: 620px) {
   .bar { min-height: 64px; }
+  .bar nav a { white-space: normal; overflow-wrap: anywhere; }
   .brand { font-size: 24px; gap: 7px; }
   .utilities { gap: 10px; }
   .github { font-size: 14px; }
-  .bar nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 18px; }
+  .bar nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; padding-bottom: 18px; }
   .split { padding-block: 48px 39px; gap: 42px; }
   .lead { font-size: 17px; }
   .eyebrow { font-size: 11px; }
@@ -415,6 +417,59 @@ footer .text-link { color: #c1bfc0; font-size: 14px; font-weight: 400; gap: 6px;
   .utilities { gap: 4px; }
   .home h1 { font-size: 15vw; }
   .button, .text-link { font-size: 14px; gap: 6px; }
+}
+
+/* Ignite developer guide */
+.button[href="#workflow"] .icon { rotate: 90deg; }
+.guide { overflow-wrap: anywhere; }
+.guide-layout {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 3fr);
+  gap: 5vw;
+  margin-top: clamp(36px, 4.5vw, 72px);
+}
+.guide nav {
+  position: sticky;
+  top: 32px;
+  align-self: start;
+  display: grid;
+  counter-reset: guide;
+}
+.guide nav a {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+  line-height: 1.4;
+}
+.guide nav a::before {
+  counter-increment: guide;
+  content: counter(guide, decimal-leading-zero);
+  color: var(--accent);
+  font: 14px var(--mono);
+}
+.guide nav a:hover, .guide-content .text-link { color: #ffad77; }
+.guide-content { max-width: 78ch; }
+.guide-content section + section {
+  margin-top: 48px;
+  padding-top: 44px;
+  border-top: 1px solid var(--line);
+}
+.guide-content p, .guide-content .actions { margin-top: 18px; }
+.guide-content .actions { row-gap: 2px; }
+.guide-content ol { padding-left: 1.4em; margin-bottom: 0; }
+.guide-content li { color: var(--muted); line-height: 1.6; font-size: 17px; padding-left: 6px; }
+.guide-content li + li { margin-top: 14px; }
+.guide-content li::marker { color: var(--accent); font-family: var(--mono); }
+.guide-content code { font: inherit; }
+@media (max-width: 920px), (max-height: 420px) {
+  .guide-layout { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .guide nav { position: static; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 0 22px; }
+}
+@media (max-width: 620px) {
+  .guide pre { padding: 16px; margin-block: 20px; font-size: 14px; }
+  .guide-content section + section { margin-top: 32px; padding-top: 32px; }
 }
 
 /* Motion is finite, except for direct user interactions. */
@@ -493,4 +548,54 @@ footer .text-link { color: #c1bfc0; font-size: 14px; font-weight: 400; gap: 6px;
   :lang(ru) .matrix td:nth-child(7)::before { content: "API среды"; }
   :lang(ru) .matrix td:nth-child(8)::before { content: "Пакет"; }
   :lang(ru) .matrix td:nth-child(9)::before { content: "Протокол"; }
+}
+
+/* Downloads */
+.downloads { padding-block: clamp(32px, 4vw, 64px); overflow-wrap: anywhere; }
+.downloads h1 { font-size: clamp(44px, 7vw, 96px); margin-top: 0; }
+.download-tools, .download-tools fieldset, .download-links { display: flex; flex-wrap: wrap; align-items: center; }
+.download-tools { justify-content: space-between; gap: 14px; margin-bottom: 28px; }
+.download-tools fieldset { min-width: 0; background: #18181a; padding: 5px; border: 1px solid var(--line); border-radius: 14px; }
+.download-tools label { position: relative; flex: auto; cursor: pointer; }
+.download-tools label span { display: block; text-align: center; padding: 13px 18px; border-radius: 10px; }
+.download-tools input:checked + span { background: var(--accent); color: #151110; }
+.download-tools input:focus-visible + span { outline: 3px solid #ffb86f; outline-offset: 2px; }
+.downloads:has([value="os"]:checked) section:not(#os),
+.downloads:has([value="flare"]:checked) section:not(#flare),
+.downloads:has([value="sdk"]:checked) section:not(#sdk) { display: none; }
+.downloads section {
+  display: grid;
+  grid-template-columns: 16% 1fr 32%;
+  gap: 4%;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-block: 36px;
+}
+.downloads img { width: 100%; height: auto; }
+.downloads h2 { font-size: clamp(28px, 3vw, 44px); margin: 0 0 12px; }
+.downloads p { font-size: 16px; max-width: 52ch; }
+.download-links { margin-top: 10px; column-gap: 20px; }
+.download-links a, .channels a { color: #ffad77; font-size: 15px; font-weight: 500; }
+.download-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.downloads a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.channels { min-width: 0; }
+.channels dl { margin: 0; }
+.channels dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; padding-block: 12px; border-bottom: 1px solid var(--line); }
+.channels dt { letter-spacing: .04em; }
+.channels dd { min-width: 0; margin: 0; font-size: 15px; line-height: 1.65; letter-spacing: 0; }
+.channels time { color: var(--muted); font: 12px var(--mono); }
+.channels .text-link { margin-top: 6px; }
+@media (max-width: 920px) {
+  .downloads section { grid-template-columns: 22% minmax(0, 1fr); gap: 14px 5%; align-items: start; }
+  .channels { grid-column: 2; }
+}
+@media (max-width: 620px) {
+  .download-tools fieldset { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .download-tools label span { padding-inline: 6px; }
+  .download-tools { margin-bottom: 12px; }
+  .downloads section { display: block; padding-block: 26px; }
+  .downloads img { float: right; width: 76px; margin-left: 10px; }
+  .downloads h2 { line-height: 1.25; }
+  .download-links { clear: both; }
+  .channels { margin-top: 8px; }
 }

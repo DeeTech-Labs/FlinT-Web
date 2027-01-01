@@ -16,6 +16,20 @@
     if (!menu.contains(event.target)) closeMenu();
   });
 
+  // A restored filter can hide the section requested by a direct link.
+  const products = document.querySelector(".download-tools");
+  if (products) {
+    function revealProduct() {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target?.matches(".downloads section") && target.getClientRects().length === 0) {
+        products.querySelector('input[value="all"]').checked = true;
+        target.scrollIntoView();
+      }
+    }
+    window.addEventListener("pageshow", revealProduct);
+    window.addEventListener("hashchange", revealProduct);
+  }
+
   const preview = document.querySelector(".demo");
   let timer;
   function updateClock() {
@@ -41,7 +55,7 @@
   const toggle = document.querySelector("#language");
   const copy = [...document.querySelectorAll("[data-ru]")].map(el => [el, el.textContent]);
   const labels = [...document.querySelectorAll("[data-label-ru]")].map(el => [el, el.getAttribute("aria-label")]);
-  const docs = [...document.querySelectorAll('a[href*="/docs/en/"]')].map(el => [el, el.href]);
+  const docs = [...document.querySelectorAll('a[href*="/docs/en/"]:not([href*="/releases/"])')].map(el => [el, el.href]);
   const meta = document.querySelector('meta[name="description"]');
   const description = meta.content;
 

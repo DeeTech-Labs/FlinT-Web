@@ -34,7 +34,7 @@ def commit(repo, ref):
     return sha(git(repo, 'rev-parse', '--verify', '--end-of-options', ref + '^{commit}'))
 
 
-def published(repo, name):
+def github_releases(name):
     url = f'repos/DeeTech-Labs/{PROJECTS[name]}/releases?per_page=100'
     response = run('gh', 'api', '--paginate', url)
     pages = []
@@ -44,19 +44,25 @@ def published(repo, name):
         response = response[end:].lstrip()
     if not pages or not all(isinstance(page, list) for page in pages):
         raise ValueError('Invalid releases response')
-    result = {}
     for page in pages:
         for release in page:
             if type(release['draft']) is not bool or type(release['prerelease']) is not bool:
                 raise ValueError('Invalid release flags')
-            if release['draft'] or release['prerelease']:
-                continue
-            tag = release['tag_name']
-            if not release['published_at'] or not re.fullmatch(r'v?\d+\.\d+\.\d+', tag):
-                raise ValueError(f'Unsupported release: {tag}')
-            if tag in result:
-                raise ValueError(f'Duplicate release: {tag}')
-            result[tag] = commit(repo, 'refs/tags/' + tag)
+            if not release['draft']:
+                yield release
+
+
+def published(repo, name):
+    result = {}
+    for release in github_releases(name):
+        if release['prerelease']:
+            continue
+        tag = release['tag_name']
+        if not release['published_at'] or not re.fullmatch(r'v?\d+\.\d+\.\d+', tag):
+            raise ValueError(f'Unsupported release: {tag}')
+        if tag in result:
+            raise ValueError(f'Duplicate release: {tag}')
+        result[tag] = commit(repo, 'refs/tags/' + tag)
     return result
 
 
