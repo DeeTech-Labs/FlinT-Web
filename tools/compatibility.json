@@ -1,0 +1,11 @@
+{
+  "releases": {
+    "Flare": {},
+    "OS": {},
+    "SDK": {}
+  },
+  "sources": {
+    "Flare": "ea31e37ebe401dd1c065c95789c9a2a561e59da8",
+    "OS": "10e3dbf4a972d7cedcab88f34b6729f105b6d382"
+  }
+}

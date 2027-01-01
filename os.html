@@ -121,6 +121,35 @@ python tools/select_device.py --device flint_spark --build-dir build/spark --sdk
       </div>
     </section>
 
+    <section class="wrap section" id="compatibility">
+      <h2 data-ru="Совместимость выпусков">Release compatibility</h2>
+      <p data-ru="В таблице собраны стабильные выпуски с одним и тем же коммитом IgniteSDK. Совпадение пинов подтверждает общий контракт. Для проверки работы пары нужны испытания.">The table lists stable releases pinned to the same IgniteSDK commit. Matching pins establish a shared contract. Testing is required to verify that the pair works together.</p>
+      <div class="matrix" tabindex="0" role="region" aria-label="Release compatibility" data-label-ru="Совместимость выпусков">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" data-ru="Статус">Status</th>
+              <th scope="col">FlinT OS</th>
+              <th scope="col">Flare</th>
+              <th scope="col">IgniteSDK</th>
+              <th scope="col" data-ru="Контракт">Contract</th>
+              <th scope="col" data-ru="Профиль">Profile</th>
+              <th scope="col" data-ru="API среды">Runtime API</th>
+              <th scope="col" data-ru="Пакет">Package</th>
+              <th scope="col" data-ru="Протокол">Protocol</th>
+            </tr>
+          </thead>
+          <tbody>
+    <!-- compatibility:start -->
+          <tr><td colspan="9" data-ru="Нет опубликованных пар OS и Flare с общим SDK.">No published OS and Flare pairs share an SDK pin.</td></tr>
+          <tr><th scope="row" data-ru="Исходники · Общий SDK">Source · Same SDK</th><td><span><a href="https://github.com/DeeTech-Labs/FlinT-OS/commit/10e3dbf4a972d7cedcab88f34b6729f105b6d382" title="10e3dbf4a972d7cedcab88f34b6729f105b6d382">0.3.0</a></span></td><td><span><a href="https://github.com/DeeTech-Labs/Flint-Flare/commit/ea31e37ebe401dd1c065c95789c9a2a561e59da8" title="ea31e37ebe401dd1c065c95789c9a2a561e59da8">0.3.0</a></span></td><td><span><a href="https://github.com/DeeTech-Labs/Flint-IgniteSDK/commit/f73d57a4feb4a75e58e0e6690e816d93c595b2e9" title="f73d57a4feb4a75e58e0e6690e816d93c595b2e9">f73d57a4feb4</a></span></td><td><span>0x20261115</span></td><td><span>flint_spark</span></td><td><span>1</span></td><td><span>1</span></td><td><span>1</span></td></tr>
+    <!-- compatibility:end -->
+          </tbody>
+        </table>
+      </div>
+      <p data-ru="Строка «Исходники» показывает состояние веток main на момент обновления. Ссылки ведут на точные коммиты.">The source row shows the main branches at the time of the update. Each link opens the exact commit.</p>
+    </section>
+
     <section class="wrap cta">
       <p class="eyebrow" data-ru="Выпуски">Releases</p>
       <h2 data-ru="История проекта.">Follow development.</h2>

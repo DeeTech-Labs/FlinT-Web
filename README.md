@@ -38,6 +38,21 @@
 - [Ignite](https://flint.deetech.ru/ignite.html): циферблаты, темы и приложения в формате `.ignit`.
 - Журналы изменений: [FlinT OS](https://flint.deetech.ru/changelog.html) · [Flare](https://flint.deetech.ru/flare-changelog.html).
 
+## Матрица совместимости
+
+На [странице FlinT OS](https://flint.deetech.ru/os.html#compatibility) сравни версии OS и Flare, ревизию контракта, профиль устройства и версии API, пакета и протокола. Нажми на версию или SHA, чтобы открыть точный коммит. Строка «Исходники» относится к веткам main. При разных пинах значения идут в порядке OS, Flare.
+
+В список попадают пары стабильных выпусков GitHub с одинаковым полным SHA подмодуля platform. Генератор сверяет версии из CMake с тегами и требования обоих проектов с заголовком SDK. Общий пин подтверждает общий контракт. Работу пары подтверждают испытания.
+
+Для проверки сохранённого снимка нужны Python 3.11+, Git и локальные репозитории с историей и тегами.
+
+```bash
+python3 tools/compatibility.py --checkouts-root ..
+python3 tools/compatibility.py --os ../flint_os --flare ../flint_flare --sdk ../Flint-IgniteSDK --refresh
+```
+
+Первая команда проверяет таблицу в os.html по коммитам и тегам из tools/compatibility.json без сети. Вторая запрашивает выпуски через gh и обновляет оба файла. Поддерживаются стабильные теги X.Y.Z и vX.Y.Z. Перед публикацией CI повторяет обе команды.
+
 ## Быстрый старт
 
 Из корня репозитория запустите с Python 3.9 или новее:
