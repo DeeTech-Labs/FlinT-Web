@@ -38,6 +38,14 @@ Try the example Spark screens on the [home page](https://flint.deetech.ru/). The
 - [The Ignite guide](https://flint.deetech.ru/ignite.html#workflow) walks through installing the SDK on Linux, testing and publishing a first watchface, and exercising permission grants and revocations with a sensor example.
 - Release histories: [FlinT OS](https://flint.deetech.ru/changelog.html) · [Flare](https://flint.deetech.ru/flare-changelog.html).
 
+## Downloads
+
+Choose FlinT OS, Flare or IgniteSDK in the [download centre](https://flint.deetech.ru/downloads.html). Use the arrow keys while the filter has focus. Each product shows the most recently published GitHub release in each channel, stable and preview. The releases link opens the complete list.
+
+When no releases are available, follow the source and build links. For Flare, check the operating system and architecture in the asset description. For Spark, open the release tag, check your board revision and use firmware and factory images from the same build. Counter and Sensors link to Lua example sources.
+
+Pages runs `python3 tools/downloads.py` with an authenticated GitHub CLI before publishing. An unavailable API or malformed response stops the refresh before the page is written. Visitors see the last successful deployment.
+
 ## Release compatibility
 
 Compare OS and Flare versions, contract revision, device profile, runtime API, package format and protocol on the [FlinT OS page](https://flint.deetech.ru/os.html#compatibility). Select a version or SHA to open the exact commit. The source row covers the main branches. When pins differ, values appear in OS, Flare order.
