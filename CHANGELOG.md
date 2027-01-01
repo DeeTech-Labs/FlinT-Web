@@ -24,6 +24,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Corrected the English and Russian Flare setup steps for USB and Bluetooth, installing and viewing simulator apps, assigning a watchface and testing temperature access. Fixed the Russian GitHub link label.
 - Support release tags with path segments in Downloads and reject invalid asset sizes or states before updating the page.
 - Switch documentation links in both product changelogs with the site language while preserving release URLs.
 - Corrected the Russian and English descriptions of FlinT Spark as a smartwatch on the home and hardware pages, including search metadata.
