@@ -1,5 +1,7 @@
 name: Deploy FlinT website
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -7,13 +9,49 @@ on:
     - cron: '23 6 * * *'
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.event.pull_request.number || 'deploy' }}
   cancel-in-progress: false
 jobs:
+  check-docs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: flint_web
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: DeeTech-Labs/FlinT-OS
+          ref: main
+          path: flint_os
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: DeeTech-Labs/Flint-IgniteSDK
+          ref: main
+          path: Flint-IgniteSDK
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: DeeTech-Labs/Flint-Flare
+          ref: main
+          path: flint_flare
+          persist-credentials: false
+      - name: Check localized documentation links
+        run: |
+          python3 -m unittest discover -s flint_web/tools
+          node --test flint_web/tools/test_changelog.cjs
+          python3 flint_web/tools/check_site.py --checkouts-root .
   deploy:
+    if: github.event_name != 'pull_request'
+    needs: check-docs
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages
