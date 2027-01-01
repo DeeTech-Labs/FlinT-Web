@@ -38,6 +38,21 @@ Try the example Spark screens on the [home page](https://flint.deetech.ru/). The
 - [Ignite](https://flint.deetech.ru/ignite.html): clock faces, themes and apps in `.ignit` format.
 - Release histories: [FlinT OS](https://flint.deetech.ru/changelog.html) · [Flare](https://flint.deetech.ru/flare-changelog.html).
 
+## Release compatibility
+
+Compare OS and Flare versions, contract revision, device profile, runtime API, package format and protocol on the [FlinT OS page](https://flint.deetech.ru/os.html#compatibility). Select a version or SHA to open the exact commit. The source row covers the main branches. When pins differ, values appear in OS, Flare order.
+
+The table pairs stable GitHub releases with identical full platform submodule SHAs. The generator checks CMake versions against tags and both projects’ requirements against the SDK header. A shared pin establishes a shared contract. Testing verifies whether the pair works together.
+
+Checking the saved snapshot requires Python 3.11+, Git and local repositories with history and tags.
+
+```bash
+python3 tools/compatibility.py --checkouts-root ..
+python3 tools/compatibility.py --os ../flint_os --flare ../flint_flare --sdk ../Flint-IgniteSDK --refresh
+```
+
+The first command checks the table in os.html against commits and tags in tools/compatibility.json offline. The second queries releases through gh and updates both files. Stable tags use X.Y.Z or vX.Y.Z. CI runs both commands before deployment.
+
 ## Quick start
 
 From the repository root, run these commands with Python 3.9 or later:

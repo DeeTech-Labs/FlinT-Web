@@ -464,3 +464,33 @@ footer .text-link { color: #c1bfc0; font-size: 14px; font-weight: 400; gap: 6px;
   from { stroke-dashoffset: 400; }
   to { stroke-dashoffset: 0; }
 }
+
+#compatibility h2 { font-size: clamp(32px, 5.5vw, 78px); overflow-wrap: anywhere; }
+#compatibility p { margin-top: 20px; max-width: 75ch; }
+.matrix { overflow-x: auto; margin-top: 28px; }
+.matrix table { border-collapse: collapse; width: 100%; text-align: left; }
+.matrix th, .matrix td { border-bottom: 1px solid var(--line); padding: 14px 12px; }
+.matrix th { font-size: 14px; font-weight: 500; color: var(--muted); }
+.matrix td { font: 14px/1.6 var(--mono); }
+.matrix a { text-decoration: underline; text-underline-offset: 4px; }
+.matrix td[colspan] { font: inherit; white-space: normal; }
+@media (max-width: 760px) {
+  .matrix table, .matrix tbody, .matrix tr { display: block; }
+  .matrix thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .matrix th, .matrix td { display: block; padding: 10px 0; }
+  .matrix td:not([colspan]) { display: grid; grid-template-columns: 1fr 1fr; overflow-wrap: anywhere; }
+  .matrix td:not([colspan])::before { font-family: system-ui; color: var(--muted); }
+  .matrix td:nth-child(2)::before { content: "FlinT OS"; }
+  .matrix td:nth-child(3)::before { content: "Flare"; }
+  .matrix td:nth-child(4)::before { content: "IgniteSDK"; }
+  .matrix td:nth-child(5)::before { content: "Contract"; }
+  .matrix td:nth-child(6)::before { content: "Profile"; }
+  .matrix td:nth-child(7)::before { content: "Runtime API"; }
+  .matrix td:nth-child(8)::before { content: "Package"; }
+  .matrix td:nth-child(9)::before { content: "Protocol"; }
+  :lang(ru) .matrix td:nth-child(5)::before { content: "Контракт"; }
+  :lang(ru) .matrix td:nth-child(6)::before { content: "Профиль"; }
+  :lang(ru) .matrix td:nth-child(7)::before { content: "API среды"; }
+  :lang(ru) .matrix td:nth-child(8)::before { content: "Пакет"; }
+  :lang(ru) .matrix td:nth-child(9)::before { content: "Протокол"; }
+}

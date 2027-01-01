@@ -24,18 +24,21 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v5
         with:
+          fetch-depth: 0
           repository: DeeTech-Labs/FlinT-OS
           ref: main
           path: flint_os
           persist-credentials: false
       - uses: actions/checkout@v5
         with:
+          fetch-depth: 0
           repository: DeeTech-Labs/Flint-IgniteSDK
           ref: main
           path: Flint-IgniteSDK
           persist-credentials: false
       - uses: actions/checkout@v5
         with:
+          fetch-depth: 0
           repository: DeeTech-Labs/Flint-Flare
           ref: main
           path: flint_flare
@@ -46,6 +49,19 @@ jobs:
           python3 -m unittest discover -s tools
           node --test tools/test_changelog.cjs
           python3 tools/check_site.py --checkouts-root ..
+          python3 tools/compatibility.py --checkouts-root ..
+      - name: Refresh release matrix
+        if: github.event_name != 'pull_request'
+        working-directory: flint_web
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/compatibility.py --checkouts-root .. --refresh
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: compatibility
+          path: flint_web/os.html
+          if-no-files-found: error
   deploy:
     if: github.event_name != 'pull_request'
     needs: check-docs
@@ -59,6 +75,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: compatibility
       - name: Refresh product changelogs
         run: python3 sync_changelog.py --fetch
       - name: Check local links

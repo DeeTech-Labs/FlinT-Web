@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added a bilingual release matrix on the OS page with exact IgniteSDK pins, contract versions and device profiles. Pages checks the saved matrix and refreshes it from GitHub before deployment.
+
 - Added offline validation of English and Russian documentation links against local ecosystem checkouts before deployment.
 - Russian and English navigation, product guides and links to localised documentation.
 - An interactive Spark concept with two clock faces and a simulated PC monitor.
