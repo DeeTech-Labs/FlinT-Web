@@ -24,6 +24,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Fixed direct links to filtered products and their headings in Downloads, including percent-encoded fragments.
 - Corrected the English and Russian Flare setup steps for USB and Bluetooth, installing and viewing simulator apps, assigning a watchface and testing temperature access. Fixed the Russian GitHub link label.
 - Support release tags with path segments in Downloads and reject invalid asset sizes or states before updating the page.
 - Switch documentation links in both product changelogs with the site language while preserving release URLs.

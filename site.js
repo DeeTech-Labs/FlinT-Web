@@ -20,8 +20,15 @@
   const products = document.querySelector(".download-tools");
   if (products) {
     function revealProduct() {
-      const target = document.getElementById(location.hash.slice(1));
-      if (target?.matches(".downloads section") && target.getClientRects().length === 0) {
+      let id;
+      try {
+        id = decodeURIComponent(location.hash.slice(1));
+      } catch {
+        return; // Ignore malformed percent escapes.
+      }
+      const target = document.getElementById(id);
+      const section = target?.closest(".downloads section");
+      if (section && section.getClientRects().length === 0) {
         products.querySelector('input[value="all"]').checked = true;
         target.scrollIntoView();
       }
