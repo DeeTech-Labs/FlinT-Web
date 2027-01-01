@@ -41,10 +41,11 @@ jobs:
           path: flint_flare
           persist-credentials: false
       - name: Check localized documentation links
+        working-directory: flint_web
         run: |
-          python3 -m unittest discover -s flint_web/tools
-          node --test flint_web/tools/test_changelog.cjs
-          python3 flint_web/tools/check_site.py --checkouts-root .
+          python3 -m unittest discover -s tools
+          node --test tools/test_changelog.cjs
+          python3 tools/check_site.py --checkouts-root ..
   deploy:
     if: github.event_name != 'pull_request'
     needs: check-docs
