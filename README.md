@@ -35,7 +35,7 @@
 - [Spark](https://flint.deetech.ru/spark.html): плата, экран и первое подключение.
 - [FlinT OS](https://flint.deetech.ru/os.html): прошивка Spark и сборка.
 - [Flare](https://flint.deetech.ru/flare.html): приложение для ПК и симулятор.
-- [Ignite](https://flint.deetech.ru/ignite.html): циферблаты, темы и приложения в формате `.ignit`.
+- [Руководство Ignite](https://flint.deetech.ru/ignite.html#workflow) ведёт от установки SDK в Linux до проверки и публикации первого циферблата. На примере датчика можно проверить выдачу и отзыв прав.
 - Журналы изменений: [FlinT OS](https://flint.deetech.ru/changelog.html) · [Flare](https://flint.deetech.ru/flare-changelog.html).
 
 ## Матрица совместимости

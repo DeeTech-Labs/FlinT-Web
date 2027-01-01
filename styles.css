@@ -417,6 +417,59 @@ footer .text-link { color: #c1bfc0; font-size: 14px; font-weight: 400; gap: 6px;
   .button, .text-link { font-size: 14px; gap: 6px; }
 }
 
+/* Ignite developer guide */
+.button[href="#workflow"] .icon { rotate: 90deg; }
+.guide { overflow-wrap: anywhere; }
+.guide-layout {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 3fr);
+  gap: 5vw;
+  margin-top: clamp(36px, 4.5vw, 72px);
+}
+.guide nav {
+  position: sticky;
+  top: 32px;
+  align-self: start;
+  display: grid;
+  counter-reset: guide;
+}
+.guide nav a {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+  line-height: 1.4;
+}
+.guide nav a::before {
+  counter-increment: guide;
+  content: counter(guide, decimal-leading-zero);
+  color: var(--accent);
+  font: 14px var(--mono);
+}
+.guide nav a:hover, .guide-content .text-link { color: #ffad77; }
+.guide-content { max-width: 78ch; }
+.guide-content section + section {
+  margin-top: 48px;
+  padding-top: 44px;
+  border-top: 1px solid var(--line);
+}
+.guide-content p, .guide-content .actions { margin-top: 18px; }
+.guide-content .actions { row-gap: 2px; }
+.guide-content ol { padding-left: 1.4em; margin-bottom: 0; }
+.guide-content li { color: var(--muted); line-height: 1.6; font-size: 17px; padding-left: 6px; }
+.guide-content li + li { margin-top: 14px; }
+.guide-content li::marker { color: var(--accent); font-family: var(--mono); }
+.guide-content code { font: inherit; }
+@media (max-width: 920px), (max-height: 420px) {
+  .guide-layout { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .guide nav { position: static; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 0 22px; }
+}
+@media (max-width: 620px) {
+  .guide pre { padding: 16px; margin-block: 20px; font-size: 14px; }
+  .guide-content section + section { margin-top: 32px; padding-top: 32px; }
+}
+
 /* Motion is finite, except for direct user interactions. */
 @media (hover: hover) {
   .bar a:hover, .bar button:hover, .text-link:hover, .modes label:hover, footer .brand:hover { color: var(--accent); }

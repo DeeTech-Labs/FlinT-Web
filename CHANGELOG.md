@@ -16,6 +16,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Expanded the English and Russian Ignite guide with Linux SDK setup, a first watchface, package checks, a sensor permission scenario and release instructions.
+
 - Updated the Spark hardware and setup guides for the touchscreen, current memory configuration and `flint_spark` support in Flare.
 - Redesigned the product pages and both release histories for desktop and mobile.
 - Replaced continuous canvas animation and remote font requests with local SVG artwork and reduced-motion-aware transitions.

@@ -35,7 +35,7 @@ Try the example Spark screens on the [home page](https://flint.deetech.ru/). The
 - [Spark](https://flint.deetech.ru/spark.html): board, display and first connection.
 - [FlinT OS](https://flint.deetech.ru/os.html): Spark firmware and build guide.
 - [Flare](https://flint.deetech.ru/flare.html): desktop companion and simulator.
-- [Ignite](https://flint.deetech.ru/ignite.html): clock faces, themes and apps in `.ignit` format.
+- [The Ignite guide](https://flint.deetech.ru/ignite.html#workflow) walks through installing the SDK on Linux, testing and publishing a first watchface, and exercising permission grants and revocations with a sensor example.
 - Release histories: [FlinT OS](https://flint.deetech.ru/changelog.html) · [Flare](https://flint.deetech.ru/flare-changelog.html).
 
 ## Release compatibility
