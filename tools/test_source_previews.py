@@ -95,3 +95,37 @@ class SourcePreviewTests(unittest.TestCase):
                 self.assertIn(previews.render(chosen), snapshot)
                 previews.refresh(page, Path('.'))
                 self.assertEqual(snapshot, page.read_text())
+
+
+class PinnedPreviewTests(unittest.TestCase):
+    def setUp(self):
+        self.repos = {name: name for name in previews.PROJECTS}
+        self.pins = {name: key * 40 for name, key in zip(self.repos, 'abc')}
+        self.version = (10, 2, 11)
+        self.block = previews.render((self.version, self.pins))
+        self.page = previews.START + '\n' + self.block + '\n' + previews.END
+
+    def test_only_exact_pinned_tags_are_read(self):
+        def resolve(repo, ref):
+            self.assertEqual(ref, 'refs/tags/' + previews.tag_name(repo, self.version))
+            return self.pins[repo]
+        with patch.object(previews, 'commit', side_effect=resolve), patch.object(
+                previews, 'latest', side_effect=AssertionError):
+            self.assertEqual(previews.selected(self.page, self.repos), ('0.10.2-preview.11', self.pins))
+
+    def test_moved_tag_rejected_for_each_repo(self):
+        for name in self.repos:
+            moved = dict(self.pins, **{name: 'd' * 40})
+            with self.subTest(name=name), patch.object(
+                    previews, 'commit', side_effect=lambda repo, ref: moved[repo]), self.assertRaises(ValueError):
+                previews.selected(self.page, self.repos)
+
+    def test_inconsistent_downloads_rejected_before_git(self):
+        for page in (self.page + previews.END, self.page.replace(self.block, ''),
+                     self.page.replace('preview.11', 'preview.12', 1),
+                     self.page.replace('spark-v', 'v'), self.page.replace('0.10.2', '1.0.0'),
+                     self.page.replace(self.pins['OS'], 'a' * 39),
+                     self.page.replace('Flint-Flare', 'FlinT-OS')):
+            with self.subTest(page=page), patch.object(
+                    previews, 'commit', side_effect=AssertionError), self.assertRaises(ValueError):
+                previews.selected(page, self.repos)

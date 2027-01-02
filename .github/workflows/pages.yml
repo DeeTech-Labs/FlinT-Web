@@ -43,9 +43,11 @@ jobs:
           ref: main
           path: flint_flare
           persist-credentials: false
-      - name: Render coordinated source preview
+      - name: Verify the committed source preview
         working-directory: flint_web
-        run: python3 tools/source_previews.py --checkouts-root ..
+        run: |
+          python3 tools/source_previews.py --checkouts-root ..
+          git diff --exit-code -- downloads.html
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.12'

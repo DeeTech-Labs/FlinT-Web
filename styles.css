@@ -527,6 +527,8 @@ footer .text-link { color: #c1bfc0; font-size: 14px; font-weight: 400; gap: 6px;
 .matrix th, .matrix td { border-bottom: 1px solid var(--line); padding: 14px 12px; }
 .matrix th { font-size: 14px; font-weight: 500; color: var(--muted); }
 .matrix td { font: 14px/1.6 var(--mono); }
+.preview-matrix th[scope="rowgroup"] { padding-top: 28px; color: var(--accent); font-size: 16px; }
+.preview-matrix th[scope="row"] { overflow-wrap: anywhere; color: var(--ink); }
 .matrix a { text-decoration: underline; text-underline-offset: 4px; }
 .matrix td[colspan] { font: inherit; white-space: normal; }
 @media (max-width: 760px) {

@@ -1,4 +1,6 @@
 import json
+import tempfile
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -71,3 +73,53 @@ inline constexpr std::string_view DeviceProfile = "flint_spark";'''
             with patch.object(matrix, 'git', return_value=entry):
                 with self.assertRaises(ValueError):
                     matrix.product(self.repos, 'OS', 'a' * 40)
+
+    def test_preview_checks_both_products_and_all_contract_fields(self):
+        pins = dict(self.data['sources'], SDK=self.pin)
+        version = '0.12.4-preview.10'
+        items = [('0.12.4', pins[name], self.pin, self.contract) for name in ('OS', 'Flare')]
+        with patch.object(matrix, 'sdk', return_value=self.contract), patch.object(
+                matrix, 'product', side_effect=items):
+            html = matrix.preview_row(self.repos, version, pins)
+            self.assertIn(version, html)
+            for pin in pins.values():
+                self.assertIn('/commit/' + pin, html)
+            for field in self.contract:
+                self.assertIn(f'<span>{field}</span>', html)
+        for index in range(2):
+            for field, value in [(0, '0.12.5'), (2, 'd' * 40), (3, self.contract[:-1] + ('4',))]:
+                changed = list(items)
+                item = list(items[index])
+                item[field] = value
+                changed[index] = tuple(item)
+                with self.subTest(index=index, field=field), patch.object(
+                        matrix, 'sdk', return_value=self.contract), patch.object(
+                        matrix, 'product', side_effect=changed), self.assertRaises(ValueError):
+                    matrix.preview_row(self.repos, version, pins)
+
+    def test_preview_refresh_is_independent_of_release_refresh(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            page = root / 'os.html'
+            inputs = root / 'compatibility.json'
+            inputs.write_text(json.dumps(self.data))
+            (root / 'downloads.html').write_text('selected')
+            page.write_text('\n'.join([matrix.START, 'stable', matrix.END,
+                                        matrix.PREVIEW_START, 'old', matrix.PREVIEW_END]))
+            with (patch.multiple(matrix, ROOT=root, PAGE=page, INPUT=inputs),
+                  patch('source_previews.selected', return_value=('0.10.1-preview.3', {})),
+                  patch.object(matrix, 'preview_row', return_value='pinned'),
+                  patch.object(matrix, 'snapshot', return_value=self.data) as snapshot,
+                  patch.object(matrix, 'render', return_value='updated stable')):
+                with patch('sys.argv', ['compatibility.py', '--refresh-preview']):
+                    matrix.main()
+                self.assertIn('\nstable\n', page.read_text())
+                self.assertIn('\npinned\n', page.read_text())
+                snapshot.assert_not_called()
+                with patch('sys.argv', ['compatibility.py', '--refresh']):
+                    matrix.main()
+                snapshot.assert_called_once()
+                self.assertIn('\nupdated stable\n', page.read_text())
+                self.assertIn('\npinned\n', page.read_text())
+                with patch('sys.argv', ['compatibility.py']):
+                    matrix.main()

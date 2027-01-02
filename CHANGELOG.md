@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added a separate source preview group to the OS compatibility matrix. Pages checks the three commits selected in Downloads and requires review when the tag selection changes.
 - Added Device Info to Ignite Store. The app shows the device model, screen resolution, build ID and power mode. The catalog now includes 16 packages. Store checks both touch tracking and preference change support for Device Info and explains how to update FlinT OS when the watch lacks support for language or power mode changes.
 - Added FlinT OS update guidance for apps that require touch bounds. Ignite Store now checks package capability masks during generation and transfer.
 - Added World Clock to Ignite Store. Spark users can compare local time with up to three saved UTC offsets. The app page explains how to retain offsets during updates. The catalog now includes 15 packages.
