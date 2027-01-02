@@ -2,6 +2,7 @@
 
 const descriptions = {
   "flint.calculator": ["Калькулятор", "Decimal arithmetic with up to five fractional digits. Operations run left to right.", "Десятичные дроби до пяти знаков после точки. Действия выполняются слева направо."],
+  "flint.world-clock": ["Мировое время", "Compare local time with up to three saved UTC offsets. Tap + Add, set the offset in hours and minutes, then tap Save. Adjust offsets manually for daylight saving time.", "Смотри местное время и добавь до трёх часовых поясов. Нажми «+ Добавить», задай смещение от UTC в часах и минутах и нажми «Сохранить». При переходе на летнее или зимнее время меняй смещение вручную."],
   "flint.timer": ["Таймер", "Set a countdown from 00:01 to 99:59 and repeat intervals. Keep Timer open until it ends.", "Обратный отсчёт от 00:01 до 99:59 с повтором. Оставь таймер открытым до конца отсчёта."],
   "flint.stopwatch": ["Секундомер", "Record up to eight laps. Pause and save one result to open it again later.", "Запиши до восьми кругов. На паузе можно сохранить один результат для следующего запуска."],
   "flint.calendar": ["Календарь", "Browse months and jump back to today. The separate Events app saves events locally without notifications or alarms.", "Листай месяцы и возвращайся к сегодняшней дате. Встроенное приложение «События» сохраняет записи на часах без уведомлений и сигналов."],

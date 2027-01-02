@@ -49,3 +49,11 @@ test("calendar search describes local events without advertising reminders", () 
     assert.equal(matchesPackage(calendar, "app", query, saved), true);
   }
 });
+
+test("World Clock is searchable in both languages under Apps", () => {
+  const clock = { id: "flint.world-clock", name: "World Clock", type: "app", publisher: "deetech", authors: [] };
+  for (const query of ["мировое время", "World clock offsets", "flint.world-clock"]) {
+    assert.equal(matchesPackage(clock, "app", query, saved), true);
+    assert.equal(matchesPackage(clock, "watchface", query, saved), false);
+  }
+});

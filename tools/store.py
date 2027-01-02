@@ -12,7 +12,7 @@ import tempfile
 from compatibility import PATHS, ROOT, commit, git
 from source_previews import latest, tag_name
 
-APPS = ('calculator', 'calendar', 'stopwatch', 'timer')
+APPS = ('calculator', 'calendar', 'stopwatch', 'timer', 'world-clock')
 FACES = ('classic', 'dashboard', 'dusk', 'ember', 'essential', 'midnight', 'mono', 'orbit', 'pulse', 'terminal')
 PROJECTS = (*APPS, *('face-' + face for face in FACES))
 REPO = 'https://github.com/DeeTech-Labs/Flint-IgniteSDK'
@@ -24,7 +24,7 @@ def metadata(project, manifest, info, data, sha):
     """Use the SDK validator for the bytes users receive. Reject a mismatched example."""
     face = project.startswith('face-')
     kind = 'watchface' if face else 'app'
-    key = 'flint.' + project.replace('-', '.')
+    key = 'flint.face.' + project[5:] if face else 'flint.' + project
     if (project not in PROJECTS or info['id'] != key or info['publisher'] != 'deetech'
             or info['contract_revision'] != CONTRACT or info['runtime_compatible'] is not True
             or info['package_bytes'] != len(data) or not data or type(info['version']) is not int

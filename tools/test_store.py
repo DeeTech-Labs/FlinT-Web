@@ -16,7 +16,7 @@ DATA = b'FLIGNIT\0\xff\r\n'
 
 def fixture(project='calculator'):
     face = project.startswith('face-')
-    identity = dict(id='flint.' + project.replace('-', '.'), name='FlinT ' + project,
+    identity = dict(id='flint.face.' + project[5:] if face else 'flint.' + project, name='FlinT ' + project,
                     version=3, publisher='deetech')
     component = dict(id='main', type='watchface' if face else 'app',
                      permissions=['ui.render', 'system.locale.read', 'ui.resources'])
@@ -29,7 +29,7 @@ def fixture(project='calculator'):
 
 class StoreMetadataTests(unittest.TestCase):
     def test_catalog_links_and_licenses(self):
-        apps = ('calculator', 'calendar', 'stopwatch', 'timer')
+        apps = ('calculator', 'calendar', 'stopwatch', 'timer', 'world-clock')
         faces = ('classic', 'dashboard', 'dusk', 'ember', 'essential', 'midnight', 'mono',
                  'orbit', 'pulse', 'terminal')
         self.assertCountEqual(store.PROJECTS, [*apps, *('face-' + name for name in faces)])
@@ -48,6 +48,12 @@ class StoreMetadataTests(unittest.TestCase):
                     self.assertEqual(item['license'], './assets/store/Lato-LICENSE.txt')
                 else:
                     self.assertNotIn('license', item)
+
+    def test_world_clock_rejects_dotted_identity(self):
+        manifest, info = fixture('world-clock')
+        manifest['id'] = info['id'] = 'flint.world.clock'
+        with self.assertRaises(ValueError):
+            store.metadata('world-clock', manifest, info, DATA, SHA)
 
     def test_metadata_describes_downloaded_bytes(self):
         manifest, info = fixture()
