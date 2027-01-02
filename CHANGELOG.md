@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added Notes to Ignite Store, bringing the Spark catalog to 17 packages. The app page explains the UTF-8 and touch tracking requirements, describes its permissions and warns that notes are stored unencrypted on the watch and erased when the app is uninstalled.
 - Try the Spark watch face picker, Apps and factory tools directly in the browser. The demo uses the SDK selected in Downloads, keeps changes in the current tab and supports touch and keyboard input. Back to clock restores the selected face without saving a highlighted candidate.
 - Try Essential, Dusk and Mono on the Spark page in Russian or English. The watch shows local time and loads IgniteSDK on demand. Pages checks browser pixels and wake times against the native renderer at the SDK revision in Downloads.
 - Added local search for Russian and English IgniteSDK guides on the developer portal. Results link directly to matching sections or Markdown source lines at the SDK commit selected in Downloads.
@@ -27,7 +28,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Point Downloads and the OS matrix to Spark 0.3.0-preview.9. The guide index, Store packages and browser watch faces use the same SDK revision as the firmware and Flare.
+- Point Downloads and the OS matrix to Spark 0.4.0-preview.1. The guide index, Store packages and browser watch faces use the same SDK revision as the firmware and Flare.
 - Linked Developers and Downloads throughout the site. The Ignite guide now covers Linux SDK setup, `ignite doctor`, bilingual watchface previews, sensor permissions and publication.
 - Updated the Spark hardware and setup guides for the touchscreen, current memory configuration and `flint_spark` support in Flare.
 - Redesigned the product pages and both release histories for desktop and mobile.

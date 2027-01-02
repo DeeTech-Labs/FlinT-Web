@@ -22,8 +22,14 @@ def fixture(project='calculator'):
                     version=3, publisher='deetech')
     component = dict(id='main', type='watchface' if face else 'app',
                      permissions=['ui.render', 'system.locale.read', 'ui.resources'])
+    if project == 'notes':
+        identity.update(name='Notes', version=1)
+        component.update(capabilities=334019, permissions=[
+            'ui.render', 'ui.navigation', 'input.focused', 'time.timer.create',
+            'storage.private', 'system.locale.read'])
     manifest = dict(identity, components=[component])
-    info = dict(identity, required_capabilities={'world-clock': 71875, 'device-info': 202947}.get(project, 6339),
+    masks = {'notes': 334019, 'world-clock': 71875, 'device-info': 202947}
+    info = dict(identity, required_capabilities=masks.get(project, 6339),
                 contract_revision=0x20261115, runtime_compatible=True,
                 package_bytes=len(DATA), components=[dict(id='main', type=2 if face else 1)],
                 permissions=[dict(id=k, scope='') for k in reversed(component['permissions'])])
@@ -32,7 +38,7 @@ def fixture(project='calculator'):
 
 class StoreMetadataTests(unittest.TestCase):
     def test_catalog_links_and_licenses(self):
-        apps = ('calculator', 'calendar', 'device-info', 'stopwatch', 'timer', 'world-clock')
+        apps = ('calculator', 'calendar', 'device-info', 'notes', 'stopwatch', 'timer', 'world-clock')
         faces = ('classic', 'dashboard', 'dusk', 'ember', 'essential', 'midnight', 'mono',
                  'orbit', 'pulse', 'terminal')
         self.assertCountEqual(store.PROJECTS, [*apps, *('face-' + name for name in faces)])
@@ -79,7 +85,7 @@ class StoreMetadataTests(unittest.TestCase):
             self.assertEqual(item['required_capabilities'], mask)
 
     def test_reject_invalid_capabilities(self):
-        for project in ('timer', 'face-orbit', 'world-clock', 'device-info'):
+        for project in ('timer', 'face-orbit', 'world-clock', 'device-info', 'notes'):
             manifest, info = fixture(project)
             del info['required_capabilities']
             with self.assertRaisesRegex(ValueError, 'required_capabilities'):
@@ -91,6 +97,36 @@ class StoreMetadataTests(unittest.TestCase):
         info['required_capabilities'] = 6339
         with self.assertRaisesRegex(ValueError, 'required_capabilities'):
             store.metadata('world-clock', manifest, info, DATA, SHA)
+
+    def test_notes_identity_and_mask(self):
+        manifest, info = fixture('notes')
+        item = store.metadata('notes', manifest, info, DATA, SHA)
+        self.assertEqual((item['publisher'], item['version'], item['required_capabilities']),
+                         ('deetech', 1, 334019))
+        for key, value in [('version', 2), ('id', 'flint.world-clock'), ('publisher', 'other'),
+                           ('required_capabilities', 6339), ('required_capabilities', 65536),
+                           ('required_capabilities', 71875), ('required_capabilities', 268483),
+                           ('required_capabilities', 202947)]:
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                store.metadata('notes', manifest, dict(info, **{key: value}), DATA, SHA)
+        manifest['components'][0]['capabilities'] = 71875
+        with self.assertRaisesRegex(ValueError, 'required_capabilities'):
+            store.metadata('notes', manifest, info, DATA, SHA)
+
+        with self.assertRaisesRegex(ValueError, 'required_capabilities'):
+            store.metadata('notes', manifest, dict(info, required_capabilities=71875), DATA, SHA)
+
+    def test_notes_permission_copy_must_match_even_if_both_sources_change(self):
+        for permission in [*fixture('notes')[0]['components'][0]['permissions'], 'time.read']:
+            manifest, info = fixture('notes')
+            permissions = manifest['components'][0]['permissions']
+            if permission in permissions:
+                permissions.remove(permission)
+            else:
+                permissions.append(permission)
+            info['permissions'] = [dict(id=k, scope='') for k in permissions]
+            with self.subTest(permission=permission), self.assertRaisesRegex(ValueError, 'permissions'):
+                store.metadata('notes', manifest, info, DATA, SHA)
 
     def test_device_info_requires_both_capabilities(self):
         manifest, info = fixture('device-info')

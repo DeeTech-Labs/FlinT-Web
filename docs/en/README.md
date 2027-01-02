@@ -84,9 +84,11 @@ git diff -- downloads.html os.html
 
 ## Quick start
 
-[Ignite Store](https://flint.deetech.ru/store.html) lists six Spark apps and ten watchfaces. Search, filter and save favourites locally in the browser. Download a `.ignit` and install it manually in Flare. Details show authors from Git history, the manifest publisher, permissions, size, SHA-256 and links to the source and change history.
+[Ignite Store](https://flint.deetech.ru/store.html) lists seven Spark apps and ten watchfaces. Search, filter and save favourites locally in the browser. Download a `.ignit` and install it manually in Flare. Details show authors from Git history, the manifest publisher, permissions, size, SHA-256 and links to the source and change history.
 
-The pinned SDK must include both `examples/world-clock` and `examples/device-info` for all 16 packages. The generator builds the validator and simulator in a temporary SDK checkout, checks each package and renders two localized 280 × 240 frames per item. Pages transfers `store.data.js` and `assets/store/` with their notices and verifies the files again before publishing. Generated files stay out of Git.
+Notes (`flint.notes`) stores up to four notes of 14 characters each on the watch without encryption. Uninstalling the app erases all notes.
+
+The pinned SDK must include `examples/world-clock`, `examples/device-info` and `examples/notes` to build all 17 packages. The generator builds the validator and simulator in a temporary SDK checkout, checks each package and renders two localized 280 × 240 frames per item. Pages transfers `store.data.js` and `assets/store/` with their notices and verifies the files again before publishing. Generated files stay out of Git.
 
 Place `flint_os`, `flint_flare` and `Flint-IgniteSDK` beside this checkout with full Git history and tags. Install Git, Python 3.11+, Pillow, CMake, Ninja, a C++ compiler and Node.js. Run the following from the website root.
 
