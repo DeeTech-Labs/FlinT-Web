@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added local search for Russian and English IgniteSDK guides on the developer portal. Results link directly to matching sections or Markdown source lines at the SDK commit selected in Downloads.
 - Added a separate source preview group to the OS compatibility matrix. Pages and Ignite Store use the three commits pinned in Downloads until maintainers explicitly select another preview.
 - Added Device Info to Ignite Store. The app shows the device model, screen resolution, build ID and power mode. The catalog now includes 16 packages. Store checks both touch tracking and preference change support for Device Info and explains how to update FlinT OS when the watch lacks support for language or power mode changes.
 - Added FlinT OS update guidance for apps that require touch bounds. Ignite Store now checks package capability masks during generation and transfer.

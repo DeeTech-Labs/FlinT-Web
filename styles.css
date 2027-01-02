@@ -615,7 +615,7 @@ footer .text-link { color: #c1bfc0; font-size: 14px; font-weight: 400; gap: 6px;
 .install p { font-size: 16px; }
 .store-tools { margin-bottom: 18px; }
 .store-search { flex: 1 1 240px; max-width: 360px; }
-.store-search input {
+.store-search input, #guide-query {
   background: #18181a;
   color: var(--ink);
   border: 1px solid #575658;
@@ -625,7 +625,7 @@ footer .text-link { color: #c1bfc0; font-size: 14px; font-weight: 400; gap: 6px;
   width: 100%;
   min-height: 56px;
 }
-.store-search input::placeholder { color: var(--muted); }
+.store-search input::placeholder, #guide-query::placeholder { color: var(--muted); }
 #result { font-size: 15px; margin-bottom: 16px; }
 #catalog { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 20px; }
 #catalog article { position: relative; }
@@ -706,3 +706,21 @@ body:has(#package[open]) { overflow: hidden; }
   #package dt { padding-bottom: 2px; }
   #package dd { border: 0; padding-top: 0; }
 }
+
+/* Local Ignite documentation */
+#guide-search { padding-block: 32px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.guide-search-title { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.guide-search-title label { font-size: clamp(22px, 3vw, 32px); font-weight: 600; letter-spacing: -.04em; }
+.guide-search-title small { font: 13px var(--mono); color: var(--accent); }
+.guide-input { position: relative; }
+#guide-query { padding-right: 52px; }
+#guide-query::-webkit-search-cancel-button { display: none; }
+.guide-input button { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; font: 26px/1 sans-serif; border-radius: 10px; }
+.guide-input button:hover { background: var(--line); }
+#guide-search [role="status"] { margin-top: 20px; font-size: 15px; }
+#guide-results { margin: 0; padding: 0; list-style: none; }
+#guide-results li { padding: 16px 0 22px; border-bottom: 1px solid var(--line); }
+#guide-results a { display: flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 19px; color: #ffad77; }
+#guide-results a:hover { text-decoration: underline; text-underline-offset: 4px; }
+#guide-results p { max-width: 88ch; font-size: 16px; }
+#guide-results mark { background: #54331d; color: var(--ink); }

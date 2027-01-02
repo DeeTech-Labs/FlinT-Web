@@ -38,6 +38,12 @@
 - В разделе [Разработчикам](https://flint.deetech.ru/ignite.html#workflow) установи IgniteSDK в Linux, запусти `ignite doctor --json` и создай первый циферблат. Сравни снимки `ignite run` на двух языках, проверь отзыв разрешения на примере датчика и подготовь пакет к публикации.
 - Журналы изменений: [FlinT OS](https://flint.deetech.ru/changelog.html) · [Flare](https://flint.deetech.ru/flare-changelog.html).
 
+## Поиск по документации Ignite
+
+На [портале разработчика](https://flint.deetech.ru/ignite.html#guide-search) введи название руководства, термин или имя функции, например `ignite.read`. Поиск работает в браузере по заголовкам и тексту на выбранном языке. Переключение RU/EN сохраняет запрос. Enter переводит фокус на первый результат, Tab — на следующий, Escape очищает поиск. Ссылка ведёт к найденному разделу на GitHub в коммите SDK из «Загрузок». Для повторяющихся или сложных заголовков открывается строка исходника, для названия документа — его начало.
+
+Команда `python3 tools/guide_index.py --checkouts-root ..` создаёт `guides.data.js` из Markdown-файлов `docs/ru` и `docs/en` закреплённой ревизии. Укажи каталог трёх репозиториев с тегами. Pages передаёт сгенерированный индекс вместе с сайтом.
+
 ## Загрузки
 
 В [центре загрузок](https://flint.deetech.ru/downloads.html) выбери FlinT OS, Flare или IgniteSDK. Клавиши со стрелками переключают продукт, когда фокус находится на фильтре. Если фильтр скрывает цель ссылки, например [заголовок FlinT OS](https://flint.deetech.ru/downloads.html#os-title), страница выберет «Все» и прокрутится к цели. Для каждого продукта показаны последние по дате публикации стабильная и предварительная версии GitHub. Полный список открывается по ссылке на выпуски.
@@ -93,6 +99,7 @@ git diff -- downloads.html os.html
 ```sh
 python3 sync_changelog.py
 python3 tools/compatibility.py --checkouts-root ..
+python3 tools/guide_index.py --checkouts-root ..
 python3 tools/store.py --checkouts-root ..
 node tools/check_store.cjs
 python3 tools/check_site.py

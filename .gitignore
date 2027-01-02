@@ -8,3 +8,4 @@ __pycache__/
 # Rebuilt from the latest coordinated Spark preview
 /store.data.js
 /assets/store/
+/guides.data.js

@@ -38,6 +38,12 @@ Try the example Spark screens on the [home page](https://flint.deetech.ru/). The
 - [Developers](https://flint.deetech.ru/ignite.html#workflow) covers installing IgniteSDK on Linux, checking it with `ignite doctor --json` and building your first watchface. Compare English and Russian previews with `ignite run`, test sensor permission revocation and prepare the package for release.
 - Release histories: [FlinT OS](https://flint.deetech.ru/changelog.html) · [Flare](https://flint.deetech.ru/flare-changelog.html).
 
+## Ignite documentation search
+
+On the [developer portal](https://flint.deetech.ru/ignite.html#guide-search), enter a title, term or function such as `ignite.read`. Search runs locally on headings and text in the selected language. Switching RU/EN keeps the query. Enter focuses the first result, Tab advances to the next and Escape clears the search. Links open the matching section on GitHub at the SDK commit pinned in Downloads. Repeated or formatted headings open at the exact Markdown source line. Title matches open at the top of the guide.
+
+Run `python3 tools/guide_index.py --checkouts-root ..` with the parent directory of the three tagged checkouts. It builds `guides.data.js` from the pinned Markdown files in `docs/ru` and `docs/en`. Pages transfers the generated index with the site.
+
 ## Downloads
 
 Choose FlinT OS, Flare or IgniteSDK in the [download centre](https://flint.deetech.ru/downloads.html). Use the arrow keys while the filter has focus. If the filter hides a link target such as the [FlinT OS heading](https://flint.deetech.ru/downloads.html#os-title), the page selects All and scrolls to that target. Each product shows the most recently published GitHub release in each channel, stable and preview. The releases link opens the complete list.
@@ -87,6 +93,7 @@ Place `flint_os`, `flint_flare` and `Flint-IgniteSDK` beside this checkout with 
 ```sh
 python3 sync_changelog.py
 python3 tools/compatibility.py --checkouts-root ..
+python3 tools/guide_index.py --checkouts-root ..
 python3 tools/store.py --checkouts-root ..
 node tools/check_store.cjs
 python3 tools/check_site.py
