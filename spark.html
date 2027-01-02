@@ -97,11 +97,12 @@
           <svg aria-hidden="true" class="icon icon-arrow"><use href="./assets/icons.svg#arrow"></use></svg>
         </button>
         <div id="spark-help" hidden>
-          <p class="lead" data-ru="Свайп влево откроет приложения. Чтобы сменить циферблат, удерживай его.">Swipe left on the watch face to open apps. Press and hold the watch face to choose another.</p>
+          <p class="lead" data-ru="Смахни влево для приложений, вниз для шторки. Удерживай циферблат, чтобы сменить его.">Swipe left for apps or down for quick settings. Press and hold the watch face to change it.</p>
+          <p id="spark-lock" data-ru="Для инструментов смахни влево над ползунком яркости. Если касания заблокированы, нажми PWR под часами.">Swipe left above the brightness slider for tools. If touch is locked, press PWR below the watch.</p>
           <p data-ru="Выход и сброс стирают данные демо.">Resetting or exiting clears the demo data.</p>
           <details>
             <summary data-ru="Управление с клавиатуры">Keyboard controls</summary>
-            <p id="spark-keys" data-ru="Выбери экран клавишей Tab. Стрелки двигают курсор, зажми Enter для удержания, Shift со стрелкой выполняет свайп. Esc закрывает демо.">Tab to the screen. Use the arrow keys to move, Enter to press or hold, Shift + arrow to swipe and Esc to exit.</p>
+            <p id="spark-keys" data-ru="Выбери экран клавишей Tab. Стрелки двигают курсор, зажми Enter для удержания, Shift со стрелкой выполняет свайп. Для разблокировки перейди к PWR клавишей Tab и нажми Enter. Esc закрывает демо.">Tab to the screen. Use the arrow keys to move, Enter to press or hold, Shift + arrow to swipe. Tab to PWR and press Enter to unlock. Esc exits the demo.</p>
           </details>
         </div>
       </div>
@@ -129,7 +130,9 @@
           <label><input class="sr" type="radio" name="face" value="flint.face.dusk">Dusk</label>
           <label><input class="sr" type="radio" name="face" value="flint.face.mono">Mono</label>
         </div>
+        <p id="spark-alarm" role="alert" hidden data-ru="Сработал будильник. Выбери действие на экране часов.">Alarm ringing. Choose an action on the watch screen.</p>
         <div class="modes" id="spark-actions" hidden>
+          <button type="button" id="spark-power" aria-label="PWR — power button, unlock touch" data-label-ru="PWR — кнопка питания, снять блокировку касаний">PWR</button>
           <button type="button" id="spark-back" data-ru="К часам">Home</button>
           <button type="button" id="spark-reset" data-ru="Сбросить">Reset</button>
           <button type="button" id="spark-exit" data-ru="Выйти">Exit</button>

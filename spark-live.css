@@ -84,3 +84,19 @@
   #try-spark { margin-inline: auto; }
   .live:has(#spark-help:not([hidden])) { gap: 18px; padding-block: 36px; }
 }
+
+#spark-power { font-weight: 600; }
+#spark-alarm {
+  color: #ffb86f;
+  max-width: 32ch;
+  margin: 0 0 16px;
+  text-align: center;
+  font-size: 15px;
+}
+@container (width < 350px) {
+  #spark-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+}
