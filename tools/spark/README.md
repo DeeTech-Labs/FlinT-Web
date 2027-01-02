@@ -77,11 +77,33 @@ The only runtime assets are the neighboring ES modules and core.wasm.
 которая возвращает неубывающее время в миллисекундах. UTC передавайте
 отдельно в `frame` и `render`.
 Для сброса отмените запланированные вызовы и замените экземпляр новым.
-Панель и аппаратные уведомления в профиле отключены. Будильник и таймер
-можно настроить в пределах сеанса. Демонстрация не подаёт сигналов.
+Первый интерактивный кадр задаёт начальные UTC и смещение. Далее часы
+и таймеры идут по монотонному времени. Последующие значения UTC нужны
+только для расчёта абсолютного срока пробуждения в браузере. Изменения в
+«Настройки → Дата и время» действуют до сброса. При смене языка отправьте
+отдельный кадр без касания. Свайп вниз от верхнего края открывает шторку,
+действие `{type: 'power'}` передаёт PWR для разблокировки. Сигнал таймера
+или будильника виден на экране (`alarmRinging`), без звука и аппаратных уведомлений.
 
-The profile disables the quick panel and hardware notifications. Timer and
-alarm settings are local to the session. The demo does not deliver alerts.
+Если `acknowledgement` не равен null, вызовите `demo.presented(token)`
+только после успешного вывода этого кадра на видимую поверхность. В случае
+сбоя вызовите `demo.failed(token)` и запросите новый кадр. Не подтверждайте
+скрытые кадры. Новый кадр заменяет токен предыдущего. Используйте отдельный
+экземпляр для быстрого просмотра.
+
+The first interactive frame seeds UTC and offset. Core then owns the clock
+and advances on monotonic time, including after a manual edit in Settings →
+Date & time. Later UTC samples only anchor the browser wake deadline.
+Swipe down from the top of the clock for quick settings. Timer and alarm
+alerts are visual only (`alarmRinging`), with no hardware or audio callbacks.
+Use a separate frame without a contact when changing languages.
+
+When `frame.acknowledgement` is non-null, pass that opaque token to
+`demo.presented(token)` after successfully drawing the exact visible frame.
+On a failed draw call `demo.failed(token)` and request a fresh frame.
+Never acknowledge a hidden frame. Both methods return false for stale, foreign
+or reused tokens. Each new frame supersedes the previous token. On reset,
+discard pending callbacks together with the old instance.
 
 Use `faces` for the quick preview and `demoFaces` for the interactive selector,
 which includes `system.clock`. Changing the site language reloads the foreground
@@ -93,6 +115,7 @@ Use a separate instance for the interactive session. Call
 | --- | --- |
 | omitted | Advance the model to the requested instant |
 | `{type: 'home'}` | Restore the saved clock from an app or either chooser without applying the candidate |
+| `{type: 'power'}` | Active-screen PWR click, including touch unlock |
 | `{type: 'select', id}` | Explicit radio selection |
 | `{type: 'down', x, y}`, `move`, `up` | One captured pointer in integer 280 × 240 screen coordinates |
 | `{type: 'cancel'}` | Cancel on capture loss or leaving the screen |

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {checkSystem} from './check_system.mjs';
 import {execFileSync} from 'node:child_process';
 import {cpSync, mkdtempSync, rmSync} from 'node:fs';
 import {join} from 'node:path';
@@ -25,7 +26,8 @@ function verifyReplay(bytes, trace, frames, faces, comparePixels) {
     for (const [i, frame] of frames.entries()) {
         const eol = bytes.indexOf(10, pos);
         assert.ok(eol >= pos);
-        const header = [frame.nextWakeMs ?? 0, faces.indexOf(frame.activeId), frame.foreground];
+        const header = [frame.nextWakeMs ?? 0, faces.indexOf(frame.activeId), frame.foreground,
+            Number(frame.acknowledgement !== null), Number(frame.alarmRinging)];
         assert.equal(bytes.toString('ascii', pos, eol), header.join(' '), trace[i]);
         pos = eol + 1;
         if (comparePixels(i)) {
@@ -80,8 +82,9 @@ for (const lang of ['ru', 'en']) {
         step(undefined, 0, false, start - now);
         step(down);
         const released = step({...down, type: 'up'}, 50, false, jump - 50);
-        const reference = (await createSpark()).render(essential, start + jump, 0, lang);
-        assert.deepEqual(released, reference);
+        const reference = (await createSpark()).render(essential, start + monotonic, 0, lang);
+        assert.deepEqual(released.rgba, reference.rgba);
+        assert.equal(released.nextWakeMs - now, 60000 - monotonic);
     }
     const first = step(undefined, 0, false, start - now);
     assert.equal(step(down).nextWakeMs, now + 600);
@@ -133,7 +136,9 @@ const offscreen = await createSpark(() => hiddenTick);
 const stock = offscreen.frame(start, 0, 'en', {type: 'blur'});
 const down = {type: 'down', x: 160, y: 100};
 assert.deepEqual(offscreen.frame(start, 0, 'en', down), stock);
-assert.deepEqual(offscreen.frame(start + 1000, 0, 'en', {type: 'focus'}), stock);
+const resumed = offscreen.frame(start + 1000, 0, 'en', {type: 'focus'});
+assert.deepEqual(resumed.rgba, stock.rgba);
+assert.equal(resumed.nextWakeMs, stock.nextWakeMs + 1000);
 assert.throws(() => offscreen.frame(start, 0, 'en', {...down, x: 280}), RangeError);
 assert.throws(() => offscreen.frame(start, 0, 'en', {...down, y: -1}), RangeError);
 assert.throws(() => offscreen.frame(start, 0, 'en', {type: 'launch'}), RangeError);
@@ -186,6 +191,29 @@ for (let row = 0; row < 5; ++row) {
     openRow();
     const app = state.foreground;
     opened.add(app);
+    if (app === 'system.alarms') {
+        const index = trace.length;
+        function tap(x, y) {
+            input('down', x, y);
+            input('up', x, y, 25);
+        }
+        tap(140, 80); // Add the default 07:00 one-shot alarm.
+        tap(140, 200);
+        input('home');
+        const untilSeven = Date.UTC(2025, 0, 2, 7) - now;
+        input(undefined, 0, 0, untilSeven - 1);
+        assert.equal(state.alarmRinging, false);
+        input(undefined, 0, 0, 1);
+        assert.equal(state.alarmRinging, true);
+        const alarm = state;
+        tap(210, 190);
+        assert.equal(state.alarmRinging, false);
+        assert.ok(!Buffer.from(state.rgba).equals(Buffer.from(alarm.rgba)));
+        const actions = trace.slice(index);
+        verifyReplay(replay(actions, ['--alarms']), actions, frames.slice(index),
+            demo.demoFaces, () => true);
+        openRow();
+    }
     if (state.foreground === 'system.timer') {
         const timerIndex = trace.length;
         input('down', 50, 140);
@@ -202,6 +230,10 @@ for (let row = 0; row < 5; ++row) {
         const last = state;
         input(undefined, 0, 0, 1);
         assert.ok(!Buffer.from(last.rgba).equals(Buffer.from(state.rgba)));
+        assert.equal(state.alarmRinging, true);
+        input('down', 210, 190);
+        input('up', 210, 190, 30);
+        assert.equal(state.alarmRinging, false);
         const timerTrace = trace.slice(timerIndex);
         verifyReplay(replay(timerTrace, ['--timer']), timerTrace, frames.slice(timerIndex),
             demo.demoFaces, () => true);
@@ -213,6 +245,7 @@ for (let row = 0; row < 5; ++row) {
         const localized = demo.frame(now, 0, 'ru');
         assert.equal(localized.foreground, state.foreground);
         assert.ok(!Buffer.from(localized.rgba).equals(Buffer.from(state.rgba)), state.foreground);
+        demo.frame(now, 0, 'en');
     }
     swipe(140, 235, 140, 115);
     assert.equal(state.foreground, 'system.clock');
@@ -282,3 +315,5 @@ for (let page = 0; page < session.demoFaces.length; ++page) {
 }
 assert.deepEqual(visited, new Set(session.demoFaces));
 console.log('All chooser selections persisted');
+
+await checkSystem(createSpark, replay, verifyReplay);
