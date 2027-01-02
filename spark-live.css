@@ -84,3 +84,31 @@
   #try-spark { margin-inline: auto; }
   .live:has(#spark-help:not([hidden])) { gap: 18px; padding-block: 36px; }
 }
+
+/* The canvas owns pointer gestures. Native controls share its geometry
+   and add only a focus outline, including on the scaled mobile display. */
+#spark-picker {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#spark-picker button {
+  position: absolute;
+  border-radius: 6cqw;
+}
+#spark-picker button:focus-visible {
+  outline: 3px solid #ffb86f;
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 5px #181818;
+}
+[data-picker="back"] { inset: 4.17% auto auto 5%; width: 13.57%; height: 15.83%; }
+[data-picker="previous"], [data-picker="next"] { top: 26.67%; width: 14.29%; height: 21.67%; }
+[data-picker="previous"] { left: 4.29%; }
+[data-picker="next"] { right: 4.29%; }
+[data-picker="preview"] { inset: 53.33% 4.29% auto; height: 18.33%; }
+[data-picker="stock"], [data-picker="apply"], [data-picker="done"] {
+  top: 75%; width: 44.29%; height: 19.17%;
+}
+[data-picker="stock"] { left: 4.29%; }
+[data-picker="apply"], [data-picker="done"] { right: 4.29%; }
+#spark-picker [data-picker="return"] { inset: 0; border-radius: 15.357143% / 17.916667%; }
