@@ -579,6 +579,7 @@ footer .text-link { color: #c1bfc0; font-size: 14px; font-weight: 400; gap: 6px;
 .download-links a { display: inline-flex; align-items: center; min-height: 44px; }
 .downloads a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .channels { min-width: 0; }
+.source-preview { border-top: 1px solid var(--line); padding-top: 28px; }
 .channels dl { margin: 0; }
 .channels dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; padding-block: 12px; border-bottom: 1px solid var(--line); }
 .channels dt { letter-spacing: .04em; }
