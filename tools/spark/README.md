@@ -65,7 +65,9 @@ The only runtime assets are the neighboring ES modules and core.wasm.
 `frame(utcMs, offsetMinutes, locale, action)` обновляет Core. Для планового
 кадра опустите action. Удерживайте экран 600 мс, листайте циферблаты и
 нажмите «Выбрать». Свайп влево с часов открывает меню. Для возврата ведите
-вверх от нижнего края экрана. Для быстрого просмотра берите ID из `faces`,
+вверх от нижнего края экрана. Действие `{type: 'home'}` кнопки «К часам»
+возвращает сохранённый циферблат даже из окна выбора, открытого через меню.
+Просмотренный вариант при этом не применяется. Для быстрого просмотра берите ID из `faces`,
 для интерактивного режима из `demoFaces` (включая `system.clock`).
 Синхронизируйте переключатели с `activeId`.
 При смене языка сайта Core перезапускает активный скрипт для перевода
@@ -90,6 +92,7 @@ Use a separate instance for the interactive session. Call
 | Action | Meaning |
 | --- | --- |
 | omitted | Advance the model to the requested instant |
+| `{type: 'home'}` | Restore the saved clock from an app or either chooser without applying the candidate |
 | `{type: 'select', id}` | Explicit radio selection |
 | `{type: 'down', x, y}`, `move`, `up` | One captured pointer in integer 280 × 240 screen coordinates |
 | `{type: 'cancel'}` | Cancel on capture loss or leaving the screen |

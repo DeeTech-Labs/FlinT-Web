@@ -56,7 +56,8 @@ for (const lang of ['ru', 'en']) {
         assert.ok(state.nextWakeMs === null || state.nextWakeMs >= now);
         const kinds = ['down', 'move', 'up', 'cancel', 'blur', 'focus'];
         const input = ignored ? 0 : kinds.indexOf(action?.type) + 1;
-        trace.push([demo.demoFaces.indexOf(action?.id), now, delay, 0, Number(lang === 'ru'),
+        const face = action?.type === 'home' ? -2 : demo.demoFaces.indexOf(action?.id);
+        trace.push([face, now, delay, 0, Number(lang === 'ru'),
             input, action?.x ?? 0, action?.y ?? 0].join(' '));
         frames.push(state);
         return state;
@@ -101,6 +102,12 @@ for (const lang of ['ru', 'en']) {
     step({type: 'up', x: 120, y: 110});
     swipe(240, 90, 82, 91);
     assert.equal(state.activeId, essential);
+    const restored = frames.length;
+    assert.deepEqual(step({type: 'home'}).rgba, first.rgba);
+    assert.equal(state.foreground, essential);
+    step(down);
+    step({...down, type: 'up'}, 600);
+    swipe(240, 90, 82, 91);
     tap(70, 201);
     const stockIndex = frames.length - 1;
     tap(200, 201);
@@ -116,7 +123,7 @@ for (const lang of ['ru', 'en']) {
     swipe(140, 235, 140, 150);
     assert.equal(state.foreground, stock);
     verifyReplay(replay(trace), trace, frames, demo.demoFaces, i =>
-        i < chooserStart || (i >= stockIndex && i < edgeStart) || i === frames.length - 1);
+        i < chooserStart || i === restored || (i >= stockIndex && i < edgeStart) || i === frames.length - 1);
     console.log(lang, 'hold, cancel, focus, stock, launcher and home passed');
 }
 
@@ -150,13 +157,13 @@ for (let row = 0; row < 5; ++row) {
     let tick = 0;
     const trace = [];
     const frames = [];
-    const demo = await createSpark(() => tick);
+    let demo = await createSpark(() => tick);
     let state;
     function input(type, x = 0, y = 0, dt = 0, correction = 0) {
         now += dt + correction;
         tick += dt;
         const kind = ['down', 'move', 'up'].indexOf(type) + 1;
-        trace.push([-1, now, dt, 0, 0, kind, x, y].join(' '));
+        trace.push([type === 'home' ? -2 : -1, now, dt, 0, 0, kind, x, y].join(' '));
         state = demo.frame(now, 0, 'en', type && {type, x, y});
         frames.push(state);
     }
@@ -167,14 +174,18 @@ for (let row = 0; row < 5; ++row) {
         for (let i = 0; i < 100 && state.nextWakeMs !== null && state.nextWakeMs - now < 100; ++i)
             input(undefined, 0, 0, state.nextWakeMs - now);
     }
+    function openRow() {
+        swipe(265, 100, 45, 100);
+        assert.equal(state.foreground, 'system.launcher');
+        if (row === 4) swipe(120, 190, 120, 80);
+        const y = 36 + Math.min(row, 3) * 56;
+        input('down', 140, y);
+        input('up', 140, y, 50);
+    }
     input();
-    swipe(265, 100, 45, 100);
-    assert.equal(state.foreground, 'system.launcher');
-    if (row === 4) swipe(120, 190, 120, 80);
-    const y = 36 + Math.min(row, 3) * 56;
-    input('down', 140, y);
-    input('up', 140, y, 50);
-    opened.add(state.foreground);
+    openRow();
+    const app = state.foreground;
+    opened.add(app);
     if (state.foreground === 'system.timer') {
         const timerIndex = trace.length;
         input('down', 50, 140);
@@ -205,6 +216,45 @@ for (let row = 0; row < 5; ++row) {
     }
     swipe(140, 235, 140, 115);
     assert.equal(state.foreground, 'system.clock');
+
+    // The chooser launched from the menu still reports system.launcher.
+    // Check pixels as well as IDs to rule out a leftover overlay.
+    for (const id of ['system.clock', 'flint.face.dusk']) {
+        demo = await createSpark(() => tick);
+        demo.frame(now, 0, 'en', id === 'system.clock' ? undefined : {type: 'select', id});
+        openRow();
+        assert.equal(state.foreground, app);
+        const fromApp = trace.length;
+        let started;
+        if (app === 'system.launcher') {
+            const picker = state;
+            swipe(240, 90, 82, 91);
+            assert.ok(!Buffer.from(picker.rgba).equals(Buffer.from(state.rgba)));
+        } else if (app === 'system.timer') {
+            input('down', 50, 140);
+            input('up', 50, 140, 30);
+            started = tick;
+        }
+        input('home');
+        assert.equal(state.foreground, id);
+        assert.equal(state.activeId, id);
+        const expected = (await createSpark()).render(id, now, 0, 'en');
+        assert.ok(Buffer.from(state.rgba).equals(Buffer.from(expected.rgba)), app + ' → ' + id);
+        if (started !== undefined) {
+            if (id === 'system.clock') {
+                const actions = trace.slice(fromApp);
+                verifyReplay(replay(actions, ['--timer']), actions, frames.slice(fromApp),
+                    demo.demoFaces, () => true);
+            }
+            input(undefined, 0, 0, 1250);
+            openRow();
+            assert.equal(state.foreground, app);
+            assert.equal(state.nextWakeMs - now, 1000 - (tick - started) % 1000);
+            // The original countdown must expire exactly on its original deadline.
+            input(undefined, 0, 0, 59999 - (tick - started));
+            assert.equal(state.nextWakeMs - now, 1);
+        }
+    }
 }
 assert.deepEqual(opened, new Set(['system.alarms', 'system.timer', 'system.calendar',
     'system.settings', 'system.launcher']));

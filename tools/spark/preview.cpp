@@ -11,6 +11,7 @@
 
 namespace {
 using namespace flint;
+constexpr int restoreClock = -2;
 constexpr const char *faces[] = {
 #include "faces.inc"
 };
@@ -120,7 +121,8 @@ extern "C" EMSCRIPTEN_KEEPALIVE double spark_render(int face, double millisecond
     constexpr InputKind kinds[] = {InputKind::touch_down, InputKind::touch_move,
         InputKind::touch_up, InputKind::touch_cancel, InputKind::focus_lost,
         InputKind::focus_gained};
-    if (face < -1 || face >= int(std::size(faces)) || input < 0 || input > int(std::size(kinds)) ||
+    if (face < restoreClock || face >= int(std::size(faces)) || input < 0 ||
+        input > int(std::size(kinds)) ||
         !(milliseconds >= 1700000000000. && milliseconds < 4102444801000.) || offset < -720 ||
         offset > 840 || (russian != 0 && russian != 1))
         return -1;
@@ -140,7 +142,7 @@ extern "C" EMSCRIPTEN_KEEPALIVE double spark_render(int face, double millisecond
         // Factory scripts such as Timer capture translations on load. Follow
         // Settings' language action for the visible app, preserving the clock role.
         const auto &runtime = core->runtime();
-        if (face < 0 && runtime.scripted()) {
+        if (face == -1 && runtime.scripted()) {
             const auto id = runtime.manifest().id;
             const auto component = runtime.component().id;
             if (core->launch(id, component) != Error::ok)
@@ -148,7 +150,11 @@ extern "C" EMSCRIPTEN_KEEPALIVE double spark_render(int face, double millisecond
         }
         currentLocale = russian;
     }
-    if (face >= 0) {
+    if (face == restoreClock) {
+        // An empty target activates the saved clock without changing the role.
+        if (!selectRole(Role::clock, {}))
+            return -5;
+    } else if (face >= 0) {
         if (!selectRole(Role::clock, std::string(faces[face]) + "/main"))
             return -5;
         currentFace = face;

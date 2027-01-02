@@ -21,6 +21,10 @@ export async function createSpark(monotonic = () => performance.now()) {
     function normalize(action) {
         if (action === undefined) return {};
         const type = action?.type;
+        if (type === 'home') {
+            pressed = false;
+            return {face: -2}; // Restore the saved clock, ignoring any chooser candidate.
+        }
         if (type === 'select') {
             const face = faces.indexOf(action.id);
             if (face < 0) throw new RangeError('Unknown Spark watchface');
