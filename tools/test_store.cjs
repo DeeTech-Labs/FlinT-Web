@@ -104,6 +104,15 @@ test("modified, secondary and cancelled clicks retain native link behaviour", ()
   }
 });
 
+test("Device Info is searchable by both names and its exact ID", () => {
+  const device = { id: "flint.device-info", name: "Device Info", type: "app", publisher: "deetech", authors: [] };
+  for (const query of ["Об устройстве", "Device Info", "flint.device-info"]) {
+    assert.equal(matchesPackage(device, "app", query, saved), true);
+    assert.equal(matchesPackage(device, "watchface", query, saved), false);
+  }
+  assert.equal(matchesPackage(device, "app", "flint.device.info", saved), false);
+});
+
 test("transfer requires safe capability masks and touch bounds for World Clock", () => {
   for (const id of ["flint.timer", "flint.face.orbit", "flint.world-clock"]) {
     for (const mask of [undefined, null, true, "71875", 1.5, -1, 2 ** 53]) {
@@ -125,6 +134,27 @@ test("only apps requiring touch bounds show the localized OS update instruction"
     assert.match(notice, lang === "ru" ? /^Если Ignite Hub.*обнови FlinT OS.*заново/ : /^If Ignite Hub.*update FlinT OS.*reconnect/);
     assert.doesNotMatch(notice, /65536|71875/);
     assert.equal(updateNotice({ ...app, required_capabilities: 6337 }, version, lang), "");
+    assert.equal(updateNotice({ ...app, type: "watchface" }, version, lang), "");
+  }
+});
+
+test("Device Info requires both touch bounds and preference events during transfer", () => {
+  const device = { id: "flint.device-info", type: "app", required_capabilities: 202947 };
+  assert.ok(validCapabilities(device));
+  for (const mask of [6339, 71875, 137411, undefined, "202947"]) {
+    assert.equal(validCapabilities({ ...device, required_capabilities: mask }), false);
+  }
+});
+
+test("preference events take priority in the localized OS update guidance", () => {
+  const app = { id: "flint.device-info", type: "app", required_capabilities: 202947 };
+  const version = "0.3.0-preview.7";
+  for (const lang of ["ru", "en"]) {
+    const notice = updateNotice(app, version, lang);
+    assert.ok(notice.includes(version));
+    assert.match(notice, lang === "ru" ? /языка или режима питания.*подключись заново/ : /language or power mode changes.*reconnect/);
+    assert.doesNotMatch(notice, /пальца|finger|65536|131072|202947/);
+    assert.equal(updateNotice({ ...app, required_capabilities: 137411 }, version, lang), notice);
     assert.equal(updateNotice({ ...app, type: "watchface" }, version, lang), "");
   }
 });

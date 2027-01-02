@@ -59,6 +59,25 @@ def render(preview):
     return '      <div class="download-links">\n' + '\n'.join(links) + '\n      </div>'
 
 
+def selected(page, repos):
+    """Resolve only the complete, canonical preview already selected in Downloads."""
+    if page.count(START) != 1 or page.count(END) != 1 or page.index(END) < page.index(START):
+        raise ValueError('Invalid source preview markers')
+    block = page.split(START)[1].split(END)[0]
+    links = re.findall(r'/tree/([^"]+)" data-commit="([0-9a-f]{40})"', block)
+    if len(links) != len(PROJECTS):
+        raise ValueError('Expected three pinned source preview links')
+    version = preview_version('OS', links[0][0])
+    pins = {name: revision for name, (_, revision) in zip(PROJECTS, links)}
+    if version is None or block != '\n' + render((version, pins)) + '\n':
+        raise ValueError('Inconsistent source preview links')
+    for name, pin in pins.items():
+        tag = tag_name(name, version)
+        if commit(repos[name], 'refs/tags/' + tag) != pin:
+            raise ValueError(f'{name} tag {tag} differs from Downloads')
+    return tag_name('OS', version).removeprefix('v'), pins
+
+
 def refresh(page, checkouts_root):
     original = page.read_text(encoding='utf-8')
     if original.count(START) != 1 or original.count(END) != 1 or original.index(END) < original.index(START):

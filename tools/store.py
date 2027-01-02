@@ -1,4 +1,4 @@
-"""Build the public Spark catalog from the matching OS, Flare and SDK source tags."""
+"""Build the public Spark catalog from the OS, Flare and SDK commits pinned in downloads.html."""
 import argparse
 import hashlib
 import json
@@ -9,15 +9,20 @@ import subprocess
 import sys
 import tempfile
 
-from compatibility import PATHS, ROOT, commit, git
-from source_previews import latest, tag_name
+from compatibility import PATHS, ROOT, commit, git, validate_preview
+from source_previews import selected
 
-APPS = ('calculator', 'calendar', 'stopwatch', 'timer', 'world-clock')
+APPS = ('calculator', 'calendar', 'device-info', 'stopwatch', 'timer', 'world-clock')
 FACES = ('classic', 'dashboard', 'dusk', 'ember', 'essential', 'midnight', 'mono', 'orbit', 'pulse', 'terminal')
 PROJECTS = (*APPS, *('face-' + face for face in FACES))
 REPO = 'https://github.com/DeeTech-Labs/Flint-IgniteSDK'
 CONTRACT = 0x20261115
 CAP_TOUCH_BOUNDS = 65536
+CAP_PREFERENCE_EVENTS = 131072
+REQUIRED_CAPABILITIES = {
+    'world-clock': CAP_TOUCH_BOUNDS,
+    'device-info': CAP_TOUCH_BOUNDS | CAP_PREFERENCE_EVENTS,
+}
 ASSETS = './assets/store/'
 
 
@@ -36,8 +41,9 @@ def metadata(project, manifest, info, data, sha):
             or info['components'] != [{'id': 'main', 'type': 2 if face else 1}]):
         raise ValueError(f'Unexpected Spark package: {project}')
     capabilities = info.get('required_capabilities')
+    required = REQUIRED_CAPABILITIES.get(project, 0)
     if (type(capabilities) is not int or not 0 <= capabilities <= 2**53 - 1
-            or (project == 'world-clock' and not capabilities & CAP_TOUCH_BOUNDS)):
+            or (capabilities & required) != required):
         raise ValueError(f'Unexpected required_capabilities: {project}')
     permissions = [entry['id'] for entry in info['permissions']]
     if (any(entry['scope'] for entry in info['permissions'])
@@ -128,13 +134,13 @@ def publish(stage, root):
 
 
 def build_catalog(checkouts_root, root=ROOT):
-    preview = latest(checkouts_root)
-    if preview is None:
-        raise ValueError('The catalog needs matching Spark OS, Flare and SDK preview tags')
-    parts, revisions = preview
-    version = tag_name('OS', parts).removeprefix('v')
+    repos = {name: checkouts_root / path for name, path in PATHS.items()}
+    version, revisions = selected((root / 'downloads.html').read_text(encoding='utf-8'), repos)
+    contract, profile, *_ = validate_preview(repos, version, revisions)
+    if int(contract, 16) != CONTRACT or profile != 'flint_spark':
+        raise ValueError(f'Unsupported Spark contract or profile for {version}')
     sha = revisions['SDK']
-    repo = checkouts_root / PATHS['SDK']
+    repo = repos['SDK']
     (root / 'build').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='store-', dir=root / 'build') as directory:
         stage = Path(directory)

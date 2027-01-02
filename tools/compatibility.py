@@ -14,6 +14,8 @@ PROJECTS = {'OS': 'FlinT-OS', 'Flare': 'Flint-Flare', 'SDK': 'Flint-IgniteSDK'}
 PATHS = {'OS': 'flint_os', 'Flare': 'flint_flare', 'SDK': 'Flint-IgniteSDK'}
 START = '    <!-- compatibility:start -->'
 END = '    <!-- compatibility:end -->'
+PREVIEW_START = '    <!-- preview-compatibility:start -->'
+PREVIEW_END = '    <!-- preview-compatibility:end -->'
 
 
 def run(*args):
@@ -178,20 +180,58 @@ def render(repos, data):
     return '\n'.join(rows)
 
 
+def validate_preview(repos, version, pins):
+    base = version.split('-preview.')[0]
+    contract = sdk(repos['SDK'], pins['SDK'])
+    for name in ('OS', 'Flare'):
+        actual, _, pin, fields = product(repos, name, pins[name])
+        if actual != base or pin != pins['SDK'] or fields != contract:
+            raise ValueError(f'{name} does not match source preview {version}')
+    return contract
+
+
+def preview_row(repos, version, pins):
+    contract = validate_preview(repos, version, pins)
+    base = version.split('-preview.')[0]
+    cells = [link(name, pins[name], base) for name in ('OS', 'Flare')]
+    cells.append(link('SDK', pins['SDK'], pins['SDK'][:12]))
+    cells.extend(contract)
+    return (f'          <tr><th scope="row">{version}</th>'
+            + ''.join(f'<td><span>{cell}</span></td>' for cell in cells) + '</tr>')
+
+
+def replace_block(page, start, end, content):
+    if page.count(start) != 1 or page.count(end) != 1 or page.index(start) > page.index(end):
+        raise ValueError(f'Invalid matrix markers: {start}')
+    return page[:page.index(start)] + start + '\n' + content + '\n' + page[page.index(end):]
+
+
 def main():
+    from source_previews import selected
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--checkouts-root', type=Path, default=ROOT.parent)
     for name in PROJECTS:
         parser.add_argument('--' + name.lower(), type=Path)
-    parser.add_argument('--refresh', action='store_true', help='Read main and published releases via gh')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--refresh-preview', action='store_true', help='Update only the pinned Downloads preview using local tags')
+    mode.add_argument('--refresh', action='store_true', help='Read main and published releases via gh')
     args = parser.parse_args()
     repos = {name: getattr(args, name.lower()) or args.checkouts_root / PATHS[name] for name in PROJECTS}
-    data = snapshot(repos) if args.refresh else json.loads(INPUT.read_text())
     page = PAGE.read_text()
-    if page.count(START) != 1 or page.count(END) != 1 or page.index(START) > page.index(END):
-        raise ValueError('Invalid compatibility markers')
-    updated = (page[:page.index(START)] + START + '\n' + render(repos, data)
-               + '\n' + page[page.index(END):])
+    if page.find(END) < 0 or page.index(END) >= page.find(PREVIEW_START):
+        raise ValueError('Expected a separate preview group after the compatibility matrix')
+    version, pins = selected((ROOT / 'downloads.html').read_text(), repos)
+    preview = preview_row(repos, version, pins)
+    updated = replace_block(page, PREVIEW_START, PREVIEW_END, preview)
+    if args.refresh_preview:
+        if page != updated:
+            PAGE.write_text(updated)
+        return
+    if page != updated:
+        parser.error('Stale source preview. Check Downloads and run --refresh-preview.')
+    data = snapshot(repos) if args.refresh else json.loads(INPUT.read_text())
+    updated = replace_block(page, START, END, render(repos, data))
     if args.refresh:
         INPUT.write_text(json.dumps(data, indent=2, sort_keys=True) + '\n')
         PAGE.write_text(updated)

@@ -37,7 +37,7 @@ function asset(url, file) {
 }
 asset(catalog.license, "NOTICE.txt");
 const expectedIds = new Set([
-  "flint.calculator", "flint.calendar", "flint.stopwatch", "flint.timer", "flint.world-clock",
+  "flint.calculator", "flint.calendar", "flint.device-info", "flint.stopwatch", "flint.timer", "flint.world-clock",
   "flint.face.classic", "flint.face.dashboard", "flint.face.dusk", "flint.face.ember",
   "flint.face.essential", "flint.face.midnight", "flint.face.mono", "flint.face.orbit",
   "flint.face.pulse", "flint.face.terminal",

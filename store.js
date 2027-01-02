@@ -2,6 +2,7 @@
 
 const descriptions = {
   "flint.calculator": ["Калькулятор", "Decimal arithmetic with up to five fractional digits. Operations run left to right.", "Десятичные дроби до пяти знаков после точки. Действия выполняются слева направо."],
+  "flint.device-info": ["Об устройстве", "View the device model, screen resolution, build ID and power mode. The preview shows the simulator build ID.", "Посмотри модель устройства, разрешение экрана, идентификатор сборки и режим питания. На снимке показан идентификатор сборки симулятора."],
   "flint.world-clock": ["Мировое время", "Compare local time with up to three UTC offsets. Tap + Add, choose hours and minutes, then tap Save. Adjust for daylight saving time manually. Install updates over the existing app to keep saved offsets.", "Сравни местное время со временем в трёх поясах. Нажми «+ Добавить», задай смещение от UTC и нажми «Сохранить». При сезонном переводе часов меняй смещение вручную. Устанавливай обновления поверх приложения, чтобы сохранить смещения."],
   "flint.timer": ["Таймер", "Set a countdown from 00:01 to 99:59 and repeat intervals. Keep Timer open until it ends.", "Обратный отсчёт от 00:01 до 99:59 с повтором. Оставь таймер открытым до конца отсчёта."],
   "flint.stopwatch": ["Секундомер", "Record up to eight laps. Pause and save one result to open it again later.", "Запиши до восьми кругов. На паузе можно сохранить один результат для следующего запуска."],
@@ -34,6 +35,7 @@ function readSaved(value) {
 }
 
 const CAP_TOUCH_BOUNDS = 65536;
+const CAP_PREFERENCE_EVENTS = 131072;
 
 function hasTouchBounds(pkg) {
   return (pkg.required_capabilities & CAP_TOUCH_BOUNDS) !== 0;
@@ -41,11 +43,19 @@ function hasTouchBounds(pkg) {
 
 function validCapabilities(pkg) {
   return Number.isSafeInteger(pkg.required_capabilities) && pkg.required_capabilities >= 0 &&
-    (pkg.id !== "flint.world-clock" || hasTouchBounds(pkg));
+    (pkg.id !== "flint.world-clock" || hasTouchBounds(pkg)) &&
+    (pkg.id !== "flint.device-info" ||
+      (hasTouchBounds(pkg) && (pkg.required_capabilities & CAP_PREFERENCE_EVENTS) !== 0));
 }
 
 function updateNotice(pkg, version, lang) {
-  if (pkg.type !== "app" || !hasTouchBounds(pkg)) return "";
+  if (pkg.type !== "app") return "";
+  if (pkg.required_capabilities & CAP_PREFERENCE_EVENTS) {
+    return lang === "ru"
+      ? `Если Ignite Hub сообщает, что часы не отслеживают смену языка или режима питания, обнови FlinT OS до версии ${version} и подключись заново.`
+      : `If Ignite Hub says the watch cannot detect language or power mode changes, update FlinT OS to ${version} and reconnect.`;
+  }
+  if (!hasTouchBounds(pkg)) return "";
   return lang === "ru"
     ? `Если Ignite Hub сообщает, что часы не отслеживают выход пальца за границы кнопки, обнови FlinT OS и подключись заново. Версия ОС для этой подборки — ${version}.`
     : `If Ignite Hub says the watch cannot track a finger sliding off a button, update FlinT OS and reconnect. This collection uses ${version}.`;
