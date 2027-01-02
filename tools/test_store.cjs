@@ -38,3 +38,13 @@ test("local favourites tolerate missing, damaged and duplicate entries", () => {
   }
   assert.deepEqual(readSaved(JSON.stringify([orbit.id, null, 2, orbit.id])), saved);
 });
+
+test("calendar search describes local events without advertising reminders", () => {
+  const calendar = { id: "flint.calendar", type: "app", name: "Calendar", publisher: "deetech" };
+  for (const query of ["reminder", "напоминан"]) {
+    assert.equal(matchesPackage(calendar, "app", query, saved), false);
+  }
+  for (const query of ["months today", "месяцы дате"]) {
+    assert.equal(matchesPackage(calendar, "app", query, saved), true);
+  }
+});
