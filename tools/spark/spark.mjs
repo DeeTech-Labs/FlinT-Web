@@ -54,7 +54,7 @@ export async function createSpark(monotonic = () => performance.now()) {
         return {input, x, y};
     }
 
-    function frame(utcMs, offsetMinutes, locale, action) {
+    function advance(utcMs, offsetMinutes, locale, action) {
         if (!['ru', 'en'].includes(locale))
             throw new RangeError('Unknown Spark locale');
         if (!Number.isInteger(utcMs) || utcMs < 1700000000000 || utcMs >= 4102444801000 ||
@@ -69,7 +69,18 @@ export async function createSpark(monotonic = () => performance.now()) {
         if (wake < 0)
             throw new Error(`Spark Core render failed (${wake})`);
         previousTick = tick;
-        const nextWakeMs = wake || null;
+        return wake || null;
+    }
+
+    // Advance Core synchronously for each intermediate coordinate. Only the
+    // final move, release or cancel needs a browser image and a wake deadline.
+    function move(utcMs, offsetMinutes, locale, action) {
+        if (action?.type !== 'move') throw new RangeError('Expected an intermediate move');
+        advance(utcMs, offsetMinutes, locale, action);
+    }
+
+    function frame(utcMs, offsetMinutes, locale, action) {
+        const nextWakeMs = advance(utcMs, offsetMinutes, locale, action);
         const activeId = faces[core._spark_face()];
         const foreground = core.UTF8ToString(core._spark_foreground());
         const pixels = core.HEAPU16.subarray(start, start + 280 * 240);
@@ -90,5 +101,5 @@ export async function createSpark(monotonic = () => performance.now()) {
         return frame(utcMs, offsetMinutes, locale,
             previousId === id ? undefined : {type: 'select', id});
     }
-    return Object.freeze({sdk, version, faces: quickFaces, demoFaces: faces, render, frame});
+    return Object.freeze({sdk, version, faces: quickFaces, demoFaces: faces, render, frame, move});
 }
