@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { matchesPackage, readSaved, openCard, closeCard, validCapabilities, updateNotice } = require("../store.js");
+const { matchesPackage, readSaved, openCard, closeCard, validCapabilities, updateNotice, packageLabel } = require("../store.js");
 
 const timer = { id: "flint.timer", type: "app", name: "Timer", publisher: "deetech", authors: ["deexsed"] };
 const orbit = { id: "flint.face.orbit", type: "watchface", name: "Orbit", publisher: "deetech", authors: ["deexsed"] };
@@ -156,5 +156,14 @@ test("preference events take priority in the localized OS update guidance", () =
     assert.doesNotMatch(notice, /пальца|finger|65536|131072|202947/);
     assert.equal(updateNotice({ ...app, required_capabilities: 137411 }, version, lang), notice);
     assert.equal(updateNotice({ ...app, type: "watchface" }, version, lang), "");
+  }
+});
+
+test("World Clock card and details use the package version in both languages", () => {
+  const clock = { id: "flint.world-clock", type: "app", required_capabilities: 71875 };
+  for (const version of [2, 3]) {
+    const pkg = { ...clock, version };
+    assert.equal(packageLabel(pkg, "en"), "App · v" + version);
+    assert.equal(packageLabel(pkg, "ru"), "Приложение · v" + version);
   }
 });

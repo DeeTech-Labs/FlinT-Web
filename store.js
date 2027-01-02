@@ -61,6 +61,12 @@ function updateNotice(pkg, version, lang) {
     : `If Ignite Hub says the watch cannot track a finger sliding off a button, update FlinT OS and reconnect. This collection uses ${version}.`;
 }
 
+function packageLabel(pkg, lang) {
+  const app = lang === "ru" ? "Приложение" : "App";
+  const face = lang === "ru" ? "Циферблат" : "Watchface";
+  return (pkg.type === "app" ? app : face) + " · v" + pkg.version;
+}
+
 function openCard(event, history, showPackage) {
   if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
       event.shiftKey || event.altKey) return;
@@ -111,9 +117,6 @@ function startStore(data) {
   function name(pkg) {
     return text(pkg.name, descriptions[pkg.id]?.[0] || pkg.name);
   }
-  function type(pkg) {
-    return pkg.type === "app" ? text("App", "Приложение") : text("Watchface", "Циферблат");
-  }
   function image(pkg) {
     const img = new Image(280, 240);
     img.src = pkg.images[language()];
@@ -126,7 +129,7 @@ function startStore(data) {
     open.addEventListener("click", event => openCard(event, history, showPackage));
     const preview = element("div", "", "store-shot");
     preview.append(image(pkg));
-    open.append(preview, element("h2", name(pkg)), element("span", type(pkg) + " · v" + pkg.version));
+    open.append(preview, element("h2", name(pkg)), element("span", packageLabel(pkg, language())));
     const star = element("button", "♥", "save");
     star.type = "button";
     star.setAttribute("aria-label", text("Favourite", "Избранное") + " · " + name(pkg));
@@ -180,7 +183,7 @@ function startStore(data) {
     download.className = "button";
     download.download = pkg.id + ".ignit";
     const info = element("div");
-    info.append(element("p", type(pkg) + " · v" + pkg.version, "eyebrow"), title,
+    info.append(element("p", packageLabel(pkg, language()), "eyebrow"), title,
       element("p", text(description[1], description[2])), download);
     const notice = updateNotice(pkg, data.version, language());
     if (notice) info.insertBefore(element("p", notice), download);
@@ -244,6 +247,6 @@ function startStore(data) {
   localize();
 }
 
-if (typeof module !== "undefined") module.exports = { matchesPackage, readSaved, openCard, closeCard, validCapabilities, updateNotice };
+if (typeof module !== "undefined") module.exports = { matchesPackage, readSaved, openCard, closeCard, validCapabilities, updateNotice, packageLabel };
 else if (globalThis.flintStore?.packages?.length) startStore(globalThis.flintStore);
 else document.querySelector("#unavailable").hidden = false;
