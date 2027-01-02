@@ -173,7 +173,8 @@ function startStore(data) {
     download.className = "button";
     download.download = pkg.id + ".ignit";
     const info = element("div");
-    info.append(element("p", packageLabel(pkg, language()), "eyebrow"), title,
+    document.querySelector("#package-kind").textContent = packageLabel(pkg, language());
+    info.append(title,
       element("p", text(description[1], description[2])), download);
     const notice = updateNotice(pkg, data.version, language());
     if (notice) info.insertBefore(element("p", notice), download);
@@ -204,7 +205,7 @@ function startStore(data) {
     }
     body.replaceChildren(head, install, fields, links);
     if (!dialog.open) dialog.showModal();
-    dialog.scrollTop = 0;
+    body.scrollTop = 0;
   }
 
   function localize() {
