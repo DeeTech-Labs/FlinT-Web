@@ -9,6 +9,8 @@
   <link rel="icon" href="./assets/FlinT_logo.webp" type="image/webp">
   <link rel="stylesheet" href="./styles.css">
   <script src="./site.js" defer></script>
+  <script src="./guides.data.js" defer></script>
+  <script src="./guide-search.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main" data-ru="К содержанию">Skip to content</a>
@@ -48,6 +50,19 @@
         </figure>
       </div>
     </section>
+
+    <div class="wrap" id="guide-search" role="search" hidden>
+      <div class="guide-search-title">
+        <label for="guide-query" data-ru="Поиск по документации">Search the documentation</label>
+        <small></small>
+      </div>
+      <div class="guide-input">
+        <input type="search" id="guide-query" maxlength="120" autocomplete="off" aria-controls="guide-results">
+        <button type="button" hidden aria-label="Clear search" data-label-ru="Очистить поиск">×</button>
+      </div>
+      <p role="status" hidden></p>
+      <ul id="guide-results"></ul>
+    </div>
 
     <section class="wrap section guide" id="workflow">
       <header>

@@ -49,6 +49,9 @@ jobs:
       - name: Verify pinned source preview and compatibility matrix
         working-directory: flint_web
         run: python3 tools/compatibility.py --checkouts-root ..
+      - name: Index the pinned IgniteSDK documentation
+        working-directory: flint_web
+        run: python3 tools/guide_index.py --checkouts-root ..
       - name: Build and validate Spark downloads and localized previews
         working-directory: flint_web
         run: |
@@ -74,6 +77,7 @@ jobs:
           path: |
             flint_web/os.html
             flint_web/downloads.html
+            flint_web/guides.data.js
             flint_web/store.data.js
             flint_web/assets/store/
             flint_web/build/store-checksums.json
