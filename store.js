@@ -4,7 +4,7 @@ const descriptions = {
   "flint.calculator": ["Калькулятор", "Decimal arithmetic with up to five fractional digits. Operations run left to right.", "Десятичные дроби до пяти знаков после точки. Действия выполняются слева направо."],
   "flint.device-info": ["Об устройстве", "View the device model, screen resolution, build ID and power mode. The preview shows the simulator build ID.", "Посмотри модель устройства, разрешение экрана, идентификатор сборки и режим питания. На снимке показан идентификатор сборки симулятора."],
   "flint.notes": ["Заметки", "Keep up to four English or Russian notes (14 characters each) on the watch without encryption. Uninstalling erases all notes.", "До 4 заметок по 14 символов на русском или английском. На часах без шифрования. Если удалить приложение, заметки сотрутся."],
-  "flint.world-clock": ["Мировое время", "Compare local time with up to three UTC offsets. Tap + Add, choose hours and minutes, then tap Save. Adjust for daylight saving time manually. Install updates over the existing app to keep saved offsets.", "Сравни местное время со временем в трёх поясах. Нажми «+ Добавить», задай смещение от UTC и нажми «Сохранить». При сезонном переводе часов меняй смещение вручную. Устанавливай обновления поверх приложения, чтобы сохранить смещения."],
+  "flint.world-clock": ["Мировое время", "Compare local time with up to three fixed UTC offsets. Tap + Add, set hours and minutes, then tap Save. Adjust offsets manually for daylight saving time. Update in place to keep your offsets. Uninstalling erases them.", "Сравни местное время со временем в трёх поясах. Нажми «+ Добавить», задай часы и минуты и нажми «Сохранить». Смещения фиксированные. При сезонном переводе часов меняй их вручную. Чтобы сохранить смещения, ставь обновление поверх установленной версии. При удалении приложения смещения стираются."],
   "flint.timer": ["Таймер", "Set a countdown from 00:01 to 99:59 and repeat intervals. Keep Timer open until it ends.", "Обратный отсчёт от 00:01 до 99:59 с повтором. Оставь таймер открытым до конца отсчёта."],
   "flint.stopwatch": ["Секундомер", "Record up to eight laps. Pause and save one result to open it again later.", "Запиши до восьми кругов. На паузе можно сохранить один результат для следующего запуска."],
   "flint.calendar": ["Календарь", "Browse months and jump back to today. The separate Events app saves events locally without notifications or alarms.", "Листай месяцы и возвращайся к сегодняшней дате. Встроенное приложение «События» сохраняет записи на часах без уведомлений и сигналов."],
@@ -79,6 +79,11 @@ function updateNotice(pkg, version, lang) {
       : `If Ignite Hub says the watch cannot detect language or power mode changes, update FlinT OS to ${version} and reconnect.`;
   }
   if (!hasTouchBounds(pkg)) return "";
+  if (pkg.id === "flint.world-clock") {
+    return lang === "ru"
+      ? `Для «Мирового времени» v${pkg.version} установи FlinT OS ${version}. Когда часы примут время, заданное вручную, надпись «Сверьте время» исчезнет. При восстановлении времени из сохранённой отметки она появится снова. Если Ignite Hub сообщает, что часы не отслеживают выход пальца за границы кнопки, обнови ОС и подключись заново.`
+      : `Use FlinT OS ${version} with World Clock v${pkg.version}. The “Check time” warning clears when the watch accepts a manual time setting. It returns after a checkpoint restore. If Ignite Hub says the watch cannot track a finger sliding off a button, update the OS and reconnect.`;
+  }
   return lang === "ru"
     ? `Если Ignite Hub сообщает, что часы не отслеживают выход пальца за границы кнопки, обнови FlinT OS и подключись заново. Версия ОС для этой подборки — ${version}.`
     : `If Ignite Hub says the watch cannot track a finger sliding off a button, update FlinT OS and reconnect. This collection uses ${version}.`;

@@ -52,7 +52,7 @@ test("calendar search describes local events without advertising reminders", () 
 
 test("World Clock is searchable in both languages under Apps", () => {
   const clock = { id: "flint.world-clock", name: "World Clock", type: "app", publisher: "deetech", authors: [] };
-  for (const query of ["мировое время", "World clock offsets", "flint.world-clock"]) {
+  for (const query of ["мировое время", "World clock offsets", "Uninstalling erases", "при удалении стираются", "flint.world-clock"]) {
     assert.equal(matchesPackage(clock, "app", query, saved), true);
     assert.equal(matchesPackage(clock, "watchface", query, saved), false);
   }
@@ -161,11 +161,26 @@ test("preference events take priority in the localized OS update guidance", () =
 
 test("World Clock card and details use the package version in both languages", () => {
   const clock = { id: "flint.world-clock", type: "app", required_capabilities: 71875 };
-  for (const version of [2, 3]) {
+  for (const version of [2, 3, 4]) {
     const pkg = { ...clock, version };
     assert.equal(packageLabel(pkg, "en"), "App · v" + version);
     assert.equal(packageLabel(pkg, "ru"), "Приложение · v" + version);
   }
+});
+
+test("World Clock explains manual time and checkpoint recovery for each preview", () => {
+  const clock = { id: "flint.world-clock", type: "app", version: 4, required_capabilities: 71875 };
+  for (const preview of ["0.4.0-preview.1", "0.4.0-preview.2"]) {
+    for (const lang of ["ru", "en"]) {
+      const notice = updateNotice(clock, preview, lang);
+      assert.ok(notice.includes(preview) && notice.includes("v4"));
+      assert.ok(updateNotice({ ...clock, version: 3 }, preview, lang).includes("v3"));
+      assert.match(notice, lang === "ru"
+        ? /вручную.*Сверьте время.*исчезнет.*сохранённой отметки.*Ignite Hub.*заново/
+        : /Check time.*clears.*manual.*checkpoint.*Ignite Hub.*reconnect/);
+    }
+  }
+  assert.equal(updateNotice({ ...clock, required_capabilities: 6339 }, "preview", "en"), "");
 });
 
 const notes = { id: "flint.notes", type: "app", name: "Notes", version: 1, publisher: "deetech",
