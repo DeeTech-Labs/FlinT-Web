@@ -35,6 +35,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The Spark demo now announces the watch face candidate, position, selection and result in English and Russian. Tab and Enter operate the picker buttons without moving the canvas cursor.
+
 - Spark preview now measures holds and countdowns with a monotonic clock. Correcting the browser clock keeps short taps from opening the chooser and preserves the timer deadline.
 - Keep the keyboard focus outline clear of highlighted text below each documentation search result.
 - Keep the package version and close button visible without covering the Store description or installation steps while scrolling.

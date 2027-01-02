@@ -298,12 +298,95 @@ function sparkVisibleFace(preview, { activeId, foreground }, interactive) {
   return foreground === activeId && catalog.includes(activeId) ? activeId : null;
 }
 
+// Native buttons mirror the factory controls. Core owns the chooser and
+// decides whether a touch changed the candidate, selected a face or failed.
+const pickerTargets = {
+  back: [28, 28], previous: [28, 90], next: [252, 90], preview: [140, 150],
+  stock: [70, 204], apply: [207, 204], done: [207, 204], return: [140, 120],
+};
+
+function sparkPicker(group, announcement, canvas, tap, accepts = () => true) {
+  const buttons = [...group.querySelectorAll("button")];
+  let current, confirmed;
+
+  function announce(text) {
+    if (announcement.textContent !== text) announcement.textContent = text;
+  }
+
+  function clear() {
+    current = confirmed = null;
+    group.hidden = true;
+    announce("");
+  }
+
+  for (const button of buttons) {
+    button.addEventListener("click", event => {
+      if (current && !group.hidden && !button.hidden && accepts(event))
+        tap(...pickerTargets[button.dataset.picker]);
+    });
+    button.addEventListener("keydown", event => {
+      if (event.key === "Enter" && event.repeat) event.preventDefault();
+    });
+  }
+
+  function update(frame, lang, alert) {
+    const previous = current;
+    current = frame.alarmRinging ? null : frame.chooser;
+    const ru = lang === "ru";
+    const focused = group.ownerDocument.activeElement;
+    const inside = group.contains(focused);
+    if (current) {
+      if (group.hidden) group.hidden = false;
+      const { name, index, count, selected, preview, action, error } = current;
+      const title = preview ? (ru ? "Просмотр" : "Preview") : (ru ? "Циферблаты" : "Watch faces");
+      const selection = selected ? (ru ? "Текущий" : "Current") : (ru ? "Не выбран" : "Not selected");
+      const label = [title, name, index + (ru ? " из " : " of ") + count, selection, error]
+        .filter(Boolean).join(", ");
+      if (group.getAttribute("aria-label") !== label) group.setAttribute("aria-label", label);
+      for (const button of buttons) {
+        const key = button.dataset.picker;
+        const hidden = preview ? key !== "return" : key === "return" ||
+          ((key === "apply" || key === "done") && key !== action);
+        if (button.hidden !== hidden) button.hidden = hidden;
+      }
+      if (inside && focused.hidden) {
+        const next = preview ? "return" : previous?.preview ? "preview" : action;
+        buttons.find(button => button.dataset.picker === next).focus({ preventScroll: true });
+      }
+      announce(label);
+      return label;
+    }
+    if (previous) {
+      group.hidden = true;
+      if (frame.alarmRinging) clear();
+      else if (frame.activeId === previous.id && frame.foreground === previous.id) {
+        confirmed = previous;
+        announce((ru ? "Текущий циферблат — " : "Current watch face — ") + previous.name);
+      } else {
+        announce(ru ? "Выбор циферблата закрыт" : "Watch face picker closed");
+      }
+    }
+    const name = frame.alarmRinging ? alert
+      : confirmed && confirmed.id === frame.activeId && confirmed.id === frame.foreground
+      ? confirmed.name : frame.foreground;
+    if (inside) {
+      // Focus events should expose the new face, not the old question.
+      canvas.setAttribute("aria-label", "Spark · " + name);
+      canvas.focus({ preventScroll: true });
+    }
+    return name;
+  }
+
+  clear();
+  return { update, clear };
+}
+
 if (typeof module !== "undefined") {
-  module.exports = Object.assign(sparkPlayer, { sparkPoint, sparkInput, sparkVisibleFace, sparkDisplay, sparkLocale, sparkDemoFrame });
+  module.exports = Object.assign(sparkPlayer, { sparkPoint, sparkInput, sparkVisibleFace, sparkDisplay, sparkLocale, sparkDemoFrame, sparkPicker });
 } else {
   const root = document.querySelector("#faces");
   const screen = root.querySelector(".screen");
-  const button = screen.querySelector("button");
+  const button = screen.querySelector("button.button");
   const canvas = screen.querySelector("canvas");
   const message = root.querySelector('[role="status"] p');
   const enter = root.querySelector("#try-spark");
@@ -338,6 +421,7 @@ if (typeof module !== "undefined") {
   function prompt(index) {
     display.invalidate();
     alarm.hidden = true;
+    picker.clear();
     canvas.hidden = true;
     button.hidden = false;
     button.setAttribute("aria-disabled", String(index === 1));
@@ -382,8 +466,10 @@ if (typeof module !== "undefined") {
         canvas.getContext("2d").putImageData(image, 0, 0);
         alarm.hidden = !interactive || !frame.alarmRinging;
         power.disabled = false;
-        const label = interactive ? "Spark · " + (frame.alarmRinging ? alarm.textContent : frame.foreground) : face().parentElement.textContent + " · " +
-          new Date(now).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+        const label = interactive
+          ? "Spark · " + picker.update(frame, lang, alarm.textContent)
+          : face().parentElement.textContent + " · " +
+            new Date(now).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
         if (canvas.getAttribute("aria-label") !== label) canvas.setAttribute("aria-label", label);
         if (canvas.hidden) delete canvas.dataset.keyboard;
         const moveFocus = document.activeElement === button;
@@ -402,6 +488,14 @@ if (typeof module !== "undefined") {
   canvas.addEventListener("contextlost", () => {
     if (!canvas.hidden) display.reject(new Error("Spark canvas lost"));
   });
+
+  const picker = sparkPicker(root.querySelector("#spark-picker"),
+    root.querySelector("#spark-announcement"), canvas, (x, y) => {
+      if (!interactive || canvas.hidden || !visible()) return;
+      input.cancel();
+      player.send({ type: "down", x, y });
+      player.send({ type: "up", x, y });
+    }, display.accepts);
 
   function changeMode(demo) {
     input.cancel();

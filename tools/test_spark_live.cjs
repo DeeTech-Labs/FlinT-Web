@@ -527,3 +527,138 @@ test("Home and PWR may interrupt presentation, but delayed pre-ACK clicks are st
   assert.equal(d.fresh({ timeStamp: 100 }), false);
   assert.equal(d.fresh({ timeStamp: 101 }), true);
 });
+
+function pickerFixture(accepts) {
+  const markup = require("node:fs").readFileSync(require.resolve("../spark.html"), "utf8");
+  const doc = {}, taps = [], announcements = [];
+  const canvas = {
+    setAttribute(key, value) { this[key] = value; },
+    focus() { doc.activeElement = canvas; doc.nameOnFocus = this["aria-label"]; },
+  };
+  canvas.focus();
+  const buttons = {};
+  const pattern = /<button [^>]*data-picker="([^"]+)" aria-label="([^"]+)" data-label-ru="([^"]+)"/g;
+  for (const [, picker, en, ru] of markup.matchAll(pattern)) {
+    buttons[picker] = Object.assign(new EventTarget(), {
+      dataset: { picker }, en, ru,
+      focus() { doc.activeElement = this; },
+      click() { this.dispatchEvent(new Event("click")); },
+    });
+  }
+  const group = {
+    ownerDocument: doc,
+    querySelectorAll: () => Object.values(buttons),
+    contains: element => Object.values(buttons).includes(element),
+    getAttribute(key) { return this[key]; },
+    setAttribute(key, value) { this[key] = value; },
+  };
+  const live = {
+    get textContent() { return announcements.at(-1) ?? ""; },
+    set textContent(text) { announcements.push(text); },
+  };
+  const ui = sparkPlayer.sparkPicker(group, live, canvas, (x, y) => taps.push([x, y]), accepts);
+  const names = lang => group.hidden ? [] :
+    Object.values(buttons).filter(b => !b.hidden).map(b => b[lang]);
+  return { doc, canvas, group, buttons, taps, announcements, names, ...ui };
+}
+
+const clockFrame = { activeId: "system.clock", foreground: "system.clock", chooser: null };
+const stockChoice = { id: "system.clock", name: "FlinT Spark", index: 1, count: 4,
+  selected: true, action: "done", preview: false, error: null };
+const candidate = { ...stockChoice, id: "flint.face.essential", name: "Essential",
+  index: 2, selected: false, action: "apply" };
+
+test("chooser names and actions come from the frame even when foreground never changes", () => {
+  const ui = pickerFixture();
+  assert.equal(ui.update(clockFrame, "en"), "system.clock");
+  assert.deepEqual(ui.names("en"), []);
+  const frame = { ...clockFrame, chooser: stockChoice };
+  assert.equal(ui.update(frame, "en"), "Watch faces, FlinT Spark, 1 of 4, Current");
+  assert.deepEqual(ui.names("en"), ["Back", "Previous watch face", "Next watch face",
+    "Preview", "Default watch face", "Done"]);
+  ui.buttons.next.click();
+  ui.buttons.apply.click();
+  assert.deepEqual(ui.taps, [[252, 90]]);
+  ui.update(frame, "en");
+  assert.equal(ui.announcements.length, 1);
+  frame.chooser = candidate;
+  assert.equal(ui.update(frame, "ru"), "Циферблаты, Essential, 2 из 4, Не выбран");
+  assert.deepEqual(ui.names("ru"), ["Назад", "Предыдущий циферблат", "Следующий циферблат",
+    "Посмотреть", "Штатный циферблат", "Выбрать"]);
+  for (const key of ["previous", "preview", "stock", "apply", "back"]) ui.buttons[key].click();
+  assert.deepEqual(ui.taps.slice(1), [[28, 90], [140, 150], [70, 204], [207, 204], [28, 28]]);
+  frame.chooser = { ...candidate, error: "Ошибка записи" };
+  assert.match(ui.update(frame, "ru"), /Ошибка записи$/);
+  assert.equal(ui.update(clockFrame, "ru"), "system.clock");
+  assert.equal(ui.announcements.at(-1), "Выбор циферблата закрыт");
+});
+
+test("preview isolates the return button; successful selection restores canvas focus and announces once", () => {
+  const ui = pickerFixture();
+  const frame = { ...clockFrame, chooser: candidate };
+  ui.update(frame, "en");
+  ui.buttons.preview.focus();
+  const preview = { ...frame, chooser: { ...candidate, preview: true } };
+  assert.equal(ui.update(preview, "en"), "Preview, Essential, 2 of 4, Not selected");
+  assert.deepEqual(ui.names("en"), ["Return to watch faces"]);
+  assert.equal(ui.doc.activeElement, ui.buttons.return);
+  ui.buttons.return.click();
+  assert.deepEqual(ui.taps, [[140, 120]]);
+  ui.update(frame, "en");
+  assert.equal(ui.doc.activeElement, ui.buttons.preview);
+  ui.buttons.apply.focus();
+  const selected = { activeId: candidate.id, foreground: candidate.id, chooser: null };
+  assert.equal(ui.update(selected, "en"), "Essential");
+  assert.equal(ui.doc.activeElement, ui.canvas);
+  assert.equal(ui.doc.nameOnFocus, "Spark · Essential");
+  assert.deepEqual(ui.names("en"), []);
+  ui.update(selected, "en");
+  assert.deepEqual(ui.announcements.slice(-2), ["Watch faces, Essential, 2 of 4, Not selected",
+    "Current watch face — Essential"]);
+  ui.clear();
+  assert.equal(ui.announcements.at(-1), "");
+  ui.buttons.apply.click();
+  assert.equal(ui.taps.length, 1);
+});
+
+test("launcher overlay uses Core's action even if the highlighted face is selected", () => {
+  const ui = pickerFixture();
+  const frame = { ...clockFrame, foreground: "system.launcher",
+    chooser: { ...stockChoice, action: "apply" } };
+  assert.match(ui.update(frame, "en"), /Current$/);
+  assert.equal(ui.names("en").at(-1), "Apply");
+  ui.buttons.apply.focus();
+  ui.update({ ...frame, chooser: stockChoice }, "ru");
+  assert.equal(ui.doc.activeElement, ui.buttons.done);
+  ui.buttons.done.click();
+  assert.deepEqual(ui.taps, [[207, 204]]);
+  ui.clear();
+  assert.deepEqual(ui.names("ru"), []);
+});
+
+test("chooser buttons reject delayed pre-ACK clicks and yield focus to an alarm", () => {
+  const display = displayFixture();
+  const ui = pickerFixture(display.accepts);
+  const frame = { ...clockFrame, chooser: candidate };
+  display.paint({});
+  display.step();
+  display.step();
+  ui.update(frame, "en");
+  ui.buttons.apply.focus();
+  const click = timeStamp => {
+    const event = new Event("click");
+    Object.defineProperty(event, "timeStamp", { value: timeStamp });
+    ui.buttons.apply.dispatchEvent(event);
+  };
+  click(100);
+  assert.deepEqual(ui.taps, []);
+  click(101);
+  assert.deepEqual(ui.taps, [[207, 204]]);
+  ui.update({ ...frame, alarmRinging: true }, "en", "Watch alert");
+  assert.equal(ui.doc.activeElement, ui.canvas);
+  assert.equal(ui.doc.nameOnFocus, "Spark · Watch alert");
+  assert.deepEqual(ui.names("en"), []);
+  assert.equal(ui.announcements.at(-1), "");
+  click(102);
+  assert.equal(ui.taps.length, 1);
+});

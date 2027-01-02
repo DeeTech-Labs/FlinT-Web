@@ -102,7 +102,7 @@
           <p data-ru="Выход и сброс стирают данные демо.">Resetting or exiting clears the demo data.</p>
           <details>
             <summary data-ru="Управление с клавиатуры">Keyboard controls</summary>
-            <p id="spark-keys" data-ru="Выбери экран клавишей Tab. Стрелки двигают курсор, зажми Enter для удержания, Shift со стрелкой выполняет свайп. Для разблокировки перейди к PWR клавишей Tab и нажми Enter. Esc закрывает демо.">Tab to the screen. Use the arrow keys to move, Enter to press or hold, Shift + arrow to swipe. Tab to PWR and press Enter to unlock. Esc exits the demo.</p>
+            <p id="spark-keys" data-ru="Выбери экран клавишей Tab. Стрелки двигают курсор, зажми Enter для удержания, Shift со стрелкой выполняет свайп. В выборе циферблата Tab перемещает фокус по кнопкам, Enter нажимает их. Для разблокировки перейди к PWR клавишей Tab и нажми Enter. Esc закрывает демо.">Tab to the screen. Use the arrow keys to move, Enter to press or hold, Shift + arrow to swipe. In the watch face picker, Tab through the buttons and press Enter to activate. Tab to PWR and press Enter to unlock. Esc exits the demo.</p>
           </details>
         </div>
       </div>
@@ -118,6 +118,16 @@
                 <span data-ru="Загрузка…" hidden>Loading…</span>
                 <span data-ru="Повторить" hidden>Retry</span>
               </button>
+              <div id="spark-picker" role="group" hidden>
+                <button type="button" data-picker="back" aria-label="Back" data-label-ru="Назад"></button>
+                <button type="button" aria-describedby="spark-announcement" data-picker="previous" aria-label="Previous watch face" data-label-ru="Предыдущий циферблат"></button>
+                <button type="button" aria-describedby="spark-announcement" data-picker="next" aria-label="Next watch face" data-label-ru="Следующий циферблат"></button>
+                <button type="button" aria-describedby="spark-announcement" data-picker="preview" aria-label="Preview" data-label-ru="Посмотреть"></button>
+                <button type="button" data-picker="stock" aria-label="Default watch face" data-label-ru="Штатный циферблат"></button>
+                <button type="button" aria-describedby="spark-announcement" data-picker="apply" aria-label="Apply" data-label-ru="Выбрать"></button>
+                <button type="button" aria-describedby="spark-announcement" data-picker="done" aria-label="Done" data-label-ru="Готово"></button>
+                <button type="button" aria-describedby="spark-announcement" data-picker="return" aria-label="Return to watch faces" data-label-ru="Вернуться к циферблатам"></button>
+              </div>
               <div role="status">
                 <p hidden data-ru="Демо недоступно">Preview unavailable</p>
               </div>
@@ -125,6 +135,7 @@
             <b class="etch" aria-hidden="true">FlinT</b>
           </div>
         </div>
+        <span class="sr" id="spark-announcement" aria-live="polite" aria-atomic="true"></span>
         <div class="modes" id="spark-faces">
           <label><input class="sr" type="radio" name="face" value="flint.face.essential" checked>Essential</label>
           <label><input class="sr" type="radio" name="face" value="flint.face.dusk">Dusk</label>
