@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added Device Info to Ignite Store. The app shows the device model, screen resolution, build ID and power mode. The catalog now includes 16 packages.
 - Added World Clock to Ignite Store. Spark users can compare local time with up to three saved UTC offsets. The catalog now includes 15 packages.
 - Added Ignite Store with 14 Spark packages built from matching preview tags. Browse localized screenshots, search apps and watchfaces, save favourites locally and download checked packages for manual installation in Flare.
 

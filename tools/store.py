@@ -12,7 +12,7 @@ import tempfile
 from compatibility import PATHS, ROOT, commit, git
 from source_previews import latest, tag_name
 
-APPS = ('calculator', 'calendar', 'stopwatch', 'timer', 'world-clock')
+APPS = ('calculator', 'calendar', 'device-info', 'stopwatch', 'timer', 'world-clock')
 FACES = ('classic', 'dashboard', 'dusk', 'ember', 'essential', 'midnight', 'mono', 'orbit', 'pulse', 'terminal')
 PROJECTS = (*APPS, *('face-' + face for face in FACES))
 REPO = 'https://github.com/DeeTech-Labs/Flint-IgniteSDK'

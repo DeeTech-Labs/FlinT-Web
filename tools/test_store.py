@@ -29,7 +29,7 @@ def fixture(project='calculator'):
 
 class StoreMetadataTests(unittest.TestCase):
     def test_catalog_links_and_licenses(self):
-        apps = ('calculator', 'calendar', 'stopwatch', 'timer', 'world-clock')
+        apps = ('calculator', 'calendar', 'device-info', 'stopwatch', 'timer', 'world-clock')
         faces = ('classic', 'dashboard', 'dusk', 'ember', 'essential', 'midnight', 'mono',
                  'orbit', 'pulse', 'terminal')
         self.assertCountEqual(store.PROJECTS, [*apps, *('face-' + name for name in faces)])
@@ -49,11 +49,12 @@ class StoreMetadataTests(unittest.TestCase):
                 else:
                     self.assertNotIn('license', item)
 
-    def test_world_clock_rejects_dotted_identity(self):
-        manifest, info = fixture('world-clock')
-        manifest['id'] = info['id'] = 'flint.world.clock'
-        with self.assertRaises(ValueError):
-            store.metadata('world-clock', manifest, info, DATA, SHA)
+    def test_apps_reject_dotted_identity(self):
+        for project in ('world-clock', 'device-info'):
+            manifest, info = fixture(project)
+            manifest['id'] = info['id'] = 'flint.' + project.replace('-', '.')
+            with self.subTest(project=project), self.assertRaises(ValueError):
+                store.metadata(project, manifest, info, DATA, SHA)
 
     def test_metadata_describes_downloaded_bytes(self):
         manifest, info = fixture()

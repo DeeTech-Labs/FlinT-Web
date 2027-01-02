@@ -103,3 +103,12 @@ test("modified, secondary and cancelled clicks retain native link behaviour", ()
     openCard({ button: 0, [option]: 1, preventDefault: assert.fail }, { pushState: assert.fail }, assert.fail);
   }
 });
+
+test("Device Info is searchable by both names and its exact ID", () => {
+  const device = { id: "flint.device-info", name: "Device Info", type: "app", publisher: "deetech", authors: [] };
+  for (const query of ["Об устройстве", "Device Info", "flint.device-info"]) {
+    assert.equal(matchesPackage(device, "app", query, saved), true);
+    assert.equal(matchesPackage(device, "watchface", query, saved), false);
+  }
+  assert.equal(matchesPackage(device, "app", "flint.device.info", saved), false);
+});
