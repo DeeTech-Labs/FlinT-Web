@@ -43,6 +43,9 @@ jobs:
           ref: main
           path: flint_flare
           persist-credentials: false
+      - name: Render coordinated source preview
+        working-directory: flint_web
+        run: python3 tools/source_previews.py --checkouts-root ..
       - name: Check localized documentation links
         working-directory: flint_web
         run: |
@@ -60,7 +63,9 @@ jobs:
         if: github.event_name != 'pull_request'
         with:
           name: compatibility
-          path: flint_web/os.html
+          path: |
+            flint_web/os.html
+            flint_web/downloads.html
           if-no-files-found: error
   deploy:
     if: github.event_name != 'pull_request'

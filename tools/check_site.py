@@ -2,6 +2,7 @@
 import argparse
 import posixpath
 import re
+import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
@@ -108,6 +109,16 @@ def check_docs(pages, checkouts_root):
                 continue
             # Release tags may themselves contain a docs/en/ path.
             if parts[3] == 'releases':
+                continue
+            if (source == 'downloads.html' and len(parts) == 5 and parts[3] == 'tree'
+                    and parts[2] in REPOSITORIES):
+                checkout = checkouts_root / REPOSITORIES[parts[2]]
+                ref = 'refs/tags/' + parts[4]
+                if (not re.fullmatch(r'[a-zA-Z0-9._-]+', parts[4]) or
+                        subprocess.run(['git', '-C', checkout, 'rev-parse', '--quiet', '--verify',
+                                        '--end-of-options', ref + '^{commit}'],
+                                       stdout=subprocess.DEVNULL).returncode):
+                    raise ValueError(f'{source}: missing source tag: {link}')
                 continue
             if parts[3] not in ('blob', 'tree') and 'docs' not in parts[3:]:
                 continue

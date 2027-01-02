@@ -44,6 +44,8 @@ Choose FlinT OS, Flare or IgniteSDK in the [download centre](https://flint.deete
 
 When no releases are available, follow the source and build links. For Flare, check the operating system and architecture in the asset description. For Spark, open the release tag, check your board revision and use firmware and factory images from the same build. The [IgniteSDK section](https://flint.deetech.ru/downloads.html#sdk) links to the first watchface guide and the Counter and Sensors Lua sources.
 
+Source preview links open the tagged sources for local builds. To update the snapshot when `preview.3` becomes available, run `python3 tools/source_previews.py --checkouts-root ..` from the website root, pointing to the local OS, Flare and SDK checkouts with all tags. Pages runs the same command. It selects the numerically highest 0.x.y-preview.N version with all three tags and both `platform` gitlinks pointing to the tagged SDK commit.
+
 Pages runs `python3 tools/downloads.py` with an authenticated GitHub CLI before publishing. An unavailable API or malformed response stops the refresh before the page is written. Visitors see the last successful deployment.
 
 ## Release compatibility

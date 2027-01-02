@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added coordinated OS, Flare and SDK source preview tags to Downloads, selected from local Git history by their shared SDK revision.
 - Added an English and Russian download centre with product filters, stable and preview releases, build guides and Lua examples. Pages refreshes the list from GitHub and directs firmware users to the release details for board checks.
 - Added a bilingual release matrix on the OS page with exact IgniteSDK pins, contract versions and device profiles. Pages checks the saved matrix and refreshes it from GitHub before deployment.
 
