@@ -113,7 +113,18 @@ function sparkInput(canvas, enabled, send) {
     if (event.pointerId !== pointer) return;
     const rect = canvas.getBoundingClientRect();
     const point = sparkPoint(rect, event);
-    if (!point || event.getCoalescedEvents?.().some(sample => !sparkPoint(rect, sample))) return cancel();
+    // Core must see excursions across a target boundary even when the
+    // pointer returns within one browser event. The last sample may already
+    // represent the dispatched endpoint, which carries the move/up below.
+    const samples = event.getCoalescedEvents?.() ?? [];
+    for (let i = 0; i < samples.length; i++) {
+      const sample = sparkPoint(rect, samples[i]);
+      if (!sample) return cancel();
+      if (i === samples.length - 1 && point && sample.x === point.x && sample.y === point.y) break;
+      send({ type: "move", ...sample });
+      if (pointer !== event.pointerId) return;
+    }
+    if (!point) return cancel();
     const up = event.type === "pointerup";
     if (up) pointer = undefined;
     send({ type: up ? "up" : "move", ...point });

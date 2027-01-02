@@ -268,3 +268,45 @@ test("only confirmed quick faces carry into demo, Home also accepts the stock cl
   }
   assert.equal(sparkVisibleFace(preview, { activeId: "unknown", foreground: "unknown" }, true), null);
 });
+
+function atPixel(x, y) {
+  return {
+    clientX: rect.left + (x + 0.5) * rect.width / 280,
+    clientY: rect.top + (y + 0.5) * rect.height / 240,
+  };
+}
+
+for (const [x, y, dx, dy] of [[268, 42, 270, 43], [139, 63, 139, 64]]) {
+  test(`coalesced excursion from (${x}, ${y}) reaches Core once in each direction`, () => {
+    const { fire, events } = controls();
+    const origin = atPixel(x, y);
+    fire("pointerdown", origin);
+    fire("pointermove", { ...origin, getCoalescedEvents: () => [atPixel(dx, dy), origin] });
+    fire("pointerup", origin);
+    assert.deepEqual(events, [
+      { type: "down", x, y },
+      { type: "move", x: dx, y: dy },
+      { type: "move", x, y },
+      { type: "up", x, y },
+    ]);
+  });
+}
+
+test("an unreported endpoint follows the samples and release is not duplicated", () => {
+  const { fire, events } = controls();
+  fire("pointerdown", atPixel(20, 50));
+  fire("pointermove", { ...atPixel(24, 50), getCoalescedEvents: () => [atPixel(21, 50), atPixel(23, 50)] });
+  fire("pointerup", { ...atPixel(26, 50), getCoalescedEvents: () => [atPixel(25, 50), atPixel(26, 50)] });
+  assert.deepEqual(events.map(({ type, x }) => [type, x]), [
+    ["down", 20], ["move", 21], ["move", 23], ["move", 24], ["move", 25], ["up", 26],
+  ]);
+});
+
+test("a coalesced excursion outside R5 cancels before re-entry and suppresses release", () => {
+  const { fire, events } = controls();
+  const origin = atPixel(16, 16);
+  fire("pointerdown", origin);
+  fire("pointermove", { ...origin, getCoalescedEvents: () => [atPixel(14, 14), atPixel(10, 10), origin] });
+  fire("pointerup", origin);
+  assert.deepEqual(events, [{ type: "down", x: 16, y: 16 }, { type: "move", x: 14, y: 14 }, { type: "cancel" }]);
+});
