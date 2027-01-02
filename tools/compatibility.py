@@ -180,15 +180,20 @@ def render(repos, data):
     return '\n'.join(rows)
 
 
-def preview_row(repos, version, pins):
+def validate_preview(repos, version, pins):
     base = version.split('-preview.')[0]
     contract = sdk(repos['SDK'], pins['SDK'])
-    cells = []
     for name in ('OS', 'Flare'):
-        actual, revision, pin, fields = product(repos, name, pins[name])
+        actual, _, pin, fields = product(repos, name, pins[name])
         if actual != base or pin != pins['SDK'] or fields != contract:
             raise ValueError(f'{name} does not match source preview {version}')
-        cells.append(link(name, revision, actual))
+    return contract
+
+
+def preview_row(repos, version, pins):
+    contract = validate_preview(repos, version, pins)
+    base = version.split('-preview.')[0]
+    cells = [link(name, pins[name], base) for name in ('OS', 'Flare')]
     cells.append(link('SDK', pins['SDK'], pins['SDK'][:12]))
     cells.extend(contract)
     return (f'          <tr><th scope="row">{version}</th>'

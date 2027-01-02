@@ -1,4 +1,4 @@
-"""Build the public Spark catalog from the matching OS, Flare and SDK source tags."""
+"""Build the public Spark catalog from the OS, Flare and SDK commits pinned in downloads.html."""
 import argparse
 import hashlib
 import json
@@ -9,8 +9,8 @@ import subprocess
 import sys
 import tempfile
 
-from compatibility import PATHS, ROOT, commit, git
-from source_previews import latest, tag_name
+from compatibility import PATHS, ROOT, commit, git, validate_preview
+from source_previews import selected
 
 APPS = ('calculator', 'calendar', 'device-info', 'stopwatch', 'timer', 'world-clock')
 FACES = ('classic', 'dashboard', 'dusk', 'ember', 'essential', 'midnight', 'mono', 'orbit', 'pulse', 'terminal')
@@ -134,13 +134,13 @@ def publish(stage, root):
 
 
 def build_catalog(checkouts_root, root=ROOT):
-    preview = latest(checkouts_root)
-    if preview is None:
-        raise ValueError('The catalog needs matching Spark OS, Flare and SDK preview tags')
-    parts, revisions = preview
-    version = tag_name('OS', parts).removeprefix('v')
+    repos = {name: checkouts_root / path for name, path in PATHS.items()}
+    version, revisions = selected((root / 'downloads.html').read_text(encoding='utf-8'), repos)
+    contract, profile, *_ = validate_preview(repos, version, revisions)
+    if int(contract, 16) != CONTRACT or profile != 'flint_spark':
+        raise ValueError(f'Unsupported Spark contract or profile for {version}')
     sha = revisions['SDK']
-    repo = checkouts_root / PATHS['SDK']
+    repo = repos['SDK']
     (root / 'build').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='store-', dir=root / 'build') as directory:
         stage = Path(directory)

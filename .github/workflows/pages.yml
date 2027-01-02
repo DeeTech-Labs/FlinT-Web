@@ -43,14 +43,12 @@ jobs:
           ref: main
           path: flint_flare
           persist-credentials: false
-      - name: Verify the committed source preview
-        working-directory: flint_web
-        run: |
-          python3 tools/source_previews.py --checkouts-root ..
-          git diff --exit-code -- downloads.html
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.12'
+      - name: Verify pinned source preview and compatibility matrix
+        working-directory: flint_web
+        run: python3 tools/compatibility.py --checkouts-root ..
       - name: Build and validate Spark downloads and localized previews
         working-directory: flint_web
         run: |
@@ -63,7 +61,6 @@ jobs:
           python3 -m unittest discover -s tools
           node --test tools/test_*.cjs
           python3 tools/check_site.py --checkouts-root ..
-          python3 tools/compatibility.py --checkouts-root ..
       - name: Refresh release matrix
         if: github.event_name != 'pull_request'
         working-directory: flint_web

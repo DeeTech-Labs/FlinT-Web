@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import compatibility
+import source_previews
 import store
 
 
@@ -217,13 +219,76 @@ class StorePublicationTests(unittest.TestCase):
         self.check_files(self.root, b'old')
         self.check_files(self.stage, b'new')
 
-    def test_missing_preview_stops_before_checkout(self):
-        repos = self.root / 'repos'
-        with patch.object(store, 'latest', return_value=None) as latest, \
-                patch.object(store, 'git') as git, patch.object(store.subprocess, 'run') as run:
-            with self.assertRaisesRegex(ValueError, 'matching .* preview tags'):
-                store.build_catalog(repos, root=self.root)
-            latest.assert_called_once_with(repos)
-            git.assert_not_called()
-            run.assert_not_called()
-        self.assertEqual(list(self.root.iterdir()), [])
+    def preview_fixture(self):
+        self.downloads = self.root / 'downloads.html'
+        self.pins = {'OS': 'a' * 40, 'Flare': 'b' * 40, 'SDK': 'c' * 40}
+        self.contract = ('0x20261115', 'flint_spark', '1', '1', '1')
+        block = source_previews.render(((3, 0, 6), self.pins))
+        self.downloads.write_text(f'{source_previews.START}\n{block}\n{source_previews.END}')
+        self.tags = {}
+        self.products = {}
+        for number, pins in [(6, self.pins), (8, dict(OS='d' * 40, Flare='e' * 40, SDK='f' * 40))]:
+            for name, pin in pins.items():
+                tag = source_previews.tag_name(name, (3, 0, number))
+                self.tags[self.root / store.PATHS[name], 'refs/tags/' + tag] = pin
+                if name != 'SDK':
+                    self.products[pin] = ('0.3.0', pin, pins['SDK'], self.contract)
+
+    def run_pinned_build(self):
+        def resolve(repo, ref):
+            if (repo, ref) not in self.tags:
+                raise store.subprocess.CalledProcessError(128, 'git rev-parse')
+            return self.tags[repo, ref]
+
+        with (patch.object(source_previews, 'commit', side_effect=resolve),
+              patch.object(compatibility, 'sdk', return_value=self.contract),
+              patch.object(compatibility, 'product', side_effect=lambda repos, name, pin: self.products[pin]),
+              patch.object(store.subprocess, 'run') as run,
+              patch.object(store, 'generate', return_value={'packages': []}) as generate,
+              patch.object(store, 'publish'), patch('builtins.print')):
+            store.build_catalog(self.root, root=self.root)
+            self.assertEqual(run.call_count, 2)
+            return generate.call_args.args[-2:]
+
+    def test_store_build_ignores_newer_coordinated_preview(self):
+        self.preview_fixture()
+        original = self.downloads.read_bytes()
+        with patch.object(store, 'git') as git:
+            self.assertEqual(self.run_pinned_build(), ('0.3.0-preview.6', self.pins['SDK']))
+            self.assertEqual(git.call_args_list[0].args[-1], self.pins['SDK'])
+        self.assertEqual(self.downloads.read_bytes(), original)
+
+    def test_changed_or_missing_selected_tag_stops_before_checkout(self):
+        for new_pin in [None, 'f' * 40]:
+            self.preview_fixture()
+            key = self.root / store.PATHS['SDK'], 'refs/tags/spark-v0.3.0-preview.6'
+            if new_pin is None:
+                del self.tags[key]
+            else:
+                self.tags[key] = new_pin
+            with patch.object(store, 'git') as git:
+                with self.assertRaises((ValueError, store.subprocess.CalledProcessError)):
+                    self.run_pinned_build()
+                git.assert_not_called()
+
+    def test_wrong_gitlink_or_version_stops_before_checkout(self):
+        for name in ('OS', 'Flare'):
+            for version, pin in [('0.3.0', 'f' * 40), ('0.3.1', 'c' * 40)]:
+                self.preview_fixture()
+                revision = self.pins[name]
+                self.products[revision] = (version, revision, pin, self.contract)
+                with patch.object(store, 'git') as git:
+                    with self.assertRaisesRegex(ValueError, 'does not match source preview'):
+                        self.run_pinned_build()
+                    git.assert_not_called()
+
+    def test_unsupported_contract_or_profile_stops_before_checkout(self):
+        for contract, profile in [('0x20261114', 'flint_spark'), ('0x20261115', 'other')]:
+            self.preview_fixture()
+            self.contract = (contract, profile, '1', '1', '1')
+            for revision, product in self.products.items():
+                self.products[revision] = (*product[:3], self.contract)
+            with patch.object(store, 'git') as git:
+                with self.assertRaisesRegex(ValueError, 'Unsupported Spark contract or profile'):
+                    self.run_pinned_build()
+                git.assert_not_called()
