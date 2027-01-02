@@ -722,5 +722,5 @@ body:has(#package[open]) { overflow: hidden; }
 #guide-results li { padding: 16px 0 22px; border-bottom: 1px solid var(--line); }
 #guide-results a { display: flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 19px; color: #ffad77; }
 #guide-results a:hover { text-decoration: underline; text-underline-offset: 4px; }
-#guide-results p { max-width: 88ch; font-size: 16px; }
+#guide-results p { max-width: 88ch; margin-top: 12px; font-size: 16px; }
 #guide-results mark { background: #54331d; color: var(--ink); }
