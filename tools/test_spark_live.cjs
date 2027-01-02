@@ -255,3 +255,16 @@ test("Home swipes from the bottom edge rather than navigating the page", () => {
     { type: "down", x: 140, y: 238 }, { type: "move", x: 140, y: 120 }, { type: "up", x: 140, y: 12 },
   ]);
 });
+
+test("only confirmed quick faces carry into demo, Home also accepts the stock clock", () => {
+  const { sparkVisibleFace } = sparkPlayer;
+  const faces = ["flint.face.essential", "flint.face.dusk", "flint.face.mono"];
+  const preview = { faces, demoFaces: [...faces, "system.clock"] };
+  for (const activeId of preview.demoFaces) {
+    const frame = { activeId, foreground: activeId };
+    assert.equal(sparkVisibleFace(preview, frame, false), activeId === "system.clock" ? null : activeId);
+    assert.equal(sparkVisibleFace(preview, frame, true), activeId);
+    assert.equal(sparkVisibleFace(preview, { activeId, foreground: "system.alarms" }, true), null);
+  }
+  assert.equal(sparkVisibleFace(preview, { activeId: "unknown", foreground: "unknown" }, true), null);
+});

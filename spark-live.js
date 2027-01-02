@@ -174,8 +174,15 @@ function sparkInput(canvas, enabled, send) {
   return { cancel, swipe, center: () => cursor(140, 120) };
 }
 
+// A package in the foreground can differ from the selected clock. Only
+// carry a face confirmed by Core, using the catalog for this mode.
+function sparkVisibleFace(preview, { activeId, foreground }, interactive) {
+  const catalog = interactive ? preview.demoFaces : preview.faces;
+  return foreground === activeId && catalog.includes(activeId) ? activeId : null;
+}
+
 if (typeof module !== "undefined") {
-  module.exports = Object.assign(sparkPlayer, { sparkPoint, sparkInput });
+  module.exports = Object.assign(sparkPlayer, { sparkPoint, sparkInput, sparkVisibleFace });
 } else {
   const root = document.querySelector("#faces");
   const screen = root.querySelector(".screen");
@@ -188,7 +195,7 @@ if (typeof module !== "undefined") {
   const reset = root.querySelector("#spark-reset");
   const face = () => root.querySelector("input:checked");
   let interactive = false;
-  let initialFace, homeFace;
+  let initialFace, shownFace;
   let onscreen = true;
   let focused = true;
   let retries = 0;
@@ -232,7 +239,7 @@ if (typeof module !== "undefined") {
         ? preview.frame(now, offset, lang, action)
         : preview.render(face().value, now, offset, lang);
       if (!visible()) return;
-      homeFace = frame.foreground === frame.activeId ? frame.activeId : null;
+      shownFace = sparkVisibleFace(preview, frame, interactive);
       const image = new ImageData(frame.rgba, canvas.width, canvas.height);
       canvas.getContext("2d").putImageData(image, 0, 0);
       const label = interactive ? "Spark · " + frame.foreground : face().parentElement.textContent + " · " +
@@ -256,7 +263,7 @@ if (typeof module !== "undefined") {
     player.stop();
     // Carry a face the visitor has actually previewed into the new session.
     // Reset and direct launch use the stock clock.
-    initialFace = demo && !interactive && !canvas.hidden ? face().value : null;
+    initialFace = demo && !interactive && !canvas.hidden ? shownFace : null;
     interactive = demo;
     wasVisible = visible();
     for (const title of root.querySelectorAll(".eyebrow, #faces-title")) {
@@ -284,9 +291,9 @@ if (typeof module !== "undefined") {
   back.addEventListener("click", () => {
     // The picker overlays the clock and consumes bottom-edge swipes.
     // Re-selecting the current face dismisses it without applying a candidate.
-    if (homeFace) {
+    if (shownFace) {
       input.cancel();
-      player.send({ type: "select", id: homeFace });
+      player.send({ type: "select", id: shownFace });
     } else input.swipe("Home");
   });
   root.querySelector("#spark-exit").addEventListener("click", () => changeMode(false));
