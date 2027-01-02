@@ -52,7 +52,7 @@ test("calendar search describes local events without advertising reminders", () 
 
 test("World Clock is searchable in both languages under Apps", () => {
   const clock = { id: "flint.world-clock", name: "World Clock", type: "app", publisher: "deetech", authors: [] };
-  for (const query of ["мировое время", "World clock offsets", "flint.world-clock"]) {
+  for (const query of ["мировое время", "World clock offsets", "Uninstalling erases", "при удалении стираются", "flint.world-clock"]) {
     assert.equal(matchesPackage(clock, "app", query, saved), true);
     assert.equal(matchesPackage(clock, "watchface", query, saved), false);
   }
@@ -161,10 +161,32 @@ test("preference events take priority in the localized OS update guidance", () =
 
 test("World Clock card and details use the package version in both languages", () => {
   const clock = { id: "flint.world-clock", type: "app", required_capabilities: 71875 };
-  for (const version of [2, 3]) {
+  for (const version of [2, 3, 4]) {
     const pkg = { ...clock, version };
     assert.equal(packageLabel(pkg, "en"), "App · v" + version);
     assert.equal(packageLabel(pkg, "ru"), "Приложение · v" + version);
+  }
+});
+
+test("World Clock explains manual time only for the preview that supports it", () => {
+  const clock = { id: "flint.world-clock", type: "app", required_capabilities: 71875 };
+  const first = "0.4.0-preview.1";
+  const second = "0.4.0-preview.2";
+  for (const lang of ["ru", "en"]) {
+    const v3 = { ...clock, version: 3 };
+    const v4 = { ...clock, version: 4 };
+    assert.match(packageLabel(v3, lang), /v3$/);
+    assert.match(packageLabel(v4, lang), /v4$/);
+    const earlier = updateNotice(v3, first, lang);
+    assert.equal(earlier, updateNotice({ ...clock, id: "flint.timer" }, first, lang));
+    assert.ok(earlier.includes(first) && !earlier.includes(second));
+    assert.doesNotMatch(earlier, /manual|checkpoint|Check time|вручную|Сверьте время|отметки/);
+
+    const current = updateNotice(v4, second, lang);
+    assert.ok(current.includes(second) && !current.includes(first));
+    assert.match(current, lang === "ru"
+      ? /вручную.*Сверьте время.*исчезнет.*из сохранённой отметки.*вернётся.*Ignite Hub.*заново/
+      : /Check time.*clears.*manual.*returns after a checkpoint restore.*Ignite Hub.*reconnect/);
   }
 });
 

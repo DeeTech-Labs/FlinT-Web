@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {checkSystem} from './check_system.mjs';
 import {execFileSync} from 'node:child_process';
 import {cpSync, mkdtempSync, rmSync} from 'node:fs';
 import {join} from 'node:path';
@@ -25,9 +26,34 @@ function verifyReplay(bytes, trace, frames, faces, comparePixels) {
     for (const [i, frame] of frames.entries()) {
         const eol = bytes.indexOf(10, pos);
         assert.ok(eol >= pos);
-        const header = [frame.nextWakeMs ?? 0, faces.indexOf(frame.activeId), frame.foreground];
+        const header = [frame.nextWakeMs ?? 0, faces.indexOf(frame.activeId), frame.foreground,
+            Number(frame.acknowledgement !== null), Number(frame.alarmRinging)];
         assert.equal(bytes.toString('ascii', pos, eol), header.join(' '), trace[i]);
         pos = eol + 1;
+        const end = bytes.indexOf(10, pos);
+        assert.ok(end >= pos);
+        const native = JSON.parse(bytes.toString('utf8', pos, end));
+        pos = end + 1;
+        // Directory order can change both the ordinal and the adjacent face.
+        for (const choice of [native, frame.chooser]) {
+            if (choice === null) continue;
+            assert.ok(faces.includes(choice.id));
+            assert.ok(choice.name.length > 0);
+            assert.equal(choice.count, faces.length);
+            assert.ok(Number.isInteger(choice.index) && choice.index >= 1 && choice.index <= choice.count);
+            assert.equal(choice.error, null);
+        }
+        if (frame.chooser === null) {
+            assert.equal(native, null, trace[i]);
+        } else {
+            assert.ok(native);
+            for (const key of ['selected', 'preview', 'action', 'count', 'error'])
+                assert.equal(native[key], frame.chooser[key], trace[i]);
+            if (frame.chooser.selected || comparePixels(i)) {
+                assert.equal(native.id, frame.chooser.id);
+                assert.equal(native.name, frame.chooser.name);
+            }
+        }
         if (comparePixels(i)) {
             for (let j = 0; j < frame.rgba.length; j += 4) {
                 const pixel = bytes.readUInt16LE(pos + j / 2);
@@ -74,14 +100,34 @@ for (const lang of ['ru', 'en']) {
     const stock = 'system.clock';
     const [essential] = demo.demoFaces;
     assert.equal(step().activeId, stock);
+    assert.equal(state.chooser, null);
+    step({type: 'down', x: 140, y: 120});
+    step({type: 'up', x: 140, y: 120}, 600);
+    const current = state.chooser;
+    assert.ok(current);
+    assert.deepEqual(current, {
+        id: stock, name: 'FlinT Spark', index: current.index, count: demo.demoFaces.length,
+        selected: true, action: 'done', preview: false, error: null,
+    });
+    tap(140, 150);
+    assert.deepEqual(state.chooser, {...current, preview: true});
+    tap(140, 120);
+    assert.deepEqual(state.chooser, current);
+    tap(207, 204);
+    assert.equal(state.chooser, null);
+    step({type: 'down', x: 140, y: 120});
+    step({type: 'up', x: 140, y: 120}, 600);
+    tap(28, 28);
+    assert.equal(state.chooser, null);
     step({type: 'select', id: essential});
     const down = {type: 'down', x: 120, y: 110};
     for (const jump of [-100, 3600000]) {
         step(undefined, 0, false, start - now);
         step(down);
         const released = step({...down, type: 'up'}, 50, false, jump - 50);
-        const reference = (await createSpark()).render(essential, start + jump, 0, lang);
-        assert.deepEqual(released, reference);
+        const reference = (await createSpark()).render(essential, start + monotonic, 0, lang);
+        assert.deepEqual(released.rgba, reference.rgba);
+        assert.equal(released.nextWakeMs - now, 60000 - monotonic);
     }
     const first = step(undefined, 0, false, start - now);
     assert.equal(step(down).nextWakeMs, now + 600);
@@ -100,17 +146,33 @@ for (const lang of ['ru', 'en']) {
     const chooserStart = frames.length - 1;
     assert.ok(!Buffer.from(chooser.rgba).equals(Buffer.from(first.rgba)));
     step({type: 'up', x: 120, y: 110});
+    const original = state.chooser;
+    assert.equal(original.id, essential);
+    tap(252, 90);
+    const next = state.chooser;
+    assert.equal(next.index, original.index % original.count + 1);
+    assert.notEqual(next.id, essential);
+    assert.equal(next.selected, false);
+    assert.equal(next.action, 'apply');
+    tap(28, 90);
+    assert.deepEqual(state.chooser, original);
     swipe(240, 90, 82, 91);
+    assert.deepEqual(state.chooser, next);
     assert.equal(state.activeId, essential);
     const restored = frames.length;
     assert.deepEqual(step({type: 'home'}).rgba, first.rgba);
     assert.equal(state.foreground, essential);
+    assert.equal(state.chooser, null);
     step(down);
     step({...down, type: 'up'}, 600);
     swipe(240, 90, 82, 91);
-    tap(70, 201);
+    tap(70, 204);
+    assert.equal(state.chooser.id, stock);
+    assert.equal(state.chooser.selected, false);
+    assert.equal(state.chooser.action, 'apply');
     const stockIndex = frames.length - 1;
-    tap(200, 201);
+    tap(207, 204);
+    assert.equal(state.chooser, null);
     assert.equal(state.activeId, stock);
     assert.deepEqual(state.rgba, (await createSpark()).frame(now, 0, lang).rgba);
     const edgeStart = frames.length;
@@ -133,7 +195,9 @@ const offscreen = await createSpark(() => hiddenTick);
 const stock = offscreen.frame(start, 0, 'en', {type: 'blur'});
 const down = {type: 'down', x: 160, y: 100};
 assert.deepEqual(offscreen.frame(start, 0, 'en', down), stock);
-assert.deepEqual(offscreen.frame(start + 1000, 0, 'en', {type: 'focus'}), stock);
+const resumed = offscreen.frame(start + 1000, 0, 'en', {type: 'focus'});
+assert.deepEqual(resumed.rgba, stock.rgba);
+assert.equal(resumed.nextWakeMs, stock.nextWakeMs + 1000);
 assert.throws(() => offscreen.frame(start, 0, 'en', {...down, x: 280}), RangeError);
 assert.throws(() => offscreen.frame(start, 0, 'en', {...down, y: -1}), RangeError);
 assert.throws(() => offscreen.frame(start, 0, 'en', {type: 'launch'}), RangeError);
@@ -143,8 +207,11 @@ hiddenTick += 600;
 const picker = offscreen.frame(held.nextWakeMs, 0, 'en');
 const russian = offscreen.frame(held.nextWakeMs, 0, 'ru');
 assert.ok(!Buffer.from(picker.rgba).equals(Buffer.from(russian.rgba)));
+assert.ok(picker.chooser);
+assert.deepEqual(russian.chooser, picker.chooser);
 const selected = offscreen.frame(held.nextWakeMs, 0, 'ru', {type: 'select', id: 'flint.face.mono'});
 assert.equal(selected.activeId, 'flint.face.mono');
+assert.equal(selected.chooser, null);
 assert.deepEqual(offscreen.frame(held.nextWakeMs, 0, 'ru', {type: 'up', x: 160, y: 100}), selected);
 assert.deepEqual((await createSpark()).frame(start, 0, 'en'), stock);
 console.log('Hidden startup, locale switch, radio selection and fresh reset passed');
@@ -185,7 +252,31 @@ for (let row = 0; row < 5; ++row) {
     input();
     openRow();
     const app = state.foreground;
+    if (app !== 'system.launcher') assert.equal(state.chooser, null);
     opened.add(app);
+    if (app === 'system.alarms') {
+        const index = trace.length;
+        function tap(x, y) {
+            input('down', x, y);
+            input('up', x, y, 25);
+        }
+        tap(140, 80); // Add the default 07:00 one-shot alarm.
+        tap(140, 200);
+        input('home');
+        const untilSeven = Date.UTC(2025, 0, 2, 7) - now;
+        input(undefined, 0, 0, untilSeven - 1);
+        assert.equal(state.alarmRinging, false);
+        input(undefined, 0, 0, 1);
+        assert.equal(state.alarmRinging, true);
+        const alarm = state;
+        tap(210, 190);
+        assert.equal(state.alarmRinging, false);
+        assert.ok(!Buffer.from(state.rgba).equals(Buffer.from(alarm.rgba)));
+        const actions = trace.slice(index);
+        verifyReplay(replay(actions, ['--alarms']), actions, frames.slice(index),
+            demo.demoFaces, () => true);
+        openRow();
+    }
     if (state.foreground === 'system.timer') {
         const timerIndex = trace.length;
         input('down', 50, 140);
@@ -202,6 +293,10 @@ for (let row = 0; row < 5; ++row) {
         const last = state;
         input(undefined, 0, 0, 1);
         assert.ok(!Buffer.from(last.rgba).equals(Buffer.from(state.rgba)));
+        assert.equal(state.alarmRinging, true);
+        input('down', 210, 190);
+        input('up', 210, 190, 30);
+        assert.equal(state.alarmRinging, false);
         const timerTrace = trace.slice(timerIndex);
         verifyReplay(replay(timerTrace, ['--timer']), timerTrace, frames.slice(timerIndex),
             demo.demoFaces, () => true);
@@ -209,10 +304,12 @@ for (let row = 0; row < 5; ++row) {
     if (state.foreground === 'system.launcher') {
         input('down', 30, 28);
         input('up', 30, 28, 30);
+        assert.equal(state.chooser, null);
     } else {
         const localized = demo.frame(now, 0, 'ru');
         assert.equal(localized.foreground, state.foreground);
         assert.ok(!Buffer.from(localized.rgba).equals(Buffer.from(state.rgba)), state.foreground);
+        demo.frame(now, 0, 'en');
     }
     swipe(140, 235, 140, 115);
     assert.equal(state.foreground, 'system.clock');
@@ -227,6 +324,9 @@ for (let row = 0; row < 5; ++row) {
         const fromApp = trace.length;
         let started;
         if (app === 'system.launcher') {
+            assert.equal(state.chooser.id, id);
+            assert.equal(state.chooser.selected, true);
+            assert.equal(state.chooser.action, 'apply');
             const picker = state;
             swipe(240, 90, 82, 91);
             assert.ok(!Buffer.from(picker.rgba).equals(Buffer.from(state.rgba)));
@@ -237,6 +337,7 @@ for (let row = 0; row < 5; ++row) {
         }
         input('home');
         assert.equal(state.foreground, id);
+        assert.equal(state.chooser, null);
         assert.equal(state.activeId, id);
         const expected = (await createSpark()).render(id, now, 0, 'en');
         assert.ok(Buffer.from(state.rgba).equals(Buffer.from(expected.rgba)), app + ' → ' + id);
@@ -274,11 +375,16 @@ for (let page = 0; page < session.demoFaces.length; ++page) {
     show('up', 120, 120, 600);
     show('down', 240, 90);
     show('up', 82, 90, 90);
-    show('down', 200, 201);
-    const applied = show('up', 200, 201);
+    const candidate = show('down', 207, 204).chooser;
+    assert.equal(candidate.action, 'apply');
+    const applied = show('up', 207, 204);
+    assert.equal(applied.chooser, null);
+    assert.equal(applied.activeId, candidate.id);
     visited.add(applied.activeId);
     assert.equal(applied.activeId, applied.foreground);
     assert.equal(session.frame(++at, 0, 'en').activeId, applied.activeId);
 }
 assert.deepEqual(visited, new Set(session.demoFaces));
 console.log('All chooser selections persisted');
+
+await checkSystem(createSpark, replay, verifyReplay);

@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Try the quick panel, power button, alarm controls and manual time editor in the browser. Time changes stay in the local demo.
 - Added Notes to Ignite Store, bringing the Spark catalog to 17 packages. The app page explains the UTF-8 and touch tracking requirements, describes its permissions and warns that notes are stored unencrypted on the watch and erased when the app is uninstalled.
 - Try the Spark watch face picker, Apps and factory tools directly in the browser. The demo uses the SDK selected in Downloads, keeps changes in the current tab and supports touch and keyboard input. Back to clock restores the selected face without saving a highlighted candidate.
 - Try Essential, Dusk and Mono on the Spark page in Russian or English. The watch shows local time and loads IgniteSDK on demand. Pages checks browser pixels and wake times against the native renderer at the SDK revision in Downloads.
@@ -28,7 +29,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Point Downloads and the OS matrix to Spark 0.4.0-preview.1. The guide index, Store packages and browser watch faces use the same SDK revision as the firmware and Flare.
+- Explain when World Clock v4 asks users to check the time and how to retain saved offsets during an update. Store keeps the version and firmware requirement tied to the selected package.
+- Point Downloads and the OS matrix to Spark 0.4.0-preview.2. The guide index, Store packages and browser watch faces use the same SDK revision as the firmware and Flare.
 - Linked Developers and Downloads throughout the site. The Ignite guide now covers Linux SDK setup, `ignite doctor`, bilingual watchface previews, sensor permissions and publication.
 - Updated the Spark hardware and setup guides for the touchscreen, current memory configuration and `flint_spark` support in Flare.
 - Redesigned the product pages and both release histories for desktop and mobile.
@@ -36,6 +38,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The Spark demo now announces the watch face candidate, position, selection and result in English and Russian. Tab and Enter operate the picker buttons without moving the canvas cursor.
 - Spark now converts and paints one canvas image per grouped pointer event while still delivering every intermediate movement to Core, including excursions that cancel a tap.
 
 - Spark preview now measures holds and countdowns with a monotonic clock. Correcting the browser clock keeps short taps from opening the chooser and preserves the timer deadline.
