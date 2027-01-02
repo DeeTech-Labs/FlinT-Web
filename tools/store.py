@@ -24,7 +24,8 @@ REQUIRED_CAPABILITIES = {
     'device-info': CAP_TOUCH_BOUNDS | CAP_PREFERENCE_EVENTS,
 }
 # The Notes card explains these particular permissions and input requirements.
-NOTES_CAPABILITIES = 71875  # Includes touch bounds.
+CAP_UTF8_CURSOR = 262144
+NOTES_CAPABILITIES = 71875 | CAP_UTF8_CURSOR  # Includes touch bounds.
 NOTES_PERMISSIONS = {'ui.render', 'ui.navigation', 'input.focused', 'time.timer.create',
                      'storage.private', 'system.locale.read'}
 ASSETS = './assets/store/'

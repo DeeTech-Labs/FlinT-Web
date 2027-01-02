@@ -3,7 +3,7 @@
 const descriptions = {
   "flint.calculator": ["Калькулятор", "Decimal arithmetic with up to five fractional digits. Operations run left to right.", "Десятичные дроби до пяти знаков после точки. Действия выполняются слева направо."],
   "flint.device-info": ["Об устройстве", "View the device model, screen resolution, build ID and power mode. The preview shows the simulator build ID.", "Посмотри модель устройства, разрешение экрана, идентификатор сборки и режим питания. На снимке показан идентификатор сборки симулятора."],
-  "flint.notes": ["Заметки", "Tap + New note to type in English or Russian. Save up to four notes of 14 characters each. Notes stay on the watch without encryption. Uninstalling the app erases all notes.", "Нажми «+ Добавить», чтобы набрать текст на русском или английском. Можно сохранить до четырёх заметок по 14 символов. Они хранятся на часах без шифрования. Если удалить приложение, все заметки сотрутся."],
+  "flint.notes": ["Заметки", "Keep up to four English or Russian notes (14 characters each) on the watch without encryption. Uninstalling erases all notes.", "До 4 заметок по 14 символов на русском или английском. На часах без шифрования. Если удалить приложение, заметки сотрутся."],
   "flint.world-clock": ["Мировое время", "Compare local time with up to three UTC offsets. Tap + Add, choose hours and minutes, then tap Save. Adjust for daylight saving time manually. Install updates over the existing app to keep saved offsets.", "Сравни местное время со временем в трёх поясах. Нажми «+ Добавить», задай смещение от UTC и нажми «Сохранить». При сезонном переводе часов меняй смещение вручную. Устанавливай обновления поверх приложения, чтобы сохранить смещения."],
   "flint.timer": ["Таймер", "Set a countdown from 00:01 to 99:59 and repeat intervals. Keep Timer open until it ends.", "Обратный отсчёт от 00:01 до 99:59 с повтором. Оставь таймер открытым до конца отсчёта."],
   "flint.stopwatch": ["Секундомер", "Record up to eight laps. Pause and save one result to open it again later.", "Запиши до восьми кругов. На паузе можно сохранить один результат для следующего запуска."],
@@ -51,6 +51,8 @@ function readSaved(value) {
 
 const CAP_TOUCH_BOUNDS = 65536;
 const CAP_PREFERENCE_EVENTS = 131072;
+const CAP_UTF8_CURSOR = 262144;
+const NOTES_CAPABILITIES = 71875 | CAP_UTF8_CURSOR;
 
 function hasTouchBounds(pkg) {
   return (pkg.required_capabilities & CAP_TOUCH_BOUNDS) !== 0;
@@ -58,7 +60,7 @@ function hasTouchBounds(pkg) {
 
 function validCapabilities(pkg) {
   return Number.isSafeInteger(pkg.required_capabilities) && pkg.required_capabilities >= 0 &&
-    (pkg.id !== "flint.notes" || pkg.required_capabilities === 71875) &&
+    (pkg.id !== "flint.notes" || pkg.required_capabilities === NOTES_CAPABILITIES) &&
     (pkg.id !== "flint.world-clock" || hasTouchBounds(pkg)) &&
     (pkg.id !== "flint.device-info" ||
       (hasTouchBounds(pkg) && (pkg.required_capabilities & CAP_PREFERENCE_EVENTS) !== 0));
@@ -66,6 +68,11 @@ function validCapabilities(pkg) {
 
 function updateNotice(pkg, version, lang) {
   if (pkg.type !== "app") return "";
+  if (pkg.id === "flint.notes") {
+    return lang === "ru"
+      ? `При ошибке UTF-8 или отслеживания пальца в Ignite Hub обнови FlinT OS до ${version} и подключись заново.`
+      : `If Ignite Hub reports missing UTF-8 or touch bounds support, update FlinT OS to ${version} and reconnect.`;
+  }
   if (pkg.required_capabilities & CAP_PREFERENCE_EVENTS) {
     return lang === "ru"
       ? `Если Ignite Hub сообщает, что часы не отслеживают смену языка или режима питания, обнови FlinT OS до версии ${version} и подключись заново.`

@@ -169,7 +169,7 @@ test("World Clock card and details use the package version in both languages", (
 });
 
 const notes = { id: "flint.notes", type: "app", name: "Notes", version: 1, publisher: "deetech",
-  authors: ["deexsed"], required_capabilities: 71875 };
+  authors: ["deexsed"], required_capabilities: 334019 };
 
 test("Notes is searchable by title, author, ID and storage warning in both languages", () => {
   for (const query of ["Заметки без шифрования", "Notes without encryption", "flint.notes", "deexsed", "deetech",
@@ -183,11 +183,11 @@ test("Notes is searchable by title, author, ID and storage warning in both langu
 
 test("Notes requires the reviewed mask and explains touch bounds", () => {
   assert.ok(validCapabilities(notes));
-  for (const mask of [6339, 65536, 202947, 71875 + 2 ** 32]) {
+  for (const mask of [6339, 65536, 202947, 71875, 268483, 334019 + 2 ** 32]) {
     assert.equal(validCapabilities({ ...notes, required_capabilities: mask }), false);
   }
-  assert.match(updateNotice(notes, "preview", "ru"), /пальца.*preview/);
-  assert.match(updateNotice(notes, "preview", "en"), /finger.*preview/);
+  assert.match(updateNotice(notes, "preview", "ru"), /UTF-8.*пальца.*FlinT OS.*preview.*заново/);
+  assert.match(updateNotice(notes, "preview", "en"), /UTF-8.*touch bounds.*FlinT OS.*preview.*reconnect/);
 });
 
 test("Notes explains what it uses each permission for without relabelling other apps", () => {

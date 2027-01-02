@@ -24,11 +24,11 @@ def fixture(project='calculator'):
                      permissions=['ui.render', 'system.locale.read', 'ui.resources'])
     if project == 'notes':
         identity.update(name='Notes', version=1)
-        component.update(capabilities=71875, permissions=[
+        component.update(capabilities=334019, permissions=[
             'ui.render', 'ui.navigation', 'input.focused', 'time.timer.create',
             'storage.private', 'system.locale.read'])
     manifest = dict(identity, components=[component])
-    masks = {'notes': 71875, 'world-clock': 71875, 'device-info': 202947}
+    masks = {'notes': 334019, 'world-clock': 71875, 'device-info': 202947}
     info = dict(identity, required_capabilities=masks.get(project, 6339),
                 contract_revision=0x20261115, runtime_compatible=True,
                 package_bytes=len(DATA), components=[dict(id='main', type=2 if face else 1)],
@@ -102,15 +102,19 @@ class StoreMetadataTests(unittest.TestCase):
         manifest, info = fixture('notes')
         item = store.metadata('notes', manifest, info, DATA, SHA)
         self.assertEqual((item['publisher'], item['version'], item['required_capabilities']),
-                         ('deetech', 1, 71875))
+                         ('deetech', 1, 334019))
         for key, value in [('version', 2), ('id', 'flint.world-clock'), ('publisher', 'other'),
                            ('required_capabilities', 6339), ('required_capabilities', 65536),
+                           ('required_capabilities', 71875), ('required_capabilities', 268483),
                            ('required_capabilities', 202947)]:
             with self.subTest(key=key, value=value), self.assertRaises(ValueError):
                 store.metadata('notes', manifest, dict(info, **{key: value}), DATA, SHA)
-        manifest['components'][0]['capabilities'] = 6339
+        manifest['components'][0]['capabilities'] = 71875
         with self.assertRaisesRegex(ValueError, 'required_capabilities'):
             store.metadata('notes', manifest, info, DATA, SHA)
+
+        with self.assertRaisesRegex(ValueError, 'required_capabilities'):
+            store.metadata('notes', manifest, dict(info, required_capabilities=71875), DATA, SHA)
 
     def test_notes_permission_copy_must_match_even_if_both_sources_change(self):
         for permission in [*fixture('notes')[0]['components'][0]['permissions'], 'time.read']:
