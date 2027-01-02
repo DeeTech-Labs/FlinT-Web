@@ -16,12 +16,13 @@ DATA = b'FLIGNIT\0\xff\r\n'
 
 def fixture(project='calculator'):
     face = project.startswith('face-')
-    identity = dict(id='flint.' + project.replace('-', '.'), name='FlinT ' + project,
+    identity = dict(id='flint.face.' + project[5:] if face else 'flint.' + project, name='FlinT ' + project,
                     version=3, publisher='deetech')
     component = dict(id='main', type='watchface' if face else 'app',
                      permissions=['ui.render', 'system.locale.read', 'ui.resources'])
     manifest = dict(identity, components=[component])
-    info = dict(identity, contract_revision=0x20261115, runtime_compatible=True,
+    info = dict(identity, required_capabilities=71875 if project == 'world-clock' else 6339,
+                contract_revision=0x20261115, runtime_compatible=True,
                 package_bytes=len(DATA), components=[dict(id='main', type=2 if face else 1)],
                 permissions=[dict(id=k, scope='') for k in reversed(component['permissions'])])
     return manifest, info
@@ -29,7 +30,7 @@ def fixture(project='calculator'):
 
 class StoreMetadataTests(unittest.TestCase):
     def test_catalog_links_and_licenses(self):
-        apps = ('calculator', 'calendar', 'stopwatch', 'timer')
+        apps = ('calculator', 'calendar', 'stopwatch', 'timer', 'world-clock')
         faces = ('classic', 'dashboard', 'dusk', 'ember', 'essential', 'midnight', 'mono',
                  'orbit', 'pulse', 'terminal')
         self.assertCountEqual(store.PROJECTS, [*apps, *('face-' + name for name in faces)])
@@ -48,6 +49,45 @@ class StoreMetadataTests(unittest.TestCase):
                     self.assertEqual(item['license'], './assets/store/Lato-LICENSE.txt')
                 else:
                     self.assertNotIn('license', item)
+
+    def test_world_clock_rejects_dotted_identity(self):
+        manifest, info = fixture('world-clock')
+        manifest['id'] = info['id'] = 'flint.world.clock'
+        with self.assertRaises(ValueError):
+            store.metadata('world-clock', manifest, info, DATA, SHA)
+
+    def test_world_clock_version_must_match_even_with_identical_capabilities(self):
+        manifest, info = fixture('world-clock')
+        self.assertEqual(info['required_capabilities'], 71875)
+        for version in (2, 3):
+            manifest['version'] = version
+            info['version'] = version
+            item = store.metadata('world-clock', manifest, info, DATA, SHA)
+            self.assertEqual(item['version'], version)
+            info['version'] = 2 if version == 3 else 3
+            with self.assertRaisesRegex(ValueError, 'Unexpected Spark package: world-clock'):
+                store.metadata('world-clock', manifest, info, DATA, SHA)
+
+    def test_required_capabilities_from_validator(self):
+        for project, mask in [('world-clock', 71875), ('timer', 6337), ('face-orbit', 195)]:
+            manifest, info = fixture(project)
+            info['required_capabilities'] = mask
+            item = store.metadata(project, manifest, info, DATA, SHA)
+            self.assertEqual(item['required_capabilities'], mask)
+
+    def test_reject_invalid_capabilities(self):
+        for project in ('timer', 'face-orbit', 'world-clock'):
+            manifest, info = fixture(project)
+            del info['required_capabilities']
+            with self.assertRaisesRegex(ValueError, 'required_capabilities'):
+                store.metadata(project, manifest, info, DATA, SHA)
+            for mask in (None, True, '71875', 1.5, -1, 2**53):
+                with self.subTest(project=project, mask=mask), self.assertRaisesRegex(ValueError, 'required_capabilities'):
+                    store.metadata(project, manifest, dict(info, required_capabilities=mask), DATA, SHA)
+        manifest, info = fixture('world-clock')
+        info['required_capabilities'] = 6339
+        with self.assertRaisesRegex(ValueError, 'required_capabilities'):
+            store.metadata('world-clock', manifest, info, DATA, SHA)
 
     def test_metadata_describes_downloaded_bytes(self):
         manifest, info = fixture()

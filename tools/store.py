@@ -12,11 +12,12 @@ import tempfile
 from compatibility import PATHS, ROOT, commit, git
 from source_previews import latest, tag_name
 
-APPS = ('calculator', 'calendar', 'stopwatch', 'timer')
+APPS = ('calculator', 'calendar', 'stopwatch', 'timer', 'world-clock')
 FACES = ('classic', 'dashboard', 'dusk', 'ember', 'essential', 'midnight', 'mono', 'orbit', 'pulse', 'terminal')
 PROJECTS = (*APPS, *('face-' + face for face in FACES))
 REPO = 'https://github.com/DeeTech-Labs/Flint-IgniteSDK'
 CONTRACT = 0x20261115
+CAP_TOUCH_BOUNDS = 65536
 ASSETS = './assets/store/'
 
 
@@ -24,7 +25,7 @@ def metadata(project, manifest, info, data, sha):
     """Use the SDK validator for the bytes users receive. Reject a mismatched example."""
     face = project.startswith('face-')
     kind = 'watchface' if face else 'app'
-    key = 'flint.' + project.replace('-', '.')
+    key = 'flint.face.' + project[5:] if face else 'flint.' + project
     if (project not in PROJECTS or info['id'] != key or info['publisher'] != 'deetech'
             or info['contract_revision'] != CONTRACT or info['runtime_compatible'] is not True
             or info['package_bytes'] != len(data) or not data or type(info['version']) is not int
@@ -34,13 +35,18 @@ def metadata(project, manifest, info, data, sha):
             or manifest['components'][0]['type'] != kind
             or info['components'] != [{'id': 'main', 'type': 2 if face else 1}]):
         raise ValueError(f'Unexpected Spark package: {project}')
+    capabilities = info.get('required_capabilities')
+    if (type(capabilities) is not int or not 0 <= capabilities <= 2**53 - 1
+            or (project == 'world-clock' and not capabilities & CAP_TOUCH_BOUNDS)):
+        raise ValueError(f'Unexpected required_capabilities: {project}')
     permissions = [entry['id'] for entry in info['permissions']]
     if (any(entry['scope'] for entry in info['permissions'])
             or len(permissions) != len(set(permissions))
             or sorted(permissions) != sorted(manifest['components'][0]['permissions'])):
         raise ValueError(f'Unexpected permissions: {project}')
     item = {k: info[k] for k in ('id', 'name', 'publisher', 'version')}
-    item.update(type=kind, permissions=sorted(permissions), bytes=len(data),
+    item.update(type=kind, required_capabilities=capabilities,
+                permissions=sorted(permissions), bytes=len(data),
                 sha256=hashlib.sha256(data).hexdigest(),
                 source=f'{REPO}/tree/{sha}/examples/{project}',
                 history=f'{REPO}/commits/{sha}/examples/{project}',

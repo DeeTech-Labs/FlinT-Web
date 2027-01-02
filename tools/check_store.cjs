@@ -6,6 +6,8 @@ const { createHash } = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 
+const { validCapabilities } = require("../store.js");
+
 const root = path.resolve(__dirname, "..");
 const read = name => fs.readFileSync(path.join(root, name));
 const checksums = JSON.parse(read("build/store-checksums.json").toString("utf8"));
@@ -34,10 +36,16 @@ function asset(url, file) {
   return bytes;
 }
 asset(catalog.license, "NOTICE.txt");
-assert(catalog.packages.length > 0);
+const expectedIds = new Set([
+  "flint.calculator", "flint.calendar", "flint.stopwatch", "flint.timer", "flint.world-clock",
+  "flint.face.classic", "flint.face.dashboard", "flint.face.dusk", "flint.face.ember",
+  "flint.face.essential", "flint.face.midnight", "flint.face.mono", "flint.face.orbit",
+  "flint.face.pulse", "flint.face.terminal",
+]);
 const ids = new Set();
 for (const item of catalog.packages) {
-  assert.match(item.id, /^flint\.(?:face\.)?[a-z]+$/);
+  assert(expectedIds.has(item.id), "Unexpected package " + item.id);
+  assert(validCapabilities(item), "Invalid required_capabilities for " + item.id);
   assert(!ids.has(item.id), "Duplicate " + item.id);
   ids.add(item.id);
   assert(item.authors.length && item.authors.every(name => name.trim()));
@@ -52,6 +60,7 @@ for (const item of catalog.packages) {
     assert.equal(png.readUInt32BE(20), 240);
   }
 }
+assert.deepEqual(ids, expectedIds);
 assert.deepEqual(new Set(fs.readdirSync(path.join(root, "assets/store"))), referenced);
 assert.equal(Object.keys(checksums).length, referenced.size + 1);
 console.log("Checked %d downloads, %d localized frames and notices for %s",

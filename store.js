@@ -2,6 +2,7 @@
 
 const descriptions = {
   "flint.calculator": ["Калькулятор", "Decimal arithmetic with up to five fractional digits. Operations run left to right.", "Десятичные дроби до пяти знаков после точки. Действия выполняются слева направо."],
+  "flint.world-clock": ["Мировое время", "Compare local time with up to three UTC offsets. Tap + Add, choose hours and minutes, then tap Save. Adjust for daylight saving time manually. Install updates over the existing app to keep saved offsets.", "Сравни местное время со временем в трёх поясах. Нажми «+ Добавить», задай смещение от UTC и нажми «Сохранить». При сезонном переводе часов меняй смещение вручную. Устанавливай обновления поверх приложения, чтобы сохранить смещения."],
   "flint.timer": ["Таймер", "Set a countdown from 00:01 to 99:59 and repeat intervals. Keep Timer open until it ends.", "Обратный отсчёт от 00:01 до 99:59 с повтором. Оставь таймер открытым до конца отсчёта."],
   "flint.stopwatch": ["Секундомер", "Record up to eight laps. Pause and save one result to open it again later.", "Запиши до восьми кругов. На паузе можно сохранить один результат для следующего запуска."],
   "flint.calendar": ["Календарь", "Browse months and jump back to today. The separate Events app saves events locally without notifications or alarms.", "Листай месяцы и возвращайся к сегодняшней дате. Встроенное приложение «События» сохраняет записи на часах без уведомлений и сигналов."],
@@ -30,6 +31,30 @@ function readSaved(value) {
     if (Array.isArray(ids)) return new Set(ids.filter(id => typeof id === "string"));
   } catch { /* A damaged entry can be replaced on the next save. */ }
   return new Set();
+}
+
+const CAP_TOUCH_BOUNDS = 65536;
+
+function hasTouchBounds(pkg) {
+  return (pkg.required_capabilities & CAP_TOUCH_BOUNDS) !== 0;
+}
+
+function validCapabilities(pkg) {
+  return Number.isSafeInteger(pkg.required_capabilities) && pkg.required_capabilities >= 0 &&
+    (pkg.id !== "flint.world-clock" || hasTouchBounds(pkg));
+}
+
+function updateNotice(pkg, version, lang) {
+  if (pkg.type !== "app" || !hasTouchBounds(pkg)) return "";
+  return lang === "ru"
+    ? `Если Ignite Hub сообщает, что часы не отслеживают выход пальца за границы кнопки, обнови FlinT OS и подключись заново. Версия ОС для этой подборки — ${version}.`
+    : `If Ignite Hub says the watch cannot track a finger sliding off a button, update FlinT OS and reconnect. This collection uses ${version}.`;
+}
+
+function packageLabel(pkg, lang) {
+  const app = lang === "ru" ? "Приложение" : "App";
+  const face = lang === "ru" ? "Циферблат" : "Watchface";
+  return (pkg.type === "app" ? app : face) + " · v" + pkg.version;
 }
 
 function openCard(event, history, showPackage) {
@@ -82,9 +107,6 @@ function startStore(data) {
   function name(pkg) {
     return text(pkg.name, descriptions[pkg.id]?.[0] || pkg.name);
   }
-  function type(pkg) {
-    return pkg.type === "app" ? text("App", "Приложение") : text("Watchface", "Циферблат");
-  }
   function image(pkg) {
     const img = new Image(280, 240);
     img.src = pkg.images[language()];
@@ -97,7 +119,7 @@ function startStore(data) {
     open.addEventListener("click", event => openCard(event, history, showPackage));
     const preview = element("div", "", "store-shot");
     preview.append(image(pkg));
-    open.append(preview, element("h2", name(pkg)), element("span", type(pkg) + " · v" + pkg.version));
+    open.append(preview, element("h2", name(pkg)), element("span", packageLabel(pkg, language())));
     const star = element("button", "♥", "save");
     star.type = "button";
     star.setAttribute("aria-label", text("Favourite", "Избранное") + " · " + name(pkg));
@@ -151,8 +173,11 @@ function startStore(data) {
     download.className = "button";
     download.download = pkg.id + ".ignit";
     const info = element("div");
-    info.append(element("p", type(pkg) + " · v" + pkg.version, "eyebrow"), title,
+    document.querySelector("#package-kind").textContent = packageLabel(pkg, language());
+    info.append(title,
       element("p", text(description[1], description[2])), download);
+    const notice = updateNotice(pkg, data.version, language());
+    if (notice) info.insertBefore(element("p", notice), download);
     const head = element("div", "", "package-head");
     head.append(visual, info);
     const fields = element("dl");
@@ -180,7 +205,7 @@ function startStore(data) {
     }
     body.replaceChildren(head, install, fields, links);
     if (!dialog.open) dialog.showModal();
-    dialog.scrollTop = 0;
+    body.scrollTop = 0;
   }
 
   function localize() {
@@ -213,6 +238,6 @@ function startStore(data) {
   localize();
 }
 
-if (typeof module !== "undefined") module.exports = { matchesPackage, readSaved, openCard, closeCard };
+if (typeof module !== "undefined") module.exports = { matchesPackage, readSaved, openCard, closeCard, validCapabilities, updateNotice, packageLabel };
 else if (globalThis.flintStore?.packages?.length) startStore(globalThis.flintStore);
 else document.querySelector("#unavailable").hidden = false;
