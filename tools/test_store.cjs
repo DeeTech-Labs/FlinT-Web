@@ -122,7 +122,7 @@ test("only apps requiring touch bounds show the localized OS update instruction"
   for (const lang of ["ru", "en"]) {
     const notice = updateNotice(app, version, lang);
     assert.ok(notice.includes(version));
-    assert.match(notice, lang === "ru" ? /обнови FlinT OS/ : /update FlinT OS/);
+    assert.match(notice, lang === "ru" ? /^Если Ignite Hub.*обнови FlinT OS.*заново/ : /^If Ignite Hub.*update FlinT OS.*reconnect/);
     assert.doesNotMatch(notice, /65536|71875/);
     assert.equal(updateNotice({ ...app, required_capabilities: 6337 }, version, lang), "");
     assert.equal(updateNotice({ ...app, type: "watchface" }, version, lang), "");

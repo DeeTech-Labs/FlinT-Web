@@ -47,8 +47,8 @@ function validCapabilities(pkg) {
 function updateNotice(pkg, version, lang) {
   if (pkg.type !== "app" || !hasTouchBounds(pkg)) return "";
   return lang === "ru"
-    ? `Перед установкой обнови FlinT OS на часах до версии ${version}. Приложению нужны данные о границах касания.`
-    : `Before installing, update FlinT OS on your watch to ${version}. This app needs touch bounds data.`;
+    ? `Если Ignite Hub сообщает, что часы не отслеживают выход пальца за границы кнопки, обнови FlinT OS и подключись заново. Версия ОС для этой подборки — ${version}.`
+    : `If Ignite Hub says the watch cannot track a finger sliding off a button, update FlinT OS and reconnect. This collection uses ${version}.`;
 }
 
 function openCard(event, history, showPackage) {
