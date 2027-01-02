@@ -2,8 +2,8 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { matchesPackage, readSaved } = require("../store.js");
 
-const timer = { id: "flint.timer", type: "app", name: "Timer", publisher: "deetech" };
-const orbit = { id: "flint.face.orbit", type: "watchface", name: "Orbit", publisher: "deetech" };
+const timer = { id: "flint.timer", type: "app", name: "Timer", publisher: "deetech", authors: ["deexsed"] };
+const orbit = { id: "flint.face.orbit", type: "watchface", name: "Orbit", publisher: "deetech", authors: ["deexsed"] };
 const saved = new Set([orbit.id]);
 
 function results(category, query = "") {
@@ -19,6 +19,7 @@ test("categories select only the requested package type", () => {
 
 test("search combines words across locales, names, IDs, publishers and descriptions", () => {
   assert.deepEqual(results("all", " ТАЙМЕР  deeTech\tcountdown "), [timer]);
+  assert.deepEqual(results("all", "DeExSeD таймер"), [timer]);
   assert.deepEqual(results("all", "ORBIT кольцо"), [orbit]);
   assert.deepEqual(results("all", "flint.face."), [orbit]);
   assert.deepEqual(results("all", "timer orbit"), []);
@@ -40,7 +41,7 @@ test("local favourites tolerate missing, damaged and duplicate entries", () => {
 });
 
 test("calendar search describes local events without advertising reminders", () => {
-  const calendar = { id: "flint.calendar", type: "app", name: "Calendar", publisher: "deetech" };
+  const calendar = { id: "flint.calendar", type: "app", name: "Calendar", publisher: "deetech", authors: ["deexsed"] };
   for (const query of ["reminder", "напоминан"]) {
     assert.equal(matchesPackage(calendar, "app", query, saved), false);
   }

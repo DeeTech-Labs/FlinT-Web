@@ -20,7 +20,7 @@ const descriptions = {
 function matchesPackage(pkg, category, query, saved) {
   if (category === "saved" && !saved.has(pkg.id)) return false;
   if (category !== "saved" && category !== "all" && category !== pkg.type) return false;
-  const words = [pkg.name, pkg.publisher, pkg.id, ...(descriptions[pkg.id] || [])].join(" ").toLowerCase();
+  const words = [pkg.name, pkg.publisher, pkg.id, ...pkg.authors, ...(descriptions[pkg.id] || [])].join(" ").toLowerCase();
   return query.trim().toLowerCase().split(/\s+/).every(word => words.includes(word));
 }
 
@@ -139,6 +139,7 @@ function startStore(data) {
     const fields = element("dl");
     const size = pkg.bytes.toLocaleString(language()) + text(" bytes", " байт");
     for (const [label, value] of [
+      [text("Authors on GitHub", "Авторы на GitHub"), pkg.authors.join(", ")],
       [text("Publisher in manifest", "Издатель в манифесте"), pkg.publisher],
       [text("Package ID", "ID пакета"), pkg.id],
       [text("Device", "Устройство"), "FlinT Spark · " + data.device],
