@@ -16,7 +16,7 @@
 
 # FlinT Web
 
-The public website for FlinT Spark, FlinT OS, Flint Flare and Ignite. It uses static HTML, CSS and JavaScript with no bundler or third-party packages.
+The public website for FlinT Spark, FlinT OS, Flint Flare and Ignite. It uses static HTML, CSS and JavaScript without third-party browser dependencies. The catalog is generated with the SDK build tools.
 
 ## Pages
 
@@ -44,7 +44,7 @@ Choose FlinT OS, Flare or IgniteSDK in the [download centre](https://flint.deete
 
 When no releases are available, follow the source and build links. For Flare, check the operating system and architecture in the asset description. For Spark, open the release tag, check your board revision and use firmware and factory images from the same build. The [IgniteSDK section](https://flint.deetech.ru/downloads.html#sdk) links to the first watchface guide and the Counter and Sensors Lua sources.
 
-Source preview links open the tagged sources for local builds. To update the snapshot when `preview.3` becomes available, run `python3 tools/source_previews.py --checkouts-root ..` from the website root, pointing to the local OS, Flare and SDK checkouts with all tags. Pages runs the same command. It selects the numerically highest 0.x.y-preview.N version with all three tags and both `platform` gitlinks pointing to the tagged SDK commit.
+Source preview links open the tagged sources for local builds. To update the snapshot after a new preview tag, run `python3 tools/source_previews.py --checkouts-root ..` from the website root, pointing to the local OS, Flare and SDK checkouts with all tags. Pages runs the same command. It selects the numerically highest 0.x.y-preview.N version with all three tags and both `platform` gitlinks pointing to the tagged SDK commit.
 
 Pages runs `python3 tools/downloads.py` with an authenticated GitHub CLI before publishing. An unavailable API or malformed response stops the refresh before the page is written. Visitors see the last successful deployment.
 
@@ -65,10 +65,17 @@ The first command checks the table in os.html against commits and tags in tools/
 
 ## Quick start
 
-From the repository root, run these commands with Python 3.9 or later:
+[Ignite Store](https://flint.deetech.ru/store.html) lists four Spark apps and ten watchfaces. Search, filter and save favourites locally in the browser. Download a `.ignit` and install it manually in Flare. Details show authors from Git history, the manifest publisher, permissions, size, SHA-256 and links to the source and change history.
+
+The generator selects matching OS, Flare and SDK tags as described in Downloads. It builds the validator and simulator in a temporary SDK checkout, checks each package and renders two localized 280 × 240 frames per item. Pages transfers `store.data.js` and `assets/store/` with their notices and verifies the files again before publishing. Generated files stay out of Git.
+
+Place `flint_os`, `flint_flare` and `Flint-IgniteSDK` beside this checkout with full Git history and tags. Install Git, Python 3.11+, Pillow, CMake, Ninja, a C++ compiler and Node.js. Run the following from the website root.
 
 ```sh
 python3 sync_changelog.py
+python3 tools/source_previews.py --checkouts-root ..
+python3 tools/store.py --checkouts-root ..
+node tools/check_store.cjs
 python3 tools/check_site.py
 python3 -m http.server 8080 --bind 127.0.0.1
 ```

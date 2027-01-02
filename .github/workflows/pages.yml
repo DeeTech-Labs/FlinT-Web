@@ -46,6 +46,15 @@ jobs:
       - name: Render coordinated source preview
         working-directory: flint_web
         run: python3 tools/source_previews.py --checkouts-root ..
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.12'
+      - name: Build and validate Spark downloads and localized previews
+        working-directory: flint_web
+        run: |
+          python3 -m pip install Pillow
+          python3 tools/store.py --checkouts-root ..
+          node tools/check_store.cjs
       - name: Check localized documentation links
         working-directory: flint_web
         run: |
@@ -66,6 +75,8 @@ jobs:
           path: |
             flint_web/os.html
             flint_web/downloads.html
+            flint_web/store.data.js
+            flint_web/assets/store/
           if-no-files-found: error
   deploy:
     if: github.event_name != 'pull_request'
@@ -90,7 +101,9 @@ jobs:
       - name: Refresh product changelogs
         run: python3 sync_changelog.py --fetch
       - name: Check local links
-        run: python3 tools/check_site.py
+        run: |
+          python3 tools/check_site.py
+          node tools/check_store.cjs
       - uses: actions/configure-pages@v5
       - name: Prepare public files
         run: |
