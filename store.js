@@ -3,7 +3,7 @@
 const descriptions = {
   "flint.calculator": ["Калькулятор", "Decimal arithmetic with up to five fractional digits. Operations run left to right.", "Десятичные дроби до пяти знаков после точки. Действия выполняются слева направо."],
   "flint.device-info": ["Об устройстве", "View the device model, screen resolution, build ID and power mode. The preview shows the simulator build ID.", "Посмотри модель устройства, разрешение экрана, идентификатор сборки и режим питания. На снимке показан идентификатор сборки симулятора."],
-  "flint.world-clock": ["Мировое время", "Compare local time with up to three saved UTC offsets. Tap + Add, set the offset in hours and minutes, then tap Save. Adjust offsets manually for daylight saving time.", "Сравни местное время с показаниями для трёх сохранённых смещений UTC. Нажми «+ Добавить», задай смещение от UTC в часах и минутах и нажми «Сохранить». При переходе на летнее или зимнее время меняй смещение вручную."],
+  "flint.world-clock": ["Мировое время", "Compare local time with up to three UTC offsets. Tap + Add, choose hours and minutes, then tap Save. Adjust for daylight saving time manually. Install updates over the existing app to keep saved offsets.", "Сравни местное время со временем в трёх поясах. Нажми «+ Добавить», задай смещение от UTC и нажми «Сохранить». При сезонном переводе часов меняй смещение вручную. Устанавливай обновления поверх приложения, чтобы сохранить смещения."],
   "flint.timer": ["Таймер", "Set a countdown from 00:01 to 99:59 and repeat intervals. Keep Timer open until it ends.", "Обратный отсчёт от 00:01 до 99:59 с повтором. Оставь таймер открытым до конца отсчёта."],
   "flint.stopwatch": ["Секундомер", "Record up to eight laps. Pause and save one result to open it again later.", "Запиши до восьми кругов. На паузе можно сохранить один результат для следующего запуска."],
   "flint.calendar": ["Календарь", "Browse months and jump back to today. The separate Events app saves events locally without notifications or alarms.", "Листай месяцы и возвращайся к сегодняшней дате. Встроенное приложение «События» сохраняет записи на часах без уведомлений и сигналов."],
@@ -183,7 +183,8 @@ function startStore(data) {
     download.className = "button";
     download.download = pkg.id + ".ignit";
     const info = element("div");
-    info.append(element("p", packageLabel(pkg, language()), "eyebrow"), title,
+    document.querySelector("#package-kind").textContent = packageLabel(pkg, language());
+    info.append(title,
       element("p", text(description[1], description[2])), download);
     const notice = updateNotice(pkg, data.version, language());
     if (notice) info.insertBefore(element("p", notice), download);
@@ -214,7 +215,7 @@ function startStore(data) {
     }
     body.replaceChildren(head, install, fields, links);
     if (!dialog.open) dialog.showModal();
-    dialog.scrollTop = 0;
+    body.scrollTop = 0;
   }
 
   function localize() {

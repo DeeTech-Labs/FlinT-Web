@@ -9,7 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Added Device Info to Ignite Store. The app shows the device model, screen resolution, build ID and power mode. The catalog now includes 16 packages. Store checks both touch tracking and preference change support for Device Info and explains how to update FlinT OS when the watch lacks support for language or power mode changes.
 - Added FlinT OS update guidance for apps that require touch bounds. Ignite Store now checks package capability masks during generation and transfer.
-- Added World Clock to Ignite Store. Spark users can compare local time with up to three saved UTC offsets. The catalog now includes 15 packages.
+- Added World Clock to Ignite Store. Spark users can compare local time with up to three saved UTC offsets. The app page explains how to retain offsets during updates. The catalog now includes 15 packages.
 - Added Ignite Store with 14 Spark packages built from matching preview tags. Browse localized screenshots, search apps and watchfaces, save favourites locally and download checked packages for manual installation in Flare.
 
 - Added coordinated OS, Flare and SDK source preview tags to Downloads, selected from local Git history by their shared SDK revision.
@@ -29,6 +29,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Replaced continuous canvas animation and remote font requests with local SVG artwork and reduced-motion-aware transitions.
 
 ### Fixed
+
+- Keep the package version and close button visible without covering the Store description or installation steps while scrolling.
 
 - Closing Ignite Store cards with × or Escape now restores the catalog history entry. One Back returns to the previous page after browsing multiple packages.
 - Renamed the USB and Bluetooth section on the OS page in both languages to distinguish it from the Events calendar on Spark.
