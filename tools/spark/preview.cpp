@@ -16,7 +16,8 @@ constexpr const char *faces[] = {
 };
 
 uint64_t nowMs = 1000;
-uint64_t previousUtcMs;
+uint64_t rtcBaseMs = nowMs;
+uint64_t rtcSeconds;
 std::unique_ptr<Core> core;
 uint16_t pixels[280 * 240];
 int currentFace = 0, currentLocale = -1, currentOffset = -1000;
@@ -28,6 +29,22 @@ bool request(Method method, const Writer &writer) {
     return reader.n(2) == unsigned(Error::ok) && reader.valid;
 }
 
+bool secondsEnabled() {
+    Session session{true, true, 1};
+    const auto reply = core->handle({Method::settings_get, 1, false, {}}, session);
+    Reader reader{reply.payload};
+    if (reader.n(2) != unsigned(Error::ok))
+        return false;
+    const auto count = reader.n(2);
+    for (uint64_t i = 0; i < count && reader.valid; ++i) {
+        const auto key = reader.text(64);
+        const auto value = reader.text();
+        if (key == "show_seconds")
+            return value == "1";
+    }
+    return false;
+}
+
 bool selectRole(Role role, const std::string &target) {
     Writer writer;
     writer.n(unsigned(role), 1);
@@ -35,9 +52,8 @@ bool selectRole(Role role, const std::string &target) {
     return request(Method::role_set, writer);
 }
 
-// Anchor the RTC on an exact second. Keep the model's monotonic clock moving
-// forward even if the browser clock is corrected backwards.
-bool advance(uint64_t utcMs) {
+// Only elapsed monotonic time advances contacts, animations and countdowns.
+bool advance(uint64_t utcMs, uint64_t elapsed) {
     const auto seconds = utcMs / 1000;
     if (!core) {
         Platform platform;
@@ -64,17 +80,25 @@ bool advance(uint64_t utcMs) {
                 return false;
         }
         currentFace = int(std::size(faces)) - 1;
+        rtcSeconds = seconds;
         nowMs += utcMs % 1000;
-    } else if (utcMs < previousUtcMs) {
+        return true;
+    }
+
+    const auto target = nowMs + elapsed;
+    const auto sinceSync = target - rtcBaseMs;
+    if (rtcSeconds + sinceSync / 1000 != seconds || sinceSync % 1000 > utcMs % 1000) {
+        // time_set anchors a whole second. Only backdate within this step:
+        // even a subsecond correction must never move model time backwards.
+        nowMs = target - std::min(elapsed, utcMs % 1000);
         Writer epoch;
         epoch.n(seconds, 8);
         if (!request(Method::time_set, epoch))
             return false;
-        nowMs += utcMs % 1000;
-    } else {
-        nowMs += utcMs - previousUtcMs;
+        rtcBaseMs = nowMs;
+        rtcSeconds = seconds;
     }
-    previousUtcMs = utcMs;
+    nowMs = target;
     return true;
 }
 } // namespace
@@ -91,8 +115,8 @@ extern "C" EMSCRIPTEN_KEEPALIVE const char *spark_foreground() {
     return core->runtime().manifest().id.c_str();
 }
 
-extern "C" EMSCRIPTEN_KEEPALIVE double spark_render(
-    int face, double milliseconds, int offset, int russian, int input, int x, int y) {
+extern "C" EMSCRIPTEN_KEEPALIVE double spark_render(int face, double milliseconds, double elapsed,
+    int offset, int russian, int input, int x, int y) {
     constexpr InputKind kinds[] = {InputKind::touch_down, InputKind::touch_move,
         InputKind::touch_up, InputKind::touch_cancel, InputKind::focus_lost,
         InputKind::focus_gained};
@@ -100,7 +124,7 @@ extern "C" EMSCRIPTEN_KEEPALIVE double spark_render(
         !(milliseconds >= 1700000000000. && milliseconds < 4102444801000.) || offset < -720 ||
         offset > 840 || (russian != 0 && russian != 1))
         return -1;
-    if (!advance(uint64_t(milliseconds)))
+    if (!advance(uint64_t(milliseconds), uint64_t(elapsed)))
         return -2;
     if (offset != currentOffset) {
         Writer setting;
@@ -155,16 +179,31 @@ extern "C" EMSCRIPTEN_KEEPALIVE double spark_render(
     const auto wake = core->nextWake();
     if (wake == UINT64_MAX)
         return 0;
-    return milliseconds + (wake > nowMs ? double(wake - nowMs) : 0.);
+    // A correction may place the next civil boundary before Core's estimate.
+    // Never postpone an earlier input, animation or timer deadline.
+    const auto delay = wake > nowMs ? wake - nowMs : 0;
+    if ((nowMs - rtcBaseMs) % 1000 == uint64_t(milliseconds) % 1000)
+        return milliseconds + delay;
+    const auto period =
+        runtime.manifest().id == "system.clock" && secondsEnabled() ? 1000u : 60000u;
+    return milliseconds + std::min(delay, period - uint64_t(milliseconds) % period);
 }
 
 #ifndef __EMSCRIPTEN__
 // Replay an input trace against the same SDK in a private test directory.
-int main() {
+int main(int argc, char **argv) {
     int face, offset, russian, input, x, y;
-    uint64_t utc;
-    while (std::cin >> face >> utc >> offset >> russian >> input >> x >> y) {
-        const auto wake = spark_render(face, double(utc), offset, russian, input, x, y);
+    uint64_t utc, elapsed;
+    while (std::cin >> face >> utc >> elapsed >> offset >> russian >> input >> x >> y) {
+        // Native directory order may differ from MEMFS. Start in the same
+        // app as the browser before replaying the preset tap.
+        if (!core && argc == 2 && std::string_view(argv[1]) == "--timer") {
+            if (spark_render(-1, double(utc), 0, offset, russian, 0, 0, 0) < 0 ||
+                core->launch("system.timer", "main") != Error::ok)
+                return 1;
+        }
+        const auto wake =
+            spark_render(face, double(utc), double(elapsed), offset, russian, input, x, y);
         if (wake < 0)
             return 1;
         std::cout << uint64_t(wake) << ' ' << spark_face() << ' ' << spark_foreground() << '\n';

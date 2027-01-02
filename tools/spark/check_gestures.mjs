@@ -7,19 +7,56 @@ import {pathToFileURL} from 'node:url';
 const stage = join(process.argv[2], '..');
 const {createSpark} = await import(pathToFileURL(join(process.argv[2], 'spark.mjs')));
 const start = Date.UTC(2025, 0, 1, 10, 10);
+function replay(trace, args = []) {
+    const dir = mkdtempSync(join(stage, 'replay-'));
+    try {
+        for (const folder of ['factory', 'examples'])
+            cpSync(join(stage, folder), join(dir, folder), {recursive: true});
+        return execFileSync(join(stage, 'reference/reference'), args, {
+            cwd: dir, input: trace.join('\n') + '\n', maxBuffer: 24 * 1024 * 1024,
+        });
+    } finally {
+        rmSync(dir, {recursive: true, force: true});
+    }
+}
+
+function verifyReplay(bytes, trace, frames, faces, comparePixels) {
+    let pos = 0;
+    for (const [i, frame] of frames.entries()) {
+        const eol = bytes.indexOf(10, pos);
+        assert.ok(eol >= pos);
+        const header = [frame.nextWakeMs ?? 0, faces.indexOf(frame.activeId), frame.foreground];
+        assert.equal(bytes.toString('ascii', pos, eol), header.join(' '), trace[i]);
+        pos = eol + 1;
+        if (comparePixels(i)) {
+            for (let j = 0; j < frame.rgba.length; j += 4) {
+                const pixel = bytes.readUInt16LE(pos + j / 2);
+                const rgb = frame.rgba;
+                const restored = Math.round(rgb[j] * 31 / 255) * 2048 +
+                    Math.round(rgb[j + 1] * 63 / 255) * 32 + Math.round(rgb[j + 2] * 31 / 255);
+                if (pixel !== restored) assert.fail(`frame ${i}, pixel ${j / 4} differs`);
+            }
+        }
+        pos += 280 * 240 * 2;
+    }
+    assert.equal(pos, bytes.length);
+}
+
 for (const lang of ['ru', 'en']) {
-    const demo = await createSpark();
     let now = start;
+    let monotonic = 0;
+    const demo = await createSpark(() => monotonic);
     let state;
     const trace = [];
     const frames = [];
-    function step(action, delay = 0, ignored = false) {
-        now += delay;
+    function step(action, delay = 0, ignored = false, correction = 0) {
+        monotonic += delay;
+        now += delay + correction;
         state = demo.frame(now, 0, lang, action);
         assert.ok(state.nextWakeMs === null || state.nextWakeMs >= now);
         const kinds = ['down', 'move', 'up', 'cancel', 'blur', 'focus'];
         const input = ignored ? 0 : kinds.indexOf(action?.type) + 1;
-        trace.push([demo.demoFaces.indexOf(action?.id), now, 0, Number(lang === 'ru'),
+        trace.push([demo.demoFaces.indexOf(action?.id), now, delay, 0, Number(lang === 'ru'),
             input, action?.x ?? 0, action?.y ?? 0].join(' '));
         frames.push(state);
         return state;
@@ -36,8 +73,16 @@ for (const lang of ['ru', 'en']) {
     const stock = 'system.clock';
     const [essential] = demo.demoFaces;
     assert.equal(step().activeId, stock);
-    const first = step({type: 'select', id: essential});
+    step({type: 'select', id: essential});
     const down = {type: 'down', x: 120, y: 110};
+    for (const jump of [-100, 3600000]) {
+        step(undefined, 0, false, start - now);
+        step(down);
+        const released = step({...down, type: 'up'}, 50, false, jump - 50);
+        const reference = (await createSpark()).render(essential, start + jump, 0, lang);
+        assert.deepEqual(released, reference);
+    }
+    const first = step(undefined, 0, false, start - now);
     assert.equal(step(down).nextWakeMs, now + 600);
     assert.deepEqual(step(undefined, 599).rgba, first.rgba);
     step({type: 'cancel'});
@@ -70,42 +115,14 @@ for (const lang of ['ru', 'en']) {
     assert.equal(state.foreground, 'system.launcher');
     swipe(140, 235, 140, 150);
     assert.equal(state.foreground, stock);
-    const dir = mkdtempSync(join(stage, 'replay-'));
-    try {
-        for (const folder of ['factory', 'examples'])
-            cpSync(join(stage, folder), join(dir, folder), {recursive: true});
-        const bytes = execFileSync(join(stage, 'reference/reference'), {
-            cwd: dir, input: trace.join('\n') + '\n', maxBuffer: 24 * 1024 * 1024,
-        });
-        let pos = 0;
-        for (const [i, frame] of frames.entries()) {
-            const eol = bytes.indexOf(10, pos);
-            assert.ok(eol >= pos);
-            const header = [frame.nextWakeMs ?? 0, demo.demoFaces.indexOf(frame.activeId), frame.foreground];
-            assert.equal(bytes.toString('ascii', pos, eol), header.join(' '), trace[i]);
-            pos = eol + 1;
-            const compare = i < chooserStart || (i >= stockIndex && i < edgeStart) ||
-                i === frames.length - 1;
-            if (compare) {
-                for (let j = 0; j < frame.rgba.length; j += 4) {
-                    const pixel = bytes.readUInt16LE(pos + j / 2);
-                    const rgb = frame.rgba;
-                    const restored = Math.round(rgb[j] * 31 / 255) * 2048 +
-                        Math.round(rgb[j + 1] * 63 / 255) * 32 + Math.round(rgb[j + 2] * 31 / 255);
-                    if (pixel !== restored) assert.fail(`frame ${i}, pixel ${j / 4} differs`);
-                }
-            }
-            pos += 280 * 240 * 2;
-        }
-        assert.equal(pos, bytes.length);
-    } finally {
-        rmSync(dir, {recursive: true, force: true});
-    }
+    verifyReplay(replay(trace), trace, frames, demo.demoFaces, i =>
+        i < chooserStart || (i >= stockIndex && i < edgeStart) || i === frames.length - 1);
     console.log(lang, 'hold, cancel, focus, stock, launcher and home passed');
 }
 
 // An initially hidden tab must not start a hold or keep old input on resume.
-const offscreen = await createSpark();
+let hiddenTick = 0;
+const offscreen = await createSpark(() => hiddenTick);
 const stock = offscreen.frame(start, 0, 'en', {type: 'blur'});
 const down = {type: 'down', x: 160, y: 100};
 assert.deepEqual(offscreen.frame(start, 0, 'en', down), stock);
@@ -115,6 +132,7 @@ assert.throws(() => offscreen.frame(start, 0, 'en', {...down, y: -1}), RangeErro
 assert.throws(() => offscreen.frame(start, 0, 'en', {type: 'launch'}), RangeError);
 assert.throws(() => offscreen.frame(start, 0, 'en', {type: 'select', id: 'system.launcher'}), RangeError);
 const held = offscreen.frame(start + 1000, 0, 'en', down);
+hiddenTick += 600;
 const picker = offscreen.frame(held.nextWakeMs, 0, 'en');
 const russian = offscreen.frame(held.nextWakeMs, 0, 'ru');
 assert.ok(!Buffer.from(picker.rgba).equals(Buffer.from(russian.rgba)));
@@ -128,12 +146,19 @@ console.log('Hidden startup, locale switch, radio selection and fresh reset pass
 // chooser keeps the launcher as its foreground until a face is applied.
 const opened = new Set();
 for (let row = 0; row < 5; ++row) {
-    const demo = await createSpark();
-    let now = start;
+    let now = start + 20000;
+    let tick = 0;
+    const trace = [];
+    const frames = [];
+    const demo = await createSpark(() => tick);
     let state;
-    function input(type, x, y, dt = 0) {
-        now += dt;
+    function input(type, x = 0, y = 0, dt = 0, correction = 0) {
+        now += dt + correction;
+        tick += dt;
+        const kind = ['down', 'move', 'up'].indexOf(type) + 1;
+        trace.push([-1, now, dt, 0, 0, kind, x, y].join(' '));
         state = demo.frame(now, 0, 'en', type && {type, x, y});
+        frames.push(state);
     }
     function swipe(x, y, endX, endY) {
         input('down', x, y);
@@ -150,6 +175,26 @@ for (let row = 0; row < 5; ++row) {
     input('down', 140, y);
     input('up', 140, y, 50);
     opened.add(state.foreground);
+    if (state.foreground === 'system.timer') {
+        const timerIndex = trace.length;
+        input('down', 50, 140);
+        input('up', 50, 140, 30); // one-minute preset
+        const running = state;
+        const timerStart = tick;
+        for (const correction of [3600000, -7200000]) {
+            input(undefined, 0, 0, 100, correction);
+            assert.deepEqual(state.rgba, running.rgba);
+            assert.equal(state.nextWakeMs - now, 1000 - (tick - timerStart));
+        }
+        input(undefined, 0, 0, 59799);
+        assert.equal(state.nextWakeMs - now, 1);
+        const last = state;
+        input(undefined, 0, 0, 1);
+        assert.ok(!Buffer.from(last.rgba).equals(Buffer.from(state.rgba)));
+        const timerTrace = trace.slice(timerIndex);
+        verifyReplay(replay(timerTrace, ['--timer']), timerTrace, frames.slice(timerIndex),
+            demo.demoFaces, () => true);
+    }
     if (state.foreground === 'system.launcher') {
         input('down', 30, 28);
         input('up', 30, 28, 30);
@@ -167,7 +212,7 @@ console.log('All factory menu entries and application locale changes passed');
 
 // Traverse the actual installed order. Applying each candidate must update
 // the external radio ID and leave the new role in place on scheduled frames.
-const session = await createSpark();
+const session = await createSpark(() => at - start);
 const visited = new Set();
 let at = start;
 for (let page = 0; page < session.demoFaces.length; ++page) {

@@ -70,6 +70,10 @@ The only runtime assets are the neighboring ES modules and core.wasm.
 Синхронизируйте переключатели с `activeId`.
 При смене языка сайта Core перезапускает активный скрипт для перевода
 подписей. Незавершённый ввод в этом приложении может сброситься.
+Длительность касаний и таймера определяется по `performance.now()`.
+Для воспроизводимого теста передайте в `createSpark(() => tickMs)` функцию,
+которая возвращает неубывающее время в миллисекундах. UTC передавайте
+отдельно в `frame` и `render`.
 Для сброса отмените запланированные вызовы и замените экземпляр новым.
 Панель и аппаратные уведомления в профиле отключены. Будильник и таймер
 можно настроить в пределах сеанса. Демонстрация не подаёт сигналов.
@@ -97,6 +101,10 @@ radio without dispatching a selection event. `foreground` identifies the main
 runtime package. The chooser is an overlay. Use the returned absolute Core
 deadline `nextWakeMs`, including immediate wakes. A null deadline waits for
 input. Cancel pending callbacks before replacing the instance on reset.
+
+Touch and countdown durations use `performance.now()`. Tests can inject a
+nondecreasing millisecond clock with `createSpark(() => tickMs)` and advance
+it independently of the UTC timestamp passed to `frame` or `render`.
 
 Node replays the input trace against the native SDK and checks roles and
 deadlines. Pixel checks cover the clocks and the stock selection. Directory

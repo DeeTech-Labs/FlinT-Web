@@ -2,7 +2,7 @@
 const retry = new URL(import.meta.url).searchParams.get('retry');
 const suffix = /^[1-9][0-9]*$/.test(retry) ? '?retry=' + retry : '';
 
-export async function createSpark() {
+export async function createSpark(monotonic = () => performance.now()) {
     const [{default: init}, {sdk, version, faces}] = await Promise.all([
         import('./core.mjs' + suffix),
         import('./selection.mjs' + suffix),
@@ -16,6 +16,7 @@ export async function createSpark() {
     let focused = true;
     const quickFaces = Object.freeze(faces.filter(id => id !== 'system.clock'));
     let previousId;
+    let previousTick;
 
     function normalize(action) {
         if (action === undefined) return {};
@@ -55,10 +56,15 @@ export async function createSpark() {
         if (!Number.isInteger(utcMs) || utcMs < 1700000000000 || utcMs >= 4102444801000 ||
             !Number.isInteger(offsetMinutes) || offsetMinutes < -720 || offsetMinutes > 840)
             throw new RangeError('Invalid Spark time or UTC offset');
+        const tick = Math.floor(monotonic());
+        if (!Number.isSafeInteger(tick) || tick < 0 || tick < previousTick)
+            throw new RangeError('Invalid monotonic Spark time');
+        const elapsed = tick - (previousTick ?? tick);
         const {face = -1, input = 0, x = 0, y = 0} = normalize(action);
-        const wake = core._spark_render(face, utcMs, offsetMinutes, Number(locale === 'ru'), input, x, y);
+        const wake = core._spark_render(face, utcMs, elapsed, offsetMinutes, Number(locale === 'ru'), input, x, y);
         if (wake < 0)
             throw new Error(`Spark Core render failed (${wake})`);
+        previousTick = tick;
         const nextWakeMs = wake || null;
         const activeId = faces[core._spark_face()];
         const foreground = core.UTF8ToString(core._spark_foreground());
