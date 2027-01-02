@@ -11,6 +11,7 @@ const preview = await createSpark();
 assert.equal(preview.sdk, sha);
 assert.equal(preview.version, version);
 assert.deepEqual(preview.faces, ['flint.face.essential', 'flint.face.dusk', 'flint.face.mono']);
+assert.deepEqual(preview.demoFaces, [...preview.faces, 'system.clock']);
 const [essential, dusk, mono] = preview.faces;
 const {render} = preview;
 const minute = Date.UTC(2025, 0, 1, 10, 10);
