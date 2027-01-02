@@ -2,7 +2,7 @@
 const retry = new URL(import.meta.url).searchParams.get('retry');
 const suffix = /^[1-9][0-9]*$/.test(retry) ? '?retry=' + retry : '';
 
-export async function createSpark() {
+export async function createSpark(monotonic = () => performance.now()) {
     const [{default: init}, {sdk, version, faces}] = await Promise.all([
         import('./core.mjs' + suffix),
         import('./selection.mjs' + suffix),
@@ -11,16 +11,67 @@ export async function createSpark() {
         ? await init({locateFile: path => new URL(path + suffix, import.meta.url).href})
         : await init();
     const start = core._spark_pixels() / 2;
-    function render(id, utcMs, offsetMinutes, locale) {
-        const face = faces.indexOf(id);
-        if (face < 0 || !['ru', 'en'].includes(locale))
-            throw new RangeError('Unknown Spark watchface or locale');
+    const events = ['down', 'move', 'up', 'cancel', 'blur', 'focus'];
+    let pressed = false;
+    let focused = true;
+    const quickFaces = Object.freeze(faces.filter(id => id !== 'system.clock'));
+    let previousId;
+    let previousTick;
+
+    function normalize(action) {
+        if (action === undefined) return {};
+        const type = action?.type;
+        if (type === 'home') {
+            pressed = false;
+            return {face: -2}; // Restore the saved clock, ignoring any chooser candidate.
+        }
+        if (type === 'select') {
+            const face = faces.indexOf(action.id);
+            if (face < 0) throw new RangeError('Unknown Spark watchface');
+            pressed = false;
+            return {face};
+        }
+        const input = events.indexOf(type) + 1;
+        if (!input) throw new RangeError('Unknown Spark input');
+        if (type === 'blur' || type === 'focus') {
+            const focus = type === 'focus';
+            if (focus === focused) return {};
+            focused = focus;
+            pressed = false;
+            return {input};
+        }
+        // A release from an old contact cannot activate the next screen.
+        if (!focused || (type === 'down' ? pressed : !pressed)) return {};
+        if (type === 'cancel') {
+            pressed = false;
+            return {input};
+        }
+        const {x, y} = action;
+        if (!Number.isInteger(x) || !Number.isInteger(y) ||
+            x < 0 || x >= 280 || y < 0 || y >= 240)
+            throw new RangeError('Invalid Spark coordinates');
+        pressed = type !== 'up';
+        return {input, x, y};
+    }
+
+    function frame(utcMs, offsetMinutes, locale, action) {
+        if (!['ru', 'en'].includes(locale))
+            throw new RangeError('Unknown Spark locale');
         if (!Number.isInteger(utcMs) || utcMs < 1700000000000 || utcMs >= 4102444801000 ||
             !Number.isInteger(offsetMinutes) || offsetMinutes < -720 || offsetMinutes > 840)
             throw new RangeError('Invalid Spark time or UTC offset');
-        const nextWakeMs = core._spark_render(face, utcMs, offsetMinutes, Number(locale === 'ru'));
-        if (nextWakeMs <= utcMs)
-            throw new Error(`Spark Core render failed (${nextWakeMs})`);
+        const tick = Math.floor(monotonic());
+        if (!Number.isSafeInteger(tick) || tick < 0 || tick < previousTick)
+            throw new RangeError('Invalid monotonic Spark time');
+        const elapsed = tick - (previousTick ?? tick);
+        const {face = -1, input = 0, x = 0, y = 0} = normalize(action);
+        const wake = core._spark_render(face, utcMs, elapsed, offsetMinutes, Number(locale === 'ru'), input, x, y);
+        if (wake < 0)
+            throw new Error(`Spark Core render failed (${wake})`);
+        previousTick = tick;
+        const nextWakeMs = wake || null;
+        const activeId = faces[core._spark_face()];
+        const foreground = core.UTF8ToString(core._spark_foreground());
         const pixels = core.HEAPU16.subarray(start, start + 280 * 240);
         const rgba = new Uint8ClampedArray(280 * 240 * 4);
         let i = 0;
@@ -31,7 +82,13 @@ export async function createSpark() {
             rgba[i++] = Math.floor((pixel & 31) * 255 / 31);
             rgba[i++] = 255;
         }
-        return {rgba, nextWakeMs};
+        previousId = foreground === activeId ? activeId : undefined;
+        return {rgba, nextWakeMs, activeId, foreground};
     }
-    return Object.freeze({sdk, version, faces, render});
+    function render(id, utcMs, offsetMinutes, locale) {
+        if (!faces.includes(id)) throw new RangeError('Unknown Spark watchface');
+        return frame(utcMs, offsetMinutes, locale,
+            previousId === id ? undefined : {type: 'select', id});
+    }
+    return Object.freeze({sdk, version, faces: quickFaces, demoFaces: faces, render, frame});
 }

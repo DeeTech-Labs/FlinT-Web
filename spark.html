@@ -83,32 +83,56 @@
 
     <section class="wrap section split live" id="faces" aria-labelledby="faces-title" hidden>
       <div class="pitch">
-        <p class="eyebrow" data-ru="Циферблаты / Ignite">Watch faces / Ignite</p>
-        <h2 id="faces-title" data-ru="Твоё время на Spark.">Your time on Spark.</h2>
-        <p class="lead" data-ru="Выбери циферблат. Движок Ignite покажет твоё местное время прямо в браузере.">Choose a watch face. The Ignite engine shows your local time right in the browser.</p>
+        <p class="eyebrow">
+          <span data-ru="Циферблаты / Ignite">Watch faces / Ignite</span>
+          <span hidden data-ru="Интерактивное демо">Interactive demo</span>
+        </p>
+        <h2 id="faces-title">
+          <span data-ru="Твоё время на Spark.">Your time on Spark.</span>
+          <span hidden data-ru="Spark в действии.">Spark in action.</span>
+        </h2>
+        <p class="lead" id="face-intro" data-ru="Выбери циферблат. Движок Ignite покажет твоё местное время прямо в браузере.">Choose a watch face. The Ignite engine shows your local time right in the browser.</p>
+        <button class="text-link" id="try-spark" type="button">
+          <span data-ru="Открыть демо Spark">Try Spark</span>
+          <svg aria-hidden="true" class="icon icon-arrow"><use href="./assets/icons.svg#arrow"></use></svg>
+        </button>
+        <div id="spark-help" hidden>
+          <p class="lead" data-ru="Свайп влево откроет приложения. Чтобы сменить циферблат, удерживай его.">Swipe left on the watch face to open apps. Press and hold the watch face to choose another.</p>
+          <p data-ru="Выход и сброс стирают данные демо.">Resetting or exiting clears the demo data.</p>
+          <details>
+            <summary data-ru="Управление с клавиатуры">Keyboard controls</summary>
+            <p id="spark-keys" data-ru="Выбери экран клавишей Tab. Стрелки двигают курсор, зажми Enter для удержания, Shift со стрелкой выполняет свайп. Esc закрывает демо.">Tab to the screen. Use the arrow keys to move, Enter to press or hold, Shift + arrow to swipe and Esc to exit.</p>
+          </details>
+        </div>
       </div>
       <fieldset>
-        <legend class="sr" data-ru="Циферблат Spark">Spark watch face</legend>
+        <legend class="sr" data-ru="Экран Spark">Spark screen</legend>
         <div class="device">
           <div class="glass">
             <div class="screen">
               <canvas width="280" height="240" role="img" hidden></canvas>
+              <span class="spark-pointer" aria-hidden="true"></span>
               <button class="button" type="button">
-                <span data-ru="Запустить">Start preview</span>
+                <span data-ru="Показать время">Start preview</span>
                 <span data-ru="Загрузка…" hidden>Loading…</span>
                 <span data-ru="Повторить" hidden>Retry</span>
               </button>
+              <div role="status">
+                <p hidden data-ru="Демо недоступно">Preview unavailable</p>
+              </div>
             </div>
             <b class="etch" aria-hidden="true">FlinT</b>
           </div>
         </div>
-        <div class="modes">
+        <div class="modes" id="spark-faces">
           <label><input class="sr" type="radio" name="face" value="flint.face.essential" checked>Essential</label>
           <label><input class="sr" type="radio" name="face" value="flint.face.dusk">Dusk</label>
           <label><input class="sr" type="radio" name="face" value="flint.face.mono">Mono</label>
         </div>
-        <div role="status">
-          <p hidden data-ru="Не удалось показать циферблат. Проверь подключение и повтори попытку.">Couldn’t display the face. Check your connection and try again.</p>
+        <div class="modes" id="spark-actions" hidden>
+          <button type="button" id="spark-back" data-ru="К часам">Home</button>
+          <button type="button" id="spark-reset" data-ru="Сбросить">Reset</button>
+          <button type="button" id="spark-exit" data-ru="Выйти">Exit</button>
         </div>
       </fieldset>
     </section>

@@ -1,58 +1,224 @@
 "use strict";
 
-// Keep a single wake-up for the visible face. A resumed view always samples
-// the wall clock again, including any change in local UTC offset.
-function sparkPlayer({ load, paint, visible, loading, failed, clock = globalThis }) {
-  let preview;
-  let pending = false;
-  let timer;
+// A single absolute wake-up, owned by the current instance. Exiting or
+// resetting during an import must not let the old result replace a new one.
+function sparkPlayer({ load, paint, visible, loading, failed, interactive = () => false, clock = globalThis }) {
+  let preview, timer, pending;
+
+  function stop() {
+    clock.clearTimeout(timer);
+    preview = pending = null;
+  }
 
   function fail(error) {
-    preview = null;
+    stop();
     failed(error);
   }
 
-  function refresh() {
+  function send(action) {
     clock.clearTimeout(timer);
-    if (!preview || !visible()) return;
+    if (!preview || (!visible() && action?.type !== "blur" && action?.type !== "cancel")) return;
     try {
       const now = Date.now();
-      const deadline = paint(preview, now, -new Date(now).getTimezoneOffset());
-      if (deadline > now) timer = clock.setTimeout(refresh, Math.max(1, deadline - Date.now()));
+      const deadline = paint(preview, now, -new Date(now).getTimezoneOffset(), action);
+      if (visible() && deadline >= now && deadline - now <= 2147483647)
+        timer = clock.setTimeout(refresh, Math.max(1, deadline - Date.now()));
     } catch (error) {
       fail(error);
     }
   }
 
+  function refresh() { send(); }
+
   async function start() {
     if (pending) return;
     if (!preview) {
-      pending = true;
+      const request = pending = {};
       loading();
       try {
-        preview = await load();
+        const instance = await load();
+        if (pending !== request) return;
+        preview = instance;
+        pending = null;
+        if (interactive() && !visible()) {
+          send({ type: "blur" });
+          return;
+        }
       } catch (error) {
-        fail(error);
+        if (pending === request) fail(error);
         return;
-      } finally {
-        pending = false;
       }
     }
     refresh();
   }
 
-  return { start, refresh };
+  return { start, refresh, send, stop };
 }
 
-if (typeof module !== "undefined") module.exports = sparkPlayer;
-else {
+// Test the actual active area even during pointer capture. Do not clamp an
+// excursion outside the glass into a tap on a button at the edge.
+function sparkPoint(rect, event) {
+  const x = Math.floor((event.clientX - rect.left) * 280 / rect.width);
+  const y = Math.floor((event.clientY - rect.top) * 240 / rect.height);
+  const dx = Math.max(0, Math.abs(x + 0.5 - 140) - 97);
+  const dy = Math.max(0, Math.abs(y + 0.5 - 120) - 77);
+  if (dx * dx + dy * dy <= 43 * 43) return { x, y };
+}
+
+const sparkDirections = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+
+function sparkInput(canvas, enabled, send) {
+  let pointer, interrupted;
+  let x = 140, y = 120;
+
+  function cancel() {
+    if (pointer === undefined) return;
+    const id = pointer;
+    pointer = undefined;
+    if (id !== "key" && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+    send({ type: "cancel" });
+  }
+
+  function swipe(key) {
+    if (!enabled()) return;
+    cancel();
+    const [dx, dy] = sparkDirections[key];
+    send({ type: "down", x: 140 - dx * 110, y: 120 - dy * 108 });
+    send({ type: "move", x: 140, y: 120 });
+    send({ type: "up", x: 140 + dx * 110, y: 120 + dy * 108 });
+  }
+
+  function cursor(cx, cy) {
+    x = Math.min(269, Math.max(10, cx));
+    y = Math.min(229, Math.max(10, cy));
+    // Keep the cursor inside the rounded corners.
+    const inset = Math.max(0, 43 - Math.min(y, 239 - y));
+    const edge = 43 - Math.floor(Math.sqrt(43 * 43 - inset * inset));
+    x = Math.min(279 - edge, Math.max(edge, x));
+    canvas.parentElement.style.setProperty("--cursor-x", x / 280 * 100 + "%");
+    canvas.parentElement.style.setProperty("--cursor-y", y / 240 * 100 + "%");
+  }
+
+  function down(event) {
+    if (event === interrupted || !enabled() || event.button !== 0 || !event.isPrimary || pointer !== undefined) return;
+    const point = sparkPoint(canvas.getBoundingClientRect(), event);
+    if (!point) return;
+    delete canvas.dataset.keyboard;
+    canvas.setPointerCapture(event.pointerId);
+    pointer = event.pointerId;
+    send({ type: "down", ...point });
+  }
+
+  function track(event) {
+    if (event.pointerId !== pointer) return;
+    const rect = canvas.getBoundingClientRect();
+    const point = sparkPoint(rect, event);
+    // Core must see excursions across a target boundary even when the
+    // pointer returns within one browser event. The last sample may already
+    // represent the dispatched endpoint, which carries the move/up below.
+    const samples = event.getCoalescedEvents?.() ?? [];
+    for (let i = 0; i < samples.length; i++) {
+      const sample = sparkPoint(rect, samples[i]);
+      if (!sample) return cancel();
+      if (i === samples.length - 1 && point && sample.x === point.x && sample.y === point.y) break;
+      send({ type: "move", ...sample });
+      if (pointer !== event.pointerId) return;
+    }
+    if (!point) return cancel();
+    const up = event.type === "pointerup";
+    if (up) pointer = undefined;
+    send({ type: up ? "up" : "move", ...point });
+  }
+
+  function keydown(event) {
+    if (!enabled() || event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key;
+    if (Object.hasOwn(sparkDirections, key)) {
+      event.preventDefault();
+      canvas.dataset.keyboard = "";
+      if (pointer !== undefined) return;
+      if (event.shiftKey) {
+        if (!event.repeat) swipe(key);
+      } else {
+        const [dx, dy] = sparkDirections[key];
+        cursor(x + dx * 10, y + dy * 10);
+      }
+    } else if (key === "Enter" || key === " ") {
+      event.preventDefault();
+      canvas.dataset.keyboard = "";
+      if (pointer !== undefined || event.repeat) return;
+      pointer = "key";
+      send({ type: "down", x, y });
+    }
+  }
+
+  function keyup(event) {
+    if (pointer !== "key" || (event.key !== "Enter" && event.key !== " ")) return;
+    pointer = undefined;
+    send({ type: "up", x, y });
+  }
+
+  // A second contact outside the watch also cancels the first, but must
+  // never suppress page scrolling outside the active canvas.
+  canvas.ownerDocument.addEventListener("pointerdown", event => {
+    interrupted = undefined;
+    if (pointer !== undefined && pointer !== event.pointerId) {
+      interrupted = event;
+      cancel();
+    }
+  }, true);
+  canvas.addEventListener("pointerdown", down);
+  canvas.addEventListener("pointermove", track);
+  canvas.addEventListener("pointerup", track);
+  for (const type of ["lostpointercapture", "pointercancel", "pointerleave"]) {
+    canvas.addEventListener(type, event => { if (event.pointerId === pointer) cancel(); });
+  }
+  canvas.addEventListener("contextmenu", event => {
+    if (enabled()) event.preventDefault();
+  });
+  canvas.addEventListener("keydown", keydown);
+  canvas.addEventListener("keyup", keyup);
+  canvas.addEventListener("blur", () => {
+    delete canvas.dataset.keyboard;
+    cancel();
+  });
+
+  function home() {
+    if (!enabled()) return;
+    cancel();
+    // The chooser consumes swipes and can overlay either the clock or the launcher.
+    send({ type: "home" });
+  }
+
+  return { cancel, home, center: () => cursor(140, 120) };
+}
+
+// A package in the foreground can differ from the selected clock. Only
+// carry a face confirmed by Core, using the catalog for this mode.
+function sparkVisibleFace(preview, { activeId, foreground }, interactive) {
+  const catalog = interactive ? preview.demoFaces : preview.faces;
+  return foreground === activeId && catalog.includes(activeId) ? activeId : null;
+}
+
+if (typeof module !== "undefined") {
+  module.exports = Object.assign(sparkPlayer, { sparkPoint, sparkInput, sparkVisibleFace });
+} else {
   const root = document.querySelector("#faces");
-  const button = root.querySelector("button");
-  const canvas = root.querySelector("canvas");
-  const message = root.querySelector('[role="status"] p');
   const screen = root.querySelector(".screen");
+  const button = screen.querySelector("button");
+  const canvas = screen.querySelector("canvas");
+  const message = root.querySelector('[role="status"] p');
+  const enter = root.querySelector("#try-spark");
+  const actions = root.querySelector("#spark-actions");
+  const back = root.querySelector("#spark-back");
+  const reset = root.querySelector("#spark-reset");
+  const face = () => root.querySelector("input:checked");
+  let interactive = false;
+  let initialFace, shownFace;
   let onscreen = true;
-  let imports = 0;
+  let focused = true;
+  let retries = 0;
+  const visible = () => onscreen && !document.hidden && (!interactive || focused);
 
   function prompt(index) {
     canvas.hidden = true;
@@ -60,51 +226,116 @@ else {
     button.setAttribute("aria-disabled", String(index === 1));
     [...button.children].forEach((span, i) => { span.hidden = i !== index; });
     message.hidden = index !== 2;
+    back.disabled = reset.disabled = true;
   }
 
+  let wasVisible = visible();
   const player = sparkPlayer({
     async load() {
-      // Browsers can cache a failed module fetch for the life of the document.
-      const { createSpark } = ++imports === 1
-        ? await import("./assets/spark/spark.mjs")
-        : await import(`./assets/spark/spark.mjs?retry=${imports}`);
+      // Cache successful modules across resets, but bypass failed imports.
+      const { createSpark } = retries
+        ? await import(`./assets/spark/spark.mjs?retry=${retries}`)
+        : await import("./assets/spark/spark.mjs");
       return createSpark();
     },
-    visible: () => onscreen && !document.hidden,
+    visible,
+    interactive: () => interactive,
     loading: () => prompt(1),
     failed(error) {
       console.error("Spark preview", error);
+      retries++;
+      input.cancel();
       prompt(2);
     },
-    paint(preview, now, offset) {
-      const radio = root.querySelector("input:checked");
+    paint(preview, now, offset, action) {
       const lang = document.documentElement.lang;
-      const { rgba, nextWakeMs } = preview.render(radio.value, now, offset, lang);
-      const image = new ImageData(rgba, canvas.width, canvas.height);
+      if (interactive && initialFace && visible()) {
+        if (action?.type === "focus") preview.frame(now, offset, lang, action);
+        action = { type: "select", id: initialFace };
+        initialFace = null;
+      }
+      const frame = interactive
+        ? preview.frame(now, offset, lang, action)
+        : preview.render(face().value, now, offset, lang);
+      if (!visible()) return;
+      shownFace = sparkVisibleFace(preview, frame, interactive);
+      const image = new ImageData(frame.rgba, canvas.width, canvas.height);
       canvas.getContext("2d").putImageData(image, 0, 0);
-      canvas.setAttribute("aria-label", radio.parentElement.textContent + " · " +
-        new Date(now).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }));
-      if (document.activeElement === button) radio.focus({ preventScroll: true });
+      const label = interactive ? "Spark · " + frame.foreground : face().parentElement.textContent + " · " +
+        new Date(now).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+      if (canvas.getAttribute("aria-label") !== label) canvas.setAttribute("aria-label", label);
+      if (canvas.hidden) delete canvas.dataset.keyboard;
+      const moveFocus = document.activeElement === button;
       button.hidden = true;
       canvas.hidden = false;
-      return nextWakeMs;
+      reset.disabled = false;
+      back.disabled = false;
+      if (moveFocus) (interactive ? canvas : face()).focus({ preventScroll: true });
+      return frame.nextWakeMs;
     },
   });
 
+  const input = sparkInput(canvas, () => interactive && !canvas.hidden && visible(), player.send);
+
+  function changeMode(demo) {
+    input.cancel();
+    player.stop();
+    // Carry a face the visitor has actually previewed into the new session.
+    // Reset and direct launch use the stock clock.
+    initialFace = demo && !interactive && !canvas.hidden ? shownFace : null;
+    interactive = demo;
+    wasVisible = visible();
+    for (const title of root.querySelectorAll(".eyebrow, #faces-title")) {
+      title.firstElementChild.hidden = demo;
+      title.lastElementChild.hidden = !demo;
+    }
+    root.querySelector("#face-intro").hidden = enter.hidden = root.querySelector("#spark-faces").hidden = demo;
+    root.querySelector("#spark-help").hidden = actions.hidden = !demo;
+    canvas.setAttribute("role", demo ? "application" : "img");
+    if (demo) {
+      canvas.tabIndex = 0;
+      canvas.setAttribute("aria-describedby", "spark-keys");
+      input.center();
+    } else {
+      canvas.removeAttribute("tabindex");
+      canvas.removeAttribute("aria-describedby");
+    }
+    player.start();
+    button.focus({ preventScroll: true });
+    if (demo && !onscreen) screen.scrollIntoView({ block: "center" });
+  }
+
+  enter.addEventListener("click", () => changeMode(true));
+  reset.addEventListener("click", () => changeMode(true));
+  back.addEventListener("click", input.home);
+  root.querySelector("#spark-exit").addEventListener("click", () => changeMode(false));
+  root.addEventListener("keydown", event => {
+    if (interactive && event.key === "Escape") changeMode(false);
+  });
   button.addEventListener("click", player.start);
-  // Clicking the initially checked face does not dispatch a change.
   root.addEventListener("click", event => {
     if (event.target.matches("input") && !button.hidden) player.start();
   });
   root.addEventListener("change", player.start);
-  document.addEventListener("visibilitychange", player.refresh);
-  new MutationObserver(player.refresh).observe(document.documentElement, {
-    attributes: true, attributeFilter: ["lang"],
-  });
+
+  function visibility() {
+    if (wasVisible === visible()) return;
+    wasVisible = visible();
+    input.cancel();
+    if (interactive) player.send({ type: wasVisible ? "focus" : "blur" });
+    else player.refresh();
+  }
+  window.addEventListener("blur", () => { focused = false; visibility(); });
+  window.addEventListener("focus", () => { focused = true; visibility(); });
+  document.addEventListener("visibilitychange", visibility);
+  new MutationObserver(() => {
+    input.cancel();
+    player.refresh();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(entries => {
       onscreen = entries[entries.length - 1].isIntersecting;
-      player.refresh();
+      visibility();
     }).observe(screen);
   }
   root.hidden = false;
