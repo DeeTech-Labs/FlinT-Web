@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { matchesPackage, readSaved, openCard, closeCard } = require("../store.js");
+const { matchesPackage, readSaved, openCard, closeCard, validCapabilities, updateNotice } = require("../store.js");
 
 const timer = { id: "flint.timer", type: "app", name: "Timer", publisher: "deetech", authors: ["deexsed"] };
 const orbit = { id: "flint.face.orbit", type: "watchface", name: "Orbit", publisher: "deetech", authors: ["deexsed"] };
@@ -101,5 +101,30 @@ test("direct package URLs close in place and keep the query and unrelated state"
 test("modified, secondary and cancelled clicks retain native link behaviour", () => {
   for (const option of ["ctrlKey", "metaKey", "shiftKey", "altKey", "defaultPrevented", "button"]) {
     openCard({ button: 0, [option]: 1, preventDefault: assert.fail }, { pushState: assert.fail }, assert.fail);
+  }
+});
+
+test("transfer requires safe capability masks and touch bounds for World Clock", () => {
+  for (const id of ["flint.timer", "flint.face.orbit", "flint.world-clock"]) {
+    for (const mask of [undefined, null, true, "71875", 1.5, -1, 2 ** 53]) {
+      assert.equal(validCapabilities({ id, required_capabilities: mask }), false);
+    }
+  }
+  const clock = { id: "flint.world-clock", required_capabilities: 71875 };
+  assert.ok(validCapabilities(clock));
+  assert.equal(validCapabilities({ ...clock, required_capabilities: 6339 }), false);
+  assert.ok(validCapabilities({ ...timer, required_capabilities: 6337 }));
+});
+
+test("only apps requiring touch bounds show the localized OS update instruction", () => {
+  const version = "0.3.0-preview.6";
+  const app = { ...timer, required_capabilities: 71875 };
+  for (const lang of ["ru", "en"]) {
+    const notice = updateNotice(app, version, lang);
+    assert.ok(notice.includes(version));
+    assert.match(notice, lang === "ru" ? /обнови FlinT OS/ : /update FlinT OS/);
+    assert.doesNotMatch(notice, /65536|71875/);
+    assert.equal(updateNotice({ ...app, required_capabilities: 6337 }, version, lang), "");
+    assert.equal(updateNotice({ ...app, type: "watchface" }, version, lang), "");
   }
 });
