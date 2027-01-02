@@ -3,6 +3,7 @@
 const descriptions = {
   "flint.calculator": ["Калькулятор", "Decimal arithmetic with up to five fractional digits. Operations run left to right.", "Десятичные дроби до пяти знаков после точки. Действия выполняются слева направо."],
   "flint.device-info": ["Об устройстве", "View the device model, screen resolution, build ID and power mode. The preview shows the simulator build ID.", "Посмотри модель устройства, разрешение экрана, идентификатор сборки и режим питания. На снимке показан идентификатор сборки симулятора."],
+  "flint.notes": ["Заметки", "Tap + New note to type in English or Russian. Save up to four notes of 14 characters each. Notes stay on the watch without encryption. Uninstalling the app erases all notes.", "Нажми «+ Добавить», чтобы набрать текст на русском или английском. Можно сохранить до четырёх заметок по 14 символов. Они хранятся на часах без шифрования. Если удалить приложение, все заметки сотрутся."],
   "flint.world-clock": ["Мировое время", "Compare local time with up to three UTC offsets. Tap + Add, choose hours and minutes, then tap Save. Adjust for daylight saving time manually. Install updates over the existing app to keep saved offsets.", "Сравни местное время со временем в трёх поясах. Нажми «+ Добавить», задай смещение от UTC и нажми «Сохранить». При сезонном переводе часов меняй смещение вручную. Устанавливай обновления поверх приложения, чтобы сохранить смещения."],
   "flint.timer": ["Таймер", "Set a countdown from 00:01 to 99:59 and repeat intervals. Keep Timer open until it ends.", "Обратный отсчёт от 00:01 до 99:59 с повтором. Оставь таймер открытым до конца отсчёта."],
   "flint.stopwatch": ["Секундомер", "Record up to eight laps. Pause and save one result to open it again later.", "Запиши до восьми кругов. На паузе можно сохранить один результат для следующего запуска."],
@@ -18,6 +19,20 @@ const descriptions = {
   "flint.face.pulse": ["Пульс", "A digital clock with two-tone shadows behind the digits.", "Цифровые часы с двухцветной тенью за цифрами."],
   "flint.face.terminal": ["Терминал", "Green command-line lettering for the date and time.", "Дата и время зелёным шрифтом в стиле командной строки."],
 };
+
+const notesPermissions = {
+  "input.focused": ["Handle taps while Notes has focus", "Обработка касаний, пока «Заметки» в фокусе"],
+  "storage.private": ["Read, save and delete this app’s notes", "Чтение, запись и удаление заметок этого приложения"],
+  "system.locale.read": ["Choose the interface language at launch", "Выбор языка интерфейса при запуске"],
+  "time.timer.create": ["Disable periodic updates at launch", "Отключение периодических обновлений при запуске"],
+  "ui.navigation": ["Return to the app launcher", "Возврат к списку приложений"],
+  "ui.render": ["Draw the notes and keyboard", "Отображение заметок и клавиатуры"],
+};
+
+function permissionLabel(pkg, id, lang) {
+  if (pkg.id !== "flint.notes" || !Object.hasOwn(notesPermissions, id)) return id;
+  return id + " — " + notesPermissions[id][lang === "ru" ? 1 : 0];
+}
 
 function matchesPackage(pkg, category, query, saved) {
   if (category === "saved" && !saved.has(pkg.id)) return false;
@@ -43,6 +58,7 @@ function hasTouchBounds(pkg) {
 
 function validCapabilities(pkg) {
   return Number.isSafeInteger(pkg.required_capabilities) && pkg.required_capabilities >= 0 &&
+    (pkg.id !== "flint.notes" || pkg.required_capabilities === 71875) &&
     (pkg.id !== "flint.world-clock" || hasTouchBounds(pkg)) &&
     (pkg.id !== "flint.device-info" ||
       (hasTouchBounds(pkg) && (pkg.required_capabilities & CAP_PREFERENCE_EVENTS) !== 0));
@@ -192,6 +208,9 @@ function startStore(data) {
     head.append(visual, info);
     const fields = element("dl");
     const size = pkg.bytes.toLocaleString(language()) + text(" bytes", " байт");
+    const permissions = pkg.id === "flint.notes"
+      ? pkg.permissions.map(id => element("div", permissionLabel(pkg, id, language())))
+      : [pkg.permissions.join(", ") || text("None", "Нет")];
     for (const [label, value] of [
       [text("Authors on GitHub", "Авторы на GitHub"), pkg.authors.join(", ")],
       [text("Publisher in manifest", "Издатель в манифесте"), pkg.publisher],
@@ -199,10 +218,14 @@ function startStore(data) {
       [text("Device", "Устройство"), "FlinT Spark · " + data.device],
       [text("OS / Flare / SDK", "ОС / Flare / SDK"), data.version],
       [text("Contract", "Контракт"), data.contract],
-      [text("Permissions", "Разрешения"), pkg.permissions.join(", ") || text("None", "Нет")],
+      [text("Permissions", "Разрешения"), permissions],
       [text("Size", "Размер"), size],
       ["SHA-256", pkg.sha256],
-    ]) fields.append(element("dt", label), element("dd", value));
+    ]) {
+      const detail = element("dd");
+      detail.append(...(Array.isArray(value) ? value : [value]));
+      fields.append(element("dt", label), detail);
+    }
     const links = element("div", "", "download-links");
     links.append(link(text("Source", "Исходники"), pkg.source), link(text("History", "История"), pkg.history),
       link(text("SDK licensing", "Лицензии SDK"), data.license));
@@ -248,6 +271,6 @@ function startStore(data) {
   localize();
 }
 
-if (typeof module !== "undefined") module.exports = { matchesPackage, readSaved, openCard, closeCard, validCapabilities, updateNotice, packageLabel };
+if (typeof module !== "undefined") module.exports = { matchesPackage, readSaved, openCard, closeCard, validCapabilities, updateNotice, packageLabel, permissionLabel };
 else if (globalThis.flintStore?.packages?.length) startStore(globalThis.flintStore);
 else document.querySelector("#unavailable").hidden = false;

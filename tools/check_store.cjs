@@ -37,7 +37,7 @@ function asset(url, file) {
 }
 asset(catalog.license, "NOTICE.txt");
 const expectedIds = new Set([
-  "flint.calculator", "flint.calendar", "flint.device-info", "flint.stopwatch", "flint.timer", "flint.world-clock",
+  "flint.calculator", "flint.calendar", "flint.device-info", "flint.notes", "flint.stopwatch", "flint.timer", "flint.world-clock",
   "flint.face.classic", "flint.face.dashboard", "flint.face.dusk", "flint.face.ember",
   "flint.face.essential", "flint.face.midnight", "flint.face.mono", "flint.face.orbit",
   "flint.face.pulse", "flint.face.terminal",
@@ -49,6 +49,13 @@ for (const item of catalog.packages) {
   assert(!ids.has(item.id), "Duplicate " + item.id);
   ids.add(item.id);
   assert(item.authors.length && item.authors.every(name => name.trim()));
+  if (item.id === "flint.notes") {
+    assert.equal(item.publisher, "deetech");
+    assert.equal(item.name, "Notes");
+    assert.equal(item.type, "app");
+    assert.deepEqual(item.permissions, ["input.focused", "storage.private", "system.locale.read",
+      "time.timer.create", "ui.navigation", "ui.render"]);
+  }
   if (item.license) asset(item.license, "Lato-LICENSE.txt");
   const bytes = asset(item.download, item.id + ".ignit");
   assert.equal(bytes.length, item.bytes, item.id);
@@ -58,6 +65,10 @@ for (const item of catalog.packages) {
     assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
     assert.equal(png.readUInt32BE(16), 280);
     assert.equal(png.readUInt32BE(20), 240);
+  }
+  if (item.id === "flint.notes") {
+    assert.notEqual(checksums["assets/store/flint.notes-ru.png"], checksums["assets/store/flint.notes-en.png"],
+      "Notes needs localized screenshots");
   }
 }
 assert.deepEqual(ids, expectedIds);

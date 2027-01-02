@@ -12,7 +12,7 @@ import tempfile
 from compatibility import PATHS, ROOT, commit, git, validate_preview
 from source_previews import selected
 
-APPS = ('calculator', 'calendar', 'device-info', 'stopwatch', 'timer', 'world-clock')
+APPS = ('calculator', 'calendar', 'device-info', 'notes', 'stopwatch', 'timer', 'world-clock')
 FACES = ('classic', 'dashboard', 'dusk', 'ember', 'essential', 'midnight', 'mono', 'orbit', 'pulse', 'terminal')
 PROJECTS = (*APPS, *('face-' + face for face in FACES))
 REPO = 'https://github.com/DeeTech-Labs/Flint-IgniteSDK'
@@ -23,6 +23,10 @@ REQUIRED_CAPABILITIES = {
     'world-clock': CAP_TOUCH_BOUNDS,
     'device-info': CAP_TOUCH_BOUNDS | CAP_PREFERENCE_EVENTS,
 }
+# The Notes card explains these particular permissions and input requirements.
+NOTES_CAPABILITIES = 71875  # Includes touch bounds.
+NOTES_PERMISSIONS = {'ui.render', 'ui.navigation', 'input.focused', 'time.timer.create',
+                     'storage.private', 'system.locale.read'}
 ASSETS = './assets/store/'
 
 
@@ -45,9 +49,13 @@ def metadata(project, manifest, info, data, sha):
     if (type(capabilities) is not int or not 0 <= capabilities <= 2**53 - 1
             or (capabilities & required) != required):
         raise ValueError(f'Unexpected required_capabilities: {project}')
+    if project == 'notes' and (capabilities != NOTES_CAPABILITIES
+                               or manifest['components'][0].get('capabilities') != capabilities):
+        raise ValueError(f'Unexpected required_capabilities: {project}')
     permissions = [entry['id'] for entry in info['permissions']]
     if (any(entry['scope'] for entry in info['permissions'])
             or len(permissions) != len(set(permissions))
+            or (project == 'notes' and set(permissions) != NOTES_PERMISSIONS)
             or sorted(permissions) != sorted(manifest['components'][0]['permissions'])):
         raise ValueError(f'Unexpected permissions: {project}')
     item = {k: info[k] for k in ('id', 'name', 'publisher', 'version')}

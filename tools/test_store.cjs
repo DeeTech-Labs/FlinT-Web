@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { matchesPackage, readSaved, openCard, closeCard, validCapabilities, updateNotice, packageLabel } = require("../store.js");
+const { matchesPackage, readSaved, openCard, closeCard, validCapabilities, updateNotice, packageLabel, permissionLabel } = require("../store.js");
 
 const timer = { id: "flint.timer", type: "app", name: "Timer", publisher: "deetech", authors: ["deexsed"] };
 const orbit = { id: "flint.face.orbit", type: "watchface", name: "Orbit", publisher: "deetech", authors: ["deexsed"] };
@@ -114,7 +114,7 @@ test("Device Info is searchable by both names and its exact ID", () => {
 });
 
 test("transfer requires safe capability masks and touch bounds for World Clock", () => {
-  for (const id of ["flint.timer", "flint.face.orbit", "flint.world-clock"]) {
+  for (const id of ["flint.timer", "flint.face.orbit", "flint.world-clock", "flint.notes"]) {
     for (const mask of [undefined, null, true, "71875", 1.5, -1, 2 ** 53]) {
       assert.equal(validCapabilities({ id, required_capabilities: mask }), false);
     }
@@ -165,5 +165,42 @@ test("World Clock card and details use the package version in both languages", (
     const pkg = { ...clock, version };
     assert.equal(packageLabel(pkg, "en"), "App · v" + version);
     assert.equal(packageLabel(pkg, "ru"), "Приложение · v" + version);
+  }
+});
+
+const notes = { id: "flint.notes", type: "app", name: "Notes", version: 1, publisher: "deetech",
+  authors: ["deexsed"], required_capabilities: 71875 };
+
+test("Notes is searchable by title, author, ID and storage warning in both languages", () => {
+  for (const query of ["Заметки без шифрования", "Notes without encryption", "flint.notes", "deexsed", "deetech",
+    "удалить приложение сотрутся", "uninstalling erases"]) {
+    assert.ok(matchesPackage(notes, "app", query, saved));
+    assert.equal(matchesPackage(notes, "watchface", query, saved), false);
+  }
+  assert.equal(packageLabel(notes, "ru"), "Приложение · v1");
+  assert.equal(packageLabel(notes, "en"), "App · v1");
+});
+
+test("Notes requires the reviewed mask and explains touch bounds", () => {
+  assert.ok(validCapabilities(notes));
+  for (const mask of [6339, 65536, 202947, 71875 + 2 ** 32]) {
+    assert.equal(validCapabilities({ ...notes, required_capabilities: mask }), false);
+  }
+  assert.match(updateNotice(notes, "preview", "ru"), /пальца.*preview/);
+  assert.match(updateNotice(notes, "preview", "en"), /finger.*preview/);
+});
+
+test("Notes explains what it uses each permission for without relabelling other apps", () => {
+  for (const [id, en, ru] of [
+    ["input.focused", "taps", "касаний"], ["ui.render", "keyboard", "клавиатуры"],
+    ["ui.navigation", "launcher", "списку приложений"], ["storage.private", "delete", "удаление"],
+    ["time.timer.create", "Disable periodic updates", "Отключение периодических обновлений"],
+    ["system.locale.read", "language at launch", "языка интерфейса при запуске"],
+  ]) {
+    for (const [lang, meaning] of [["en", en], ["ru", ru]]) {
+      const label = permissionLabel(notes, id, lang);
+      assert.ok(label.startsWith(id) && label.includes(meaning));
+      assert.equal(permissionLabel(timer, id, lang), id);
+    }
   }
 });
