@@ -58,6 +58,25 @@ jobs:
           python3 -m pip install Pillow
           python3 tools/store.py --checkouts-root ..
           node tools/check_store.cjs
+      - name: Check out emsdk 4.0.21
+        uses: actions/checkout@v5
+        with:
+          repository: emscripten-core/emsdk
+          ref: b2436aafa7351ee1b581f15841f1b45ed716a279
+          path: flint_web/temp/emsdk
+          persist-credentials: false
+      - name: Compare browser watch faces with native IgniteSDK frames
+        working-directory: flint_web
+        run: |
+          mkdir -p temp/home build
+          export HOME="$PWD/temp/home" TMPDIR="$PWD/temp" EM_CACHE="$PWD/build/em-cache"
+          temp/emsdk/emsdk install 4.0.21
+          temp/emsdk/emsdk activate 4.0.21
+          source temp/emsdk/emsdk_env.sh
+          python3 -B tools/build_spark.py --checkouts-root ..
+          cp -r build/spark assets/
+          sha256sum assets/spark/* > build/spark.sha256
+          node tools/check_spark.mjs
       - name: Check localized documentation links
         working-directory: flint_web
         run: |
@@ -80,6 +99,8 @@ jobs:
             flint_web/guides.data.js
             flint_web/store.data.js
             flint_web/assets/store/
+            flint_web/assets/spark/
+            flint_web/build/spark.sha256
             flint_web/build/store-checksums.json
           if-no-files-found: error
   deploy:
@@ -108,6 +129,8 @@ jobs:
         run: |
           python3 tools/check_site.py
           node tools/check_store.cjs
+          sha256sum --check --strict build/spark.sha256
+          node tools/check_spark.mjs
       - uses: actions/configure-pages@v5
       - name: Prepare public files
         run: |
