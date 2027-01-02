@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Try the quick panel, power button, alarm controls and manual time editor in the browser. Time changes stay in the local demo.
 - Try the Spark watch face picker, Apps and factory tools directly in the browser. The demo uses the SDK selected in Downloads, keeps changes in the current tab and supports touch and keyboard input. Back to clock restores the selected face without saving a highlighted candidate.
 - Try Essential, Dusk and Mono on the Spark page in Russian or English. The watch shows local time and loads IgniteSDK on demand. Pages checks browser pixels and wake times against the native renderer at the SDK revision in Downloads.
 - Added local search for Russian and English IgniteSDK guides on the developer portal. Results link directly to matching sections or Markdown source lines at the SDK commit selected in Downloads.
@@ -35,6 +36,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The Spark demo now announces the watch face candidate, position, selection and result in English and Russian. Tab and Enter operate the picker buttons without moving the canvas cursor.
 - Spark now converts and paints one canvas image per grouped pointer event while still delivering every intermediate movement to Core, including excursions that cancel a tap.
 
 - Spark preview now measures holds and countdowns with a monotonic clock. Correcting the browser clock keeps short taps from opening the chooser and preserves the timer deadline.
