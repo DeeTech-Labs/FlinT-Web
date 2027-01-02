@@ -70,6 +70,19 @@ The only runtime assets are the neighboring ES modules and core.wasm.
 Просмотренный вариант при этом не применяется. Для быстрого просмотра берите ID из `faces`,
 для интерактивного режима из `demoFaces` (включая `system.clock`).
 Синхронизируйте переключатели с `activeId`.
+
+Поле `frame(...).chooser` равно `null`, пока окно выбора скрыто. На карточке
+и в полном просмотре оно содержит `id` пакета, `name`, номер с единицы
+`index`, число вариантов `count`, признаки текущего выбора `selected` и
+полного просмотра `preview`, действие `action` и локализованную ошибку
+`error` или `null`. Для подписи кнопки используйте `action` (`done` — «Готово»,
+`apply` — «Выбрать»). В меню даже у текущего циферблата возможно `apply`.
+
+Передавайте обычные пары `down` и `up` в центр кнопки. Назад (28, 28),
+предыдущий (28, 90), следующий (252, 90), просмотр (140, 150),
+штатный (70, 204), действие (207, 204). Касание (140, 120) в полном
+просмотре возвращает карточку.
+
 При смене языка сайта Core перезапускает активный скрипт для перевода
 подписей. Незавершённый ввод в этом приложении может сброситься.
 Длительность касаний и таймера определяется по `performance.now()`.
@@ -77,11 +90,33 @@ The only runtime assets are the neighboring ES modules and core.wasm.
 которая возвращает неубывающее время в миллисекундах. UTC передавайте
 отдельно в `frame` и `render`.
 Для сброса отмените запланированные вызовы и замените экземпляр новым.
-Панель и аппаратные уведомления в профиле отключены. Будильник и таймер
-можно настроить в пределах сеанса. Демонстрация не подаёт сигналов.
+Первый интерактивный кадр задаёт начальные UTC и смещение. Далее часы
+и таймеры идут по монотонному времени. Последующие значения UTC нужны
+только для расчёта абсолютного срока пробуждения в браузере. Изменения в
+«Настройки → Дата и время» действуют до сброса. При смене языка отправьте
+отдельный кадр без касания. Свайп вниз от верхнего края открывает шторку,
+действие `{type: 'power'}` передаёт PWR для разблокировки. Сигнал таймера
+или будильника виден на экране (`alarmRinging`), без звука и аппаратных уведомлений.
 
-The profile disables the quick panel and hardware notifications. Timer and
-alarm settings are local to the session. The demo does not deliver alerts.
+Если `acknowledgement` не равен null, вызовите `demo.presented(token)`
+только после успешного вывода этого кадра на видимую поверхность. В случае
+сбоя вызовите `demo.failed(token)` и запросите новый кадр. Не подтверждайте
+скрытые кадры. Новый кадр заменяет токен предыдущего. Используйте отдельный
+экземпляр для быстрого просмотра.
+
+The first interactive frame seeds UTC and offset. Core then owns the clock
+and advances on monotonic time, including after a manual edit in Settings →
+Date & time. Later UTC samples only anchor the browser wake deadline.
+Swipe down from the top of the clock for quick settings. Timer and alarm
+alerts are visual only (`alarmRinging`), with no hardware or audio callbacks.
+Use a separate frame without a contact when changing languages.
+
+When `frame.acknowledgement` is non-null, pass that opaque token to
+`demo.presented(token)` after successfully drawing the exact visible frame.
+On a failed draw call `demo.failed(token)` and request a fresh frame.
+Never acknowledge a hidden frame. Both methods return false for stale, foreign
+or reused tokens. Each new frame supersedes the previous token. On reset,
+discard pending callbacks together with the old instance.
 
 Use `faces` for the quick preview and `demoFaces` for the interactive selector,
 which includes `system.clock`. Changing the site language reloads the foreground
@@ -93,6 +128,7 @@ Use a separate instance for the interactive session. Call
 | --- | --- |
 | omitted | Advance the model to the requested instant |
 | `{type: 'home'}` | Restore the saved clock from an app or either chooser without applying the candidate |
+| `{type: 'power'}` | Active-screen PWR click, including touch unlock |
 | `{type: 'select', id}` | Explicit radio selection |
 | `{type: 'down', x, y}`, `move`, `up` | One captured pointer in integer 280 × 240 screen coordinates |
 | `{type: 'cancel'}` | Cancel on capture loss or leaving the screen |
@@ -104,6 +140,16 @@ radio without dispatching a selection event. `foreground` identifies the main
 runtime package. The chooser is an overlay. Use the returned absolute Core
 deadline `nextWakeMs`, including immediate wakes. A null deadline waits for
 input. Cancel pending callbacks before replacing the instance on reset.
+
+The interactive frame returns `chooser: null` when the chooser is hidden.
+The card and full preview expose the package `id`, `name`, one-based `index`,
+`count`, `selected`, `action`, `preview` and a localized `error` or `null`.
+Use `action` for the button label (`done` or `apply`). In the launcher even
+the selected face can offer Apply. Use the ID for identity across sessions.
+
+Send ordinary down/up pairs at Back (28, 28), Previous (28, 90), Next (252, 90),
+Preview (140, 150), Default (70, 204) or the action (207, 204). Tap (140, 120)
+in full preview to return to the card.
 
 Touch and countdown durations use `performance.now()`. Tests can inject a
 nondecreasing millisecond clock with `createSpark(() => tickMs)` and advance
@@ -125,14 +171,18 @@ query propagates to both dependencies and core.wasm. Omit it on first use.
 
 Передавайте каждую промежуточную точку через `demo.move(utcMs, offsetMinutes,
 locale, {type: 'move', x, y})`. Метод синхронно обновляет Core без создания
-RGBA. Завершайте группу в том же событии вызовом `demo.frame(...)` с конечным
+RGBA. Он сразу аннулирует предыдущее подтверждение и возвращает `undefined`.
+Только итоговый кадр может выдать новый токен. Читайте `chooser` и
+`alarmRinging` именно из него. Завершайте группу в том же событии вызовом `demo.frame(...)` с конечным
 движением, отпусканием или отменой. При первом выходе за границу экрана
 сразу отправьте отмену и отбросьте остаток группы. Только последний кадр
 выводится на canvas и задаёт срок следующего обновления.
 
 Send each intermediate coordinate through `demo.move(utcMs, offsetMinutes,
 locale, {type: 'move', x, y})`. It advances Core synchronously without creating
-an RGBA buffer. Finish in the same event with one ordinary `demo.frame(...)`
+an RGBA buffer. It invalidates the previous token and returns `undefined`.
+Only the final frame can issue a new token. Read `chooser` and `alarmRinging`
+from that frame. Finish in the same event with one ordinary `demo.frame(...)`
 for the final move, release or cancellation. At the first point outside the
 screen, finish with cancel and ignore the remaining samples. Only the last
 frame supplies the canvas image and next wake deadline. The SDK still renders
