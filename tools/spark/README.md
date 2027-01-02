@@ -121,6 +121,24 @@ On failure, import `./assets/spark/spark.mjs?retry=1` and call
 `createSpark()` again. Increment the positive integer on each retry. The
 query propagates to both dependencies and core.wasm. Omit it on first use.
 
+## Группы координат · Coalesced pointer samples
+
+Передавайте каждую промежуточную точку через `demo.move(utcMs, offsetMinutes,
+locale, {type: 'move', x, y})`. Метод синхронно обновляет Core без создания
+RGBA. Завершайте группу в том же событии вызовом `demo.frame(...)` с конечным
+движением, отпусканием или отменой. При первом выходе за границу экрана
+сразу отправьте отмену и отбросьте остаток группы. Только последний кадр
+выводится на canvas и задаёт срок следующего обновления.
+
+Send each intermediate coordinate through `demo.move(utcMs, offsetMinutes,
+locale, {type: 'move', x, y})`. It advances Core synchronously without creating
+an RGBA buffer. Finish in the same event with one ordinary `demo.frame(...)`
+for the final move, release or cancellation. At the first point outside the
+screen, finish with cancel and ignore the remaining samples. Only the last
+frame supplies the canvas image and next wake deadline. The SDK still renders
+each sample internally. Run `node tools/check_spark.mjs` on the staged bundle
+to compare both paths in Russian and English.
+
 ## Проверка страницы · Page verification
 
 Скопируйте готовую сборку в `assets/spark` и откройте `spark.html#faces`

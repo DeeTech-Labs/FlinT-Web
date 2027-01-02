@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { createSpark } from '../assets/spark/spark.mjs';
+import { checkMoves } from './spark/check_moves.mjs';
 
 const root = new URL('../', import.meta.url);
 const files = await readdir(new URL('assets/spark/', root));
@@ -23,3 +24,4 @@ for (const id of options) {
   assert.equal(nextWakeMs, now + 1000);
 }
 console.log('Verified Spark module, SDK revision, notices and watch faces:', preview.version);
+for (const locale of ['ru', 'en']) await checkMoves(createSpark, locale);

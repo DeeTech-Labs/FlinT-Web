@@ -2,7 +2,7 @@
 
 // A single absolute wake-up, owned by the current instance. Exiting or
 // resetting during an import must not let the old result replace a new one.
-function sparkPlayer({ load, paint, visible, loading, failed, interactive = () => false, clock = globalThis }) {
+function sparkPlayer({ load, paint, sample, visible, loading, failed, interactive = () => false, clock = globalThis }) {
   let preview, timer, pending;
 
   function stop() {
@@ -15,12 +15,15 @@ function sparkPlayer({ load, paint, visible, loading, failed, interactive = () =
     failed(error);
   }
 
-  function send(action) {
+  function send(action, intermediate = false) {
     clock.clearTimeout(timer);
     if (!preview || (!visible() && action?.type !== "blur" && action?.type !== "cancel")) return;
     try {
       const now = Date.now();
-      const deadline = paint(preview, now, -new Date(now).getTimezoneOffset(), action);
+      const offset = -new Date(now).getTimezoneOffset();
+      // The endpoint or cancellation below will paint and schedule the next wake.
+      if (intermediate) return sample(preview, now, offset, action);
+      const deadline = paint(preview, now, offset, action);
       if (visible() && deadline >= now && deadline - now <= 2147483647)
         timer = clock.setTimeout(refresh, Math.max(1, deadline - Date.now()));
     } catch (error) {
@@ -121,7 +124,7 @@ function sparkInput(canvas, enabled, send) {
       const sample = sparkPoint(rect, samples[i]);
       if (!sample) return cancel();
       if (i === samples.length - 1 && point && sample.x === point.x && sample.y === point.y) break;
-      send({ type: "move", ...sample });
+      send({ type: "move", ...sample }, true);
       if (pointer !== event.pointerId) return;
     }
     if (!point) return cancel();
@@ -246,6 +249,9 @@ if (typeof module !== "undefined") {
       retries++;
       input.cancel();
       prompt(2);
+    },
+    sample(preview, now, offset, action) {
+      preview.move(now, offset, document.documentElement.lang, action);
     },
     paint(preview, now, offset, action) {
       const lang = document.documentElement.lang;
