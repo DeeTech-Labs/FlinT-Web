@@ -27,6 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Point Downloads and the OS matrix to Spark 0.3.0-preview.9. The guide index, Store packages and browser watch faces use the same SDK revision as the firmware and Flare.
 - Linked Developers and Downloads throughout the site. The Ignite guide now covers Linux SDK setup, `ignite doctor`, bilingual watchface previews, sensor permissions and publication.
 - Updated the Spark hardware and setup guides for the touchscreen, current memory configuration and `flint_spark` support in Flare.
 - Redesigned the product pages and both release histories for desktop and mobile.
