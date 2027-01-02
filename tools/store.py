@@ -18,6 +18,11 @@ PROJECTS = (*APPS, *('face-' + face for face in FACES))
 REPO = 'https://github.com/DeeTech-Labs/Flint-IgniteSDK'
 CONTRACT = 0x20261115
 CAP_TOUCH_BOUNDS = 65536
+CAP_PREFERENCE_EVENTS = 131072
+REQUIRED_CAPABILITIES = {
+    'world-clock': CAP_TOUCH_BOUNDS,
+    'device-info': CAP_TOUCH_BOUNDS | CAP_PREFERENCE_EVENTS,
+}
 ASSETS = './assets/store/'
 
 
@@ -36,8 +41,9 @@ def metadata(project, manifest, info, data, sha):
             or info['components'] != [{'id': 'main', 'type': 2 if face else 1}]):
         raise ValueError(f'Unexpected Spark package: {project}')
     capabilities = info.get('required_capabilities')
+    required = REQUIRED_CAPABILITIES.get(project, 0)
     if (type(capabilities) is not int or not 0 <= capabilities <= 2**53 - 1
-            or (project == 'world-clock' and not capabilities & CAP_TOUCH_BOUNDS)):
+            or (capabilities & required) != required):
         raise ValueError(f'Unexpected required_capabilities: {project}')
     permissions = [entry['id'] for entry in info['permissions']]
     if (any(entry['scope'] for entry in info['permissions'])

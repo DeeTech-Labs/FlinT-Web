@@ -35,6 +35,7 @@ function readSaved(value) {
 }
 
 const CAP_TOUCH_BOUNDS = 65536;
+const CAP_PREFERENCE_EVENTS = 131072;
 
 function hasTouchBounds(pkg) {
   return (pkg.required_capabilities & CAP_TOUCH_BOUNDS) !== 0;
@@ -42,11 +43,19 @@ function hasTouchBounds(pkg) {
 
 function validCapabilities(pkg) {
   return Number.isSafeInteger(pkg.required_capabilities) && pkg.required_capabilities >= 0 &&
-    (pkg.id !== "flint.world-clock" || hasTouchBounds(pkg));
+    (pkg.id !== "flint.world-clock" || hasTouchBounds(pkg)) &&
+    (pkg.id !== "flint.device-info" ||
+      (hasTouchBounds(pkg) && (pkg.required_capabilities & CAP_PREFERENCE_EVENTS) !== 0));
 }
 
 function updateNotice(pkg, version, lang) {
-  if (pkg.type !== "app" || !hasTouchBounds(pkg)) return "";
+  if (pkg.type !== "app") return "";
+  if (pkg.required_capabilities & CAP_PREFERENCE_EVENTS) {
+    return lang === "ru"
+      ? `Если Ignite Hub сообщает, что часы не отслеживают смену языка или режима питания, обнови FlinT OS до версии ${version} и подключись заново.`
+      : `If Ignite Hub says the watch cannot detect language or power mode changes, update FlinT OS to ${version} and reconnect.`;
+  }
+  if (!hasTouchBounds(pkg)) return "";
   return lang === "ru"
     ? `Если Ignite Hub сообщает, что часы не отслеживают выход пальца за границы кнопки, обнови FlinT OS и подключись заново. Версия ОС для этой подборки — ${version}.`
     : `If Ignite Hub says the watch cannot track a finger sliding off a button, update FlinT OS and reconnect. This collection uses ${version}.`;

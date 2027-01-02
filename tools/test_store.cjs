@@ -137,3 +137,24 @@ test("only apps requiring touch bounds show the localized OS update instruction"
     assert.equal(updateNotice({ ...app, type: "watchface" }, version, lang), "");
   }
 });
+
+test("Device Info requires both touch bounds and preference events during transfer", () => {
+  const device = { id: "flint.device-info", type: "app", required_capabilities: 202947 };
+  assert.ok(validCapabilities(device));
+  for (const mask of [6339, 71875, 137411, undefined, "202947"]) {
+    assert.equal(validCapabilities({ ...device, required_capabilities: mask }), false);
+  }
+});
+
+test("preference events take priority in the localized OS update guidance", () => {
+  const app = { id: "flint.device-info", type: "app", required_capabilities: 202947 };
+  const version = "0.3.0-preview.7";
+  for (const lang of ["ru", "en"]) {
+    const notice = updateNotice(app, version, lang);
+    assert.ok(notice.includes(version));
+    assert.match(notice, lang === "ru" ? /языка или режима питания.*подключись заново/ : /language or power mode changes.*reconnect/);
+    assert.doesNotMatch(notice, /пальца|finger|65536|131072|202947/);
+    assert.equal(updateNotice({ ...app, required_capabilities: 137411 }, version, lang), notice);
+    assert.equal(updateNotice({ ...app, type: "watchface" }, version, lang), "");
+  }
+});
