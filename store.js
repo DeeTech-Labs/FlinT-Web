@@ -32,6 +32,24 @@ function readSaved(value) {
   return new Set();
 }
 
+function openCard(event, history, showPackage) {
+  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+      event.shiftKey || event.altKey) return;
+  const link = event.currentTarget;
+  history.pushState({ flintStoreCard: link.hash }, "", link.href);
+  event.preventDefault();
+  showPackage();
+}
+
+function closeCard(history, location) {
+  if (history.state?.flintStoreCard === location.hash) {
+    history.back();
+  } else {
+    // A shared URL has no known catalog entry to return to.
+    history.replaceState(history.state, "", location.href.split("#")[0]);
+  }
+}
+
 function startStore(data) {
   document.querySelector(".store-tools").hidden = false;
   const catalog = document.querySelector("#catalog");
@@ -76,6 +94,7 @@ function startStore(data) {
   function card(pkg) {
     const article = element("article");
     const open = link("", "#" + pkg.id);
+    open.addEventListener("click", event => openCard(event, history, showPackage));
     const preview = element("div", "", "store-shot");
     preview.append(image(pkg));
     open.append(preview, element("h2", name(pkg)), element("span", type(pkg) + " · v" + pkg.version));
@@ -181,7 +200,7 @@ function startStore(data) {
   window.addEventListener("hashchange", showPackage);
   dialog.addEventListener("close", () => {
     if (!dialog.open && data.packages.some(pkg => "#" + pkg.id === location.hash)) {
-      history.replaceState(null, "", location.href.split("#")[0]);
+      closeCard(history, location);
     }
   });
   document.querySelector("#language").addEventListener("click", localize);
@@ -194,6 +213,6 @@ function startStore(data) {
   localize();
 }
 
-if (typeof module !== "undefined") module.exports = { matchesPackage, readSaved };
+if (typeof module !== "undefined") module.exports = { matchesPackage, readSaved, openCard, closeCard };
 else if (globalThis.flintStore?.packages?.length) startStore(globalThis.flintStore);
 else document.querySelector("#unavailable").hidden = false;
