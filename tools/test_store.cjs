@@ -168,19 +168,26 @@ test("World Clock card and details use the package version in both languages", (
   }
 });
 
-test("World Clock explains manual time and checkpoint recovery for each preview", () => {
-  const clock = { id: "flint.world-clock", type: "app", version: 4, required_capabilities: 71875 };
-  for (const preview of ["0.4.0-preview.1", "0.4.0-preview.2"]) {
-    for (const lang of ["ru", "en"]) {
-      const notice = updateNotice(clock, preview, lang);
-      assert.ok(notice.includes(preview) && notice.includes("v4"));
-      assert.ok(updateNotice({ ...clock, version: 3 }, preview, lang).includes("v3"));
-      assert.match(notice, lang === "ru"
-        ? /вручную.*Сверьте время.*исчезнет.*сохранённой отметки.*Ignite Hub.*заново/
-        : /Check time.*clears.*manual.*checkpoint.*Ignite Hub.*reconnect/);
-    }
+test("World Clock explains manual time only for the preview that supports it", () => {
+  const clock = { id: "flint.world-clock", type: "app", required_capabilities: 71875 };
+  const first = "0.4.0-preview.1";
+  const second = "0.4.0-preview.2";
+  for (const lang of ["ru", "en"]) {
+    const v3 = { ...clock, version: 3 };
+    const v4 = { ...clock, version: 4 };
+    assert.match(packageLabel(v3, lang), /v3$/);
+    assert.match(packageLabel(v4, lang), /v4$/);
+    const earlier = updateNotice(v3, first, lang);
+    assert.equal(earlier, updateNotice({ ...clock, id: "flint.timer" }, first, lang));
+    assert.ok(earlier.includes(first) && !earlier.includes(second));
+    assert.doesNotMatch(earlier, /manual|checkpoint|Check time|вручную|Сверьте время|отметки/);
+
+    const current = updateNotice(v4, second, lang);
+    assert.ok(current.includes(second) && !current.includes(first));
+    assert.match(current, lang === "ru"
+      ? /вручную.*Сверьте время.*исчезнет.*из сохранённой отметки.*вернётся.*Ignite Hub.*заново/
+      : /Check time.*clears.*manual.*returns after a checkpoint restore.*Ignite Hub.*reconnect/);
   }
-  assert.equal(updateNotice({ ...clock, required_capabilities: 6339 }, "preview", "en"), "");
 });
 
 const notes = { id: "flint.notes", type: "app", name: "Notes", version: 1, publisher: "deetech",

@@ -79,10 +79,10 @@ function updateNotice(pkg, version, lang) {
       : `If Ignite Hub says the watch cannot detect language or power mode changes, update FlinT OS to ${version} and reconnect.`;
   }
   if (!hasTouchBounds(pkg)) return "";
-  if (pkg.id === "flint.world-clock") {
+  if (pkg.id === "flint.world-clock" && pkg.version >= 4) {
     return lang === "ru"
-      ? `Для «Мирового времени» v${pkg.version} установи FlinT OS ${version}. Когда часы примут время, заданное вручную, надпись «Сверьте время» исчезнет. При восстановлении времени из сохранённой отметки она появится снова. Если Ignite Hub сообщает, что часы не отслеживают выход пальца за границы кнопки, обнови ОС и подключись заново.`
-      : `Use FlinT OS ${version} with World Clock v${pkg.version}. The “Check time” warning clears when the watch accepts a manual time setting. It returns after a checkpoint restore. If Ignite Hub says the watch cannot track a finger sliding off a button, update the OS and reconnect.`;
+      ? `Установи FlinT OS ${version}. Когда часы примут время, заданное вручную, надпись «Сверьте время» исчезнет. При восстановлении времени из сохранённой отметки она вернётся. Если Ignite Hub сообщает, что часы не отслеживают выход пальца за границы кнопки, обнови ОС и подключись заново.`
+      : `Use FlinT OS ${version}. “Check time” clears when the watch accepts a manual time setting. It returns after a checkpoint restore. If Ignite Hub says the watch cannot track a finger sliding off a button, update the OS and reconnect.`;
   }
   return lang === "ru"
     ? `Если Ignite Hub сообщает, что часы не отслеживают выход пальца за границы кнопки, обнови FlinT OS и подключись заново. Версия ОС для этой подборки — ${version}.`
