@@ -1,0 +1,62 @@
+# Spark watchfaces · Локальная сборка
+
+Из корня FlinT-Web укажите каталог с локальными flint_os, flint_flare и
+Flint-IgniteSDK с тегами и историей выбранной в Downloads тройки.
+Нужны Linux, Git, Python 3.12+ с Pillow, CMake 3.21+, Ninja, C++20,
+Node.js 22+ и активированный Emscripten 4.0.21 (emsdk_env.sh).
+
+```sh
+mkdir -p temp/home build
+HOME="$PWD/temp/home" TMPDIR="$PWD/temp" EM_CACHE="$PWD/build/em-cache" nice -n 17 \
+  python3 -B tools/build_spark.py --checkouts-root ..
+```
+
+Сборка проверяет теги, gitlink и контракт, распаковывает выбранный коммит
+SDK в temp/ и собирает нативные ignite-check, ignite-run и Wasm в build/
+по одному заданию. Пакеты Essential, Dusk и Mono проходят проверку Store.
+Они вместе с двумя локалями и темой встроены в файловую систему модуля.
+Lua выключена. Выбрать можно только встроенный ID. Устройство не требуется.
+
+Node проверяет каждый байт RGB относительно PPM от ignite-run, непрозрачность,
+сроки Core, переходы минуты и суток, смену языка, смещения и циферблата.
+После успеха комплект находится в build/spark/. Храните все файлы вместе,
+включая NOTICE.txt с условиями SDK и шрифтов. Сборка не обновляет сайт.
+
+## Build and API
+
+From the Web root, run the command above with the parent of the three local
+checkouts. Use Linux, Git, Python 3.12+ with Pillow, CMake 3.21+, Ninja,
+a C++20 compiler, Node.js 22+ and an activated Emscripten 4.0.21.
+The build verifies the Downloads pins and contract, archives the selected SDK,
+and builds native tools and Wasm serially. Node compares every RGB byte with
+ignite-run across minute and midnight transitions, checks opacity, Core wake
+times, switching and invalid input. Keep the entire build/spark/ directory
+together, including NOTICE.txt. No site deployment is performed.
+
+```js
+import {createSpark} from './spark.mjs';
+
+const preview = await createSpark();
+const now = new Date();
+const {rgba, nextWakeMs} = preview.render(
+    'flint.face.dusk', now.getTime(), -now.getTimezoneOffset(), 'en'
+);
+const image = new ImageData(rgba, 280, 240);
+```
+
+Each instance has isolated in-memory state and exposes sdk, version and faces.
+Only embedded IDs and ru/en are accepted. There is no Lua or package upload.
+Use integer Unix milliseconds from 1700000000000 through 4102444800999
+and minutes east of UTC from −720 through +840. Invalid input throws RangeError.
+Each call returns a fresh RGBA buffer. Schedule the next call after
+`Math.max(0, nextWakeMs - Date.now())` milliseconds. Read the time and offset
+again on each call and refresh immediately on selection or visibility changes.
+The only runtime assets are the neighboring ES modules and core.wasm.
+
+При повторной попытке импортируйте `./assets/spark/spark.mjs?retry=1`
+и увеличивайте номер при каждой следующей ошибке. Повторно вызовите
+`createSpark()`. Этот же параметр получат оба модуля и core.wasm.
+
+On failure, import `./assets/spark/spark.mjs?retry=1` and call
+`createSpark()` again. Increment the positive integer on each retry. The
+query propagates to both dependencies and core.wasm. Omit it on first use.
