@@ -600,3 +600,91 @@ footer .text-link { color: #c1bfc0; font-size: 14px; font-weight: 400; gap: 6px;
   .download-links { clear: both; }
   .channels { margin-top: 8px; }
 }
+
+/* Ignite Store */
+@media (min-width: 1081px) and (max-width: 1279px) {
+  .bar nav { gap: 16px; }
+}
+.store { padding-block: clamp(36px, 5vw, 76px); overflow-wrap: anywhere; }
+.store-intro { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 32px; }
+.store h1 { margin: 16px 0 0; font-size: clamp(46px, 7vw, 96px); }
+.install { color: var(--muted); max-width: 52ch; }
+.install summary { color: #ffad77; font-weight: 600; cursor: pointer; padding-block: 13px; }
+.install p { font-size: 16px; }
+.store-tools { margin-bottom: 18px; }
+.store-search { flex: 1 1 240px; max-width: 360px; }
+.store-search input {
+  background: #18181a;
+  color: var(--ink);
+  border: 1px solid #575658;
+  border-radius: 14px;
+  font: inherit;
+  padding: 14px 16px;
+  width: 100%;
+  min-height: 56px;
+}
+.store-search input::placeholder { color: var(--muted); }
+#result { font-size: 15px; margin-bottom: 16px; }
+#catalog { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 20px; }
+#catalog article { position: relative; }
+#catalog a { display: block; border-radius: 18px; }
+.store-shot {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 65%, #302c29, #1a1a1c 75%);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 12%;
+}
+.store-shot img { display: block; width: 100%; height: auto; border-radius: 15.357% / 17.917%; box-shadow: 0 9px 22px #0006; }
+#catalog a:hover .store-shot { border-color: var(--accent); }
+#catalog h2 { font-size: clamp(20px, 1.8vw, 26px); margin: 16px 46px 6px 0; line-height: 1.16; }
+#catalog span { color: var(--muted); font-size: 14px; }
+.save { position: absolute; bottom: 6px; right: 0; width: 44px; height: 44px; border-radius: 50%; font-size: 23px; background: #202023; color: #bab7b4; }
+.save:hover { background: #353435; }
+.save[aria-pressed="true"] { color: var(--accent); background: #402719; }
+body:has(#package[open]) { overflow: hidden; }
+#package {
+  margin: auto;
+  width: min(94vw, 760px);
+  max-width: none;
+  max-height: 90dvh;
+  padding: clamp(18px, 3vw, 36px);
+  border: 1px solid #484749;
+  border-radius: 22px;
+  background: var(--base);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+#package::backdrop { background: #000b; }
+#package form { position: sticky; top: 0; height: 0; z-index: 1; }
+#package .close { font: 26px/1 sans-serif; display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; border-radius: 50%; background: #29292b; }
+.package-head { display: grid; grid-template-columns: 40% 1fr; gap: 24px; align-items: center; }
+.package-head .store-shot { padding: 0; background: none; border: 0; }
+.package-head h2 { font-size: clamp(26px, 4vw, 40px); margin: 16px 0 8px; }
+.package-head .eyebrow { padding-right: 52px; }
+.package-head .button { margin-top: 16px; padding: 12px 20px; }
+#package .install { margin-top: 15px; }
+#package dl { display: grid; grid-template-columns: 35% minmax(0, 1fr); margin: 8px 0; }
+#package dt, #package dd { border-top: 1px solid var(--line); padding-block: 10px; line-height: 1.45; }
+#package dt { padding-right: 12px; }
+#package dd { font: 14px/1.45 var(--mono); margin: 0; }
+@media (max-width: 1060px) {
+  #catalog { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .store-search { max-width: none; }
+}
+@media (max-width: 760px) {
+  #catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .store-tools fieldset { width: 100%; }
+  .package-head { grid-template-columns: 1fr; gap: 16px; }
+  .package-head .store-shot { width: min(64%, 280px); margin-inline: auto; }
+}
+@media (max-width: 540px) {
+  .store-intro { margin-bottom: 14px; }
+  #catalog { grid-template-columns: 1fr; gap: 24px; }
+  .store-shot { padding: 24px; }
+  .store-shot img { max-width: 280px; }
+  #package dl { display: block; }
+  #package dt { padding-bottom: 2px; }
+  #package dd { border: 0; padding-top: 0; }
+}

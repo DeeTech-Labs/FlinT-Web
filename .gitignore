@@ -4,3 +4,7 @@ __pycache__/
 # Project-local build and temporary artifacts
 /build/
 /temp/
+
+# Rebuilt from the latest coordinated Spark preview
+/store.data.js
+/assets/store/
