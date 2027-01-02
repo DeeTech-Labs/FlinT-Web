@@ -7,7 +7,7 @@ Node.js 22+ и активированный Emscripten 4.0.21 (emsdk_env.sh).
 
 ```sh
 mkdir -p temp/home build
-HOME="$PWD/temp/home" TMPDIR="$PWD/temp" EM_CACHE="$PWD/build/em-cache" nice -n 17 \
+HOME="$PWD/temp/home" TMPDIR="$PWD/temp" EM_CACHE="$PWD/build/em-cache" nice -n 18 \
   python3 -B tools/build_spark.py --checkouts-root ..
 ```
 
@@ -15,7 +15,10 @@ HOME="$PWD/temp/home" TMPDIR="$PWD/temp" EM_CACHE="$PWD/build/em-cache" nice -n 
 SDK в temp/ и собирает нативные ignite-check, ignite-run и Wasm в build/
 по одному заданию. Пакеты Essential, Dusk и Mono проходят проверку Store.
 Они вместе с двумя локалями и темой встроены в файловую систему модуля.
-Lua выключена. Выбрать можно только встроенный ID. Устройство не требуется.
+Встроенный Lua из SDK исполняет заводские приложения с ограничениями памяти
+и числа инструкций. Для демонстрации доступны только встроенные пакеты.
+Штатный циферблат остаётся в factory, три примера Core устанавливает в MEMFS.
+Состояние каждого экземпляра хранится до его удаления.
 
 Node проверяет каждый байт RGB относительно PPM от ignite-run, непрозрачность,
 сроки Core, переходы минуты и суток, смену языка, смещения и циферблата.
@@ -45,13 +48,59 @@ const image = new ImageData(rgba, 280, 240);
 ```
 
 Each instance has isolated in-memory state and exposes sdk, version and faces.
-Only embedded IDs and ru/en are accepted. There is no Lua or package upload.
+Only embedded IDs and ru/en are accepted. The SDK runs factory scripts with its
+memory and instruction limits. The adapter has no package import or hardware
+callbacks. The factory clock, launcher and chooser come from the same SDK
+archive as the three bundled store examples.
 Use integer Unix milliseconds from 1700000000000 through 4102444800999
 and minutes east of UTC from −720 through +840. Invalid input throws RangeError.
 Each call returns a fresh RGBA buffer. Schedule the next call after
 `Math.max(0, nextWakeMs - Date.now())` milliseconds. Read the time and offset
 again on each call and refresh immediately on selection or visibility changes.
 The only runtime assets are the neighboring ES modules and core.wasm.
+
+## Жесты · Interactive sessions
+
+Создайте отдельный экземпляр через `await createSpark()`. Вызов
+`frame(utcMs, offsetMinutes, locale, action)` обновляет Core. Для планового
+кадра опустите action. Удерживайте экран 600 мс, листайте циферблаты и
+нажмите «Выбрать». Свайп влево с часов открывает меню. Для возврата ведите
+вверх от нижнего края экрана. Для быстрого просмотра берите ID из `faces`,
+для интерактивного режима из `demoFaces` (включая `system.clock`).
+Синхронизируйте переключатели с `activeId`.
+При смене языка сайта Core перезапускает активный скрипт для перевода
+подписей. Незавершённый ввод в этом приложении может сброситься.
+Для сброса отмените запланированные вызовы и замените экземпляр новым.
+Панель и аппаратные уведомления в профиле отключены. Будильник и таймер
+можно настроить в пределах сеанса. Демонстрация не подаёт сигналов.
+
+The profile disables the quick panel and hardware notifications. Timer and
+alarm settings are local to the session. The demo does not deliver alerts.
+
+Use `faces` for the quick preview and `demoFaces` for the interactive selector,
+which includes `system.clock`. Changing the site language reloads the foreground
+script to refresh its labels and may discard uncommitted edits.
+Use a separate instance for the interactive session. Call
+`demo.frame(utcMs, offsetMinutes, locale, action)` with one of these actions.
+
+| Action | Meaning |
+| --- | --- |
+| omitted | Advance the model to the requested instant |
+| `{type: 'select', id}` | Explicit radio selection |
+| `{type: 'down', x, y}`, `move`, `up` | One captured pointer in integer 280 × 240 screen coordinates |
+| `{type: 'cancel'}` | Cancel on capture loss or leaving the screen |
+| `{type: 'blur'}`, `{type: 'focus'}` | Drop the contact on blur and accept fresh presses after focus |
+
+Use blur as the first action for an initially unfocused session. Send a new
+time and offset on resume. Use the returned `activeId` to check the matching
+radio without dispatching a selection event. `foreground` identifies the main
+runtime package. The chooser is an overlay. Use the returned absolute Core
+deadline `nextWakeMs`, including immediate wakes. A null deadline waits for
+input. Cancel pending callbacks before replacing the instance on reset.
+
+Node replays the input trace against the native SDK and checks roles and
+deadlines. Pixel checks cover the clocks and the stock selection. Directory
+iteration order can differ between the native filesystem and MEMFS.
 
 При повторной попытке импортируйте `./assets/spark/spark.mjs?retry=1`
 и увеличивайте номер при каждой следующей ошибке. Повторно вызовите

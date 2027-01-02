@@ -1,4 +1,11 @@
+#ifdef __EMSCRIPTEN__
 #include <emscripten/emscripten.h>
+#else
+#include <iostream>
+#define EMSCRIPTEN_KEEPALIVE
+#endif
+#include <algorithm>
+#include <cstdio>
 #include <flint/core.h>
 #include <memory>
 
@@ -12,7 +19,7 @@ uint64_t nowMs = 1000;
 uint64_t previousUtcMs;
 std::unique_ptr<Core> core;
 uint16_t pixels[280 * 240];
-int currentFace = -1, currentLocale = -1, currentOffset = -1000;
+int currentFace = 0, currentLocale = -1, currentOffset = -1000;
 
 bool request(Method method, const Writer &writer) {
     Session session{true, true, 1};
@@ -34,15 +41,29 @@ bool advance(uint64_t utcMs) {
     const auto seconds = utcMs / 1000;
     if (!core) {
         Platform platform;
+        platform.read_only_factory = true;
         platform.monotonic = [] { return nowMs; };
         platform.rtc_read = [seconds](uint64_t &epoch) {
             epoch = seconds;
             return Error::ok;
         };
-        core = std::make_unique<Core>("/storage", "/factory", platform);
+        core = std::make_unique<Core>("storage", "factory", platform);
         const auto result = core->begin();
-        if (result != Error::ok && result != Error::source_unavailable)
+        if (result != Error::ok)
             return false;
+        // Keep the SDK's stock face as the only factory clock. The chooser
+        // identifies its Default button by factory provenance.
+        for (const std::string id : faces) {
+            if (id == "system.clock")
+                continue;
+            const auto path = "examples/" + id + ".ignit";
+            const auto stage = core->packages().staging();
+            std::string installed;
+            if (std::rename(path.c_str(), stage.c_str()) ||
+                core->packages().commit(stage, installed) != Error::ok || installed != id)
+                return false;
+        }
+        currentFace = int(std::size(faces)) - 1;
         nowMs += utcMs % 1000;
     } else if (utcMs < previousUtcMs) {
         Writer epoch;
@@ -62,9 +83,20 @@ extern "C" EMSCRIPTEN_KEEPALIVE const uint16_t *spark_pixels() {
     return pixels;
 }
 
+extern "C" EMSCRIPTEN_KEEPALIVE int spark_face() {
+    return currentFace;
+}
+
+extern "C" EMSCRIPTEN_KEEPALIVE const char *spark_foreground() {
+    return core->runtime().manifest().id.c_str();
+}
+
 extern "C" EMSCRIPTEN_KEEPALIVE double spark_render(
-    unsigned face, double milliseconds, int offset, int russian) {
-    if (face >= std::size(faces) ||
+    int face, double milliseconds, int offset, int russian, int input, int x, int y) {
+    constexpr InputKind kinds[] = {InputKind::touch_down, InputKind::touch_move,
+        InputKind::touch_up, InputKind::touch_cancel, InputKind::focus_lost,
+        InputKind::focus_gained};
+    if (face < -1 || face >= int(std::size(faces)) || input < 0 || input > int(std::size(kinds)) ||
         !(milliseconds >= 1700000000000. && milliseconds < 4102444801000.) || offset < -720 ||
         offset > 840 || (russian != 0 && russian != 1))
         return -1;
@@ -81,16 +113,39 @@ extern "C" EMSCRIPTEN_KEEPALIVE double spark_render(
     if (russian != currentLocale) {
         if (!selectRole(Role::locale, russian ? "system.locale-ru/ru" : "system.locale/en"))
             return -4;
+        // Factory scripts such as Timer capture translations on load. Follow
+        // Settings' language action for the visible app, preserving the clock role.
+        const auto &runtime = core->runtime();
+        if (face < 0 && runtime.scripted()) {
+            const auto id = runtime.manifest().id;
+            const auto component = runtime.component().id;
+            if (core->launch(id, component) != Error::ok)
+                return -11;
+        }
         currentLocale = russian;
     }
-    if (int(face) != currentFace) {
+    if (face >= 0) {
         if (!selectRole(Role::clock, std::string(faces[face]) + "/main"))
             return -5;
-        currentFace = int(face);
+        currentFace = face;
     }
-    core->tick();
-    if (core->runtime().scripted() || core->runtime().manifest().id != faces[face])
+    // Declarative faces consume focus loss in Core and have no Lua focus queue.
+    if (input && kinds[input - 1] == InputKind::focus_gained && !core->runtime().scripted())
+        input = 0;
+    if (input &&
+        core->postInput({kinds[input - 1], 0, core->runtime().generation(), int16_t(x), int16_t(y),
+            0, nowMs}) != Error::ok)
         return -6;
+    core->tick();
+    if (core->lastLogicError() != Error::ok)
+        return -9;
+    const auto &runtime = core->runtime();
+    if (runtime.component().role == Role::clock) {
+        const auto found = std::find(std::begin(faces), std::end(faces), runtime.manifest().id);
+        if (found == std::end(faces))
+            return -10;
+        currentFace = int(found - faces);
+    }
     FlintRender::Scene scene;
     if (core->scene(scene) != Error::ok || !scene.valid || scene.width != 280 ||
         scene.height != 240)
@@ -98,7 +153,23 @@ extern "C" EMSCRIPTEN_KEEPALIVE double spark_render(
     FlintRender::Canvas canvas(pixels, scene.width, scene.height);
     core->paint(scene, canvas);
     const auto wake = core->nextWake();
-    if (wake <= nowMs || wake == UINT64_MAX)
-        return -8;
-    return milliseconds + double(wake - nowMs);
+    if (wake == UINT64_MAX)
+        return 0;
+    return milliseconds + (wake > nowMs ? double(wake - nowMs) : 0.);
 }
+
+#ifndef __EMSCRIPTEN__
+// Replay an input trace against the same SDK in a private test directory.
+int main() {
+    int face, offset, russian, input, x, y;
+    uint64_t utc;
+    while (std::cin >> face >> utc >> offset >> russian >> input >> x >> y) {
+        const auto wake = spark_render(face, double(utc), offset, russian, input, x, y);
+        if (wake < 0)
+            return 1;
+        std::cout << uint64_t(wake) << ' ' << spark_face() << ' ' << spark_foreground() << '\n';
+        std::cout.write(reinterpret_cast<const char *>(pixels), sizeof(pixels));
+    }
+    return std::cin.eof() && std::cout.good() ? 0 : 1;
+}
+#endif
