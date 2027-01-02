@@ -8,7 +8,13 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const read = name => fs.readFileSync(path.join(root, name));
-const data = read("store.data.js").toString("utf8");
+const checksums = JSON.parse(read("build/store-checksums.json").toString("utf8"));
+function verified(name) {
+  const bytes = read(name);
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), checksums[name], name);
+  return bytes;
+}
+const data = verified("store.data.js").toString("utf8");
 const prefix = "globalThis.flintStore = ";
 assert(data.startsWith(prefix) && data.endsWith(";\n"), "Malformed store.data.js");
 const catalog = JSON.parse(data.slice(prefix.length, -2));
@@ -23,7 +29,7 @@ const referenced = new Set();
 function asset(url, file) {
   assert.equal(url, "./assets/store/" + file);
   referenced.add(file);
-  const bytes = read(url);
+  const bytes = verified("assets/store/" + file);
   assert(bytes.length, "Empty " + file);
   return bytes;
 }
@@ -47,5 +53,6 @@ for (const item of catalog.packages) {
   }
 }
 assert.deepEqual(new Set(fs.readdirSync(path.join(root, "assets/store"))), referenced);
+assert.equal(Object.keys(checksums).length, referenced.size + 1);
 console.log("Checked %d downloads, %d localized frames and notices for %s",
   ids.size, ids.size * 2, catalog.version);

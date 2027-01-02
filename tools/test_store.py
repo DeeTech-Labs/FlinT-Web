@@ -1,5 +1,6 @@
 """Exercise catalog metadata with in-memory project and ignite-check fixtures."""
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -150,6 +151,9 @@ class StorePublicationTests(unittest.TestCase):
             self.prepare(version)
             store.publish(self.stage, self.root)
             self.check_files(self.root, version)
+            checksums = json.loads((self.root / 'build/store-checksums.json').read_text())
+            self.assertEqual(checksums, {name: hashlib.sha256(version + name.encode()).hexdigest()
+                                         for name in self.files})
             if version == b'first':
                 other.write_bytes(b'logo')
         self.assertEqual(other.read_bytes(), b'logo')

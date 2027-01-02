@@ -108,10 +108,17 @@ def publish(stage, root):
     if target.is_symlink() or (target.exists() and any(
             p.name not in expected or p.is_symlink() or not p.is_file() for p in target.iterdir())):
         raise ValueError(f'Unexpected entries in {target}. Review before rebuilding the catalog.')
+    # Preserve the validator's exact output through the transfer to the Pages job.
+    files = [stage / 'store.data.js', *assets.iterdir()]
+    checksums = {p.relative_to(stage).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                 for p in files}
+    (root / 'build').mkdir(exist_ok=True)
     target.mkdir(parents=True, exist_ok=True)
     for path in assets.iterdir():
         path.replace(target / path.name)
     (stage / 'store.data.js').replace(root / 'store.data.js')
+    (root / 'build/store-checksums.json').write_text(
+        json.dumps(checksums, indent=2, sort_keys=True) + '\n', encoding='utf-8')
 
 
 def build_catalog(checkouts_root, root=ROOT):
