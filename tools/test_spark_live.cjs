@@ -158,7 +158,7 @@ test("scaled glass maps into 280 × 240, including all four R5 arcs", () => {
   }
 });
 
-function controls() {
+function controls(deliver) {
   const events = [], captured = new Set();
   const canvas = Object.assign(new EventTarget(), {
     ownerDocument: new EventTarget(),
@@ -169,7 +169,7 @@ function controls() {
     hasPointerCapture: id => captured.has(id),
     releasePointerCapture: id => captured.delete(id),
   });
-  const input = sparkInput(canvas, () => state.active, event => events.push(event));
+  const input = sparkInput(canvas, () => state.active, deliver ?? (event => events.push(event)));
   const state = {
     input, events, active: true,
     fire(type, params = {}) {
@@ -318,4 +318,30 @@ test("a coalesced excursion outside R5 cancels before re-entry and suppresses re
   fire("pointermove", { ...origin, getCoalescedEvents: () => [atPixel(14, 14), atPixel(10, 10), origin] });
   fire("pointerup", origin);
   assert.deepEqual(events, [{ type: "down", x: 16, y: 16 }, { type: "move", x: 14, y: 14 }, { type: "cancel" }]);
+});
+
+test("grouped motion presents only the endpoint, release or first cancellation", async () => {
+  const deliveries = [];
+  const view = fixture({
+    sample(_, now, offset, action) { deliveries.push(["sample", action.type, action.x]); },
+    paint(_, now, offset, action) {
+      if (action) deliveries.push(["paint", action.type, action.x]);
+      return now + 1000;
+    },
+  });
+  await view.start();
+  const { fire } = controls(view.send);
+  fire("pointerdown", atPixel(20, 50));
+  fire("pointermove", { ...atPixel(24, 50), getCoalescedEvents: () => [atPixel(21, 50), atPixel(23, 50)] });
+  assert.equal(view.timers.size, 1);
+  fire("pointerup", { ...atPixel(26, 50), getCoalescedEvents: () => [atPixel(25, 50), atPixel(26, 50)] });
+  fire("pointerdown", atPixel(16, 16));
+  fire("pointermove", { ...atPixel(16, 16), getCoalescedEvents: () => [atPixel(14, 14), atPixel(10, 10)] });
+  fire("pointerup", atPixel(16, 16));
+  assert.deepEqual(deliveries, [
+    ["paint", "down", 20], ["sample", "move", 21], ["sample", "move", 23], ["paint", "move", 24],
+    ["sample", "move", 25], ["paint", "up", 26],
+    ["paint", "down", 16], ["sample", "move", 14], ["paint", "cancel", undefined],
+  ]);
+  assert.equal(view.timers.size, 1);
 });
