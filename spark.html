@@ -8,7 +8,9 @@
   <meta name="theme-color" content="#0d0d0e">
   <link rel="icon" href="./assets/FlinT_logo.webp" type="image/webp">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./spark-live.css">
   <script src="./site.js" defer></script>
+  <script src="./spark-live.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main" data-ru="К содержанию">Skip to content</a>
@@ -78,6 +80,38 @@
         <dd>Ignite · .ignit</dd>
       </div>
     </dl>
+
+    <section class="wrap section split live" id="faces" aria-labelledby="faces-title" hidden>
+      <div class="pitch">
+        <p class="eyebrow" data-ru="Циферблаты / Ignite">Watch faces / Ignite</p>
+        <h2 id="faces-title" data-ru="Твоё время на Spark.">Your time on Spark.</h2>
+        <p class="lead" data-ru="Выбери циферблат. Движок Ignite покажет твоё местное время прямо в браузере.">Choose a watch face. The Ignite engine shows your local time right in the browser.</p>
+      </div>
+      <fieldset>
+        <legend class="sr" data-ru="Циферблат Spark">Spark watch face</legend>
+        <div class="device">
+          <div class="glass">
+            <div class="screen">
+              <canvas width="280" height="240" role="img" hidden></canvas>
+              <button class="button" type="button">
+                <span data-ru="Запустить">Start preview</span>
+                <span data-ru="Загрузка…" hidden>Loading…</span>
+                <span data-ru="Повторить" hidden>Retry</span>
+              </button>
+            </div>
+            <b class="etch" aria-hidden="true">FlinT</b>
+          </div>
+        </div>
+        <div class="modes">
+          <label><input class="sr" type="radio" name="face" value="flint.face.essential" checked>Essential</label>
+          <label><input class="sr" type="radio" name="face" value="flint.face.dusk">Dusk</label>
+          <label><input class="sr" type="radio" name="face" value="flint.face.mono">Mono</label>
+        </div>
+        <div role="status">
+          <p hidden data-ru="Не удалось показать циферблат. Проверь подключение и повтори попытку.">Couldn’t display the face. Check your connection and try again.</p>
+        </div>
+      </fieldset>
+    </section>
 
     <section class="wrap section" id="setup">
       <header>
