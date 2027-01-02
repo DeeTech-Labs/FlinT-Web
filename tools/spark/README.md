@@ -70,6 +70,19 @@ The only runtime assets are the neighboring ES modules and core.wasm.
 Просмотренный вариант при этом не применяется. Для быстрого просмотра берите ID из `faces`,
 для интерактивного режима из `demoFaces` (включая `system.clock`).
 Синхронизируйте переключатели с `activeId`.
+
+Поле `frame(...).chooser` равно `null`, пока окно выбора скрыто. На карточке
+и в полном просмотре оно содержит `id` пакета, `name`, номер с единицы
+`index`, число вариантов `count`, признаки текущего выбора `selected` и
+полного просмотра `preview`, действие `action` и локализованную ошибку
+`error` или `null`. Для подписи кнопки используйте `action` (`done` — «Готово»,
+`apply` — «Выбрать»). В меню даже у текущего циферблата возможно `apply`.
+
+Передавайте обычные пары `down` и `up` в центр кнопки. Назад (28, 28),
+предыдущий (28, 90), следующий (252, 90), просмотр (140, 150),
+штатный (70, 204), действие (207, 204). Касание (140, 120) в полном
+просмотре возвращает карточку.
+
 При смене языка сайта Core перезапускает активный скрипт для перевода
 подписей. Незавершённый ввод в этом приложении может сброситься.
 Длительность касаний и таймера определяется по `performance.now()`.
@@ -127,6 +140,16 @@ radio without dispatching a selection event. `foreground` identifies the main
 runtime package. The chooser is an overlay. Use the returned absolute Core
 deadline `nextWakeMs`, including immediate wakes. A null deadline waits for
 input. Cancel pending callbacks before replacing the instance on reset.
+
+The interactive frame returns `chooser: null` when the chooser is hidden.
+The card and full preview expose the package `id`, `name`, one-based `index`,
+`count`, `selected`, `action`, `preview` and a localized `error` or `null`.
+Use `action` for the button label (`done` or `apply`). In the launcher even
+the selected face can offer Apply. Use the ID for identity across sessions.
+
+Send ordinary down/up pairs at Back (28, 28), Previous (28, 90), Next (252, 90),
+Preview (140, 150), Default (70, 204) or the action (207, 204). Tap (140, 120)
+in full preview to return to the card.
 
 Touch and countdown durations use `performance.now()`. Tests can inject a
 nondecreasing millisecond clock with `createSpark(() => tickMs)` and advance

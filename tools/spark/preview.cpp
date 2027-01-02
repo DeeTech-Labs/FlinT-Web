@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <flint/core.h>
 #include <memory>
+#include <string>
 
 namespace {
 using namespace flint;
@@ -24,6 +25,38 @@ std::unique_ptr<Core> core;
 // Keep the exact painted scene until the owner reports presentation or renders again.
 FlintRender::Scene scene;
 bool awaitingFrame = false;
+std::string chooserJson;
+
+std::string jsonString(std::string_view value) {
+    constexpr char hex[] = "0123456789abcdef";
+    std::string out = "\"";
+    for (unsigned char c : value) {
+        if (c < 32) {
+            out += "\\u00";
+            out += hex[c >> 4];
+            out += hex[c & 15];
+        } else {
+            if (c == '"' || c == '\\')
+                out += '\\';
+            out += char(c);
+        }
+    }
+    return out + '"';
+}
+
+void captureChooser() {
+    const auto state = core->clockChooserState();
+    if (!state)
+        return;
+    const auto id = state->target.substr(0, state->target.find('/'));
+    chooserJson = "{\"id\":" + jsonString(id) + ",\"name\":" + jsonString(state->name) +
+        ",\"index\":" + std::to_string(state->index) + ",\"count\":" + std::to_string(state->count) +
+        ",\"selected\":" + (state->selected ? "true" : "false") +
+        ",\"action\":" + (state->done ? "\"done\"" : "\"apply\"") +
+        ",\"preview\":" + (state->preview ? "true" : "false") +
+        ",\"error\":" + (state->error.empty() ? "null" : jsonString(state->error)) + "}";
+}
+
 uint16_t pixels[280 * 240];
 int currentFace = 0, currentLocale = -1, currentOffset = -1000;
 
@@ -126,6 +159,10 @@ extern "C" EMSCRIPTEN_KEEPALIVE const char *spark_foreground() {
     return core->runtime().manifest().id.c_str();
 }
 
+extern "C" EMSCRIPTEN_KEEPALIVE const char *spark_chooser() {
+    return chooserJson.empty() ? nullptr : chooserJson.c_str();
+}
+
 extern "C" EMSCRIPTEN_KEEPALIVE int spark_alarm() {
     return core->alarmRinging();
 }
@@ -148,6 +185,7 @@ extern "C" EMSCRIPTEN_KEEPALIVE int spark_ack(int presented, double elapsed) {
 
 extern "C" EMSCRIPTEN_KEEPALIVE double spark_render(int face, double milliseconds, double elapsed,
     int offset, int russian, int input, int x, int y, int interactive) {
+    chooserJson.clear();
     constexpr InputKind kinds[] = {InputKind::touch_down, InputKind::touch_move,
         InputKind::touch_up, InputKind::touch_cancel, InputKind::focus_lost,
         InputKind::focus_gained};
@@ -224,6 +262,8 @@ extern "C" EMSCRIPTEN_KEEPALIVE double spark_render(int face, double millisecond
         return -7;
     FlintRender::Canvas canvas(pixels, scene.width, scene.height);
     core->paint(scene, canvas);
+    if (interactive)
+        captureChooser();
     awaitingFrame = core->frameAcknowledgementPending();
     const auto wake = core->nextWake();
     if (wake == UINT64_MAX)
@@ -266,6 +306,7 @@ int main(int argc, char **argv) {
             return 1;
         std::cout << uint64_t(wake) << ' ' << spark_face() << ' ' << spark_foreground()
                   << ' ' << spark_pending() << ' ' << spark_alarm() << '\n';
+        std::cout << (spark_chooser() ? spark_chooser() : "null") << '\n';
         std::cout.write(reinterpret_cast<const char *>(pixels), sizeof(pixels));
     }
     return std::cin.eof() && std::cout.good() ? 0 : 1;

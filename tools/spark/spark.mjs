@@ -116,6 +116,8 @@ export async function createSpark(monotonic = () => performance.now()) {
         previousId = foreground === activeId ? activeId : undefined;
         const result = {rgba, nextWakeMs, activeId, foreground};
         if (demo) {
+            const chooser = core._spark_chooser();
+            result.chooser = chooser ? JSON.parse(core.UTF8ToString(chooser)) : null;
             // Identity binds the token to this instance and this exact draw.
             if (focused && core._spark_pending()) pending = Object.freeze({});
             result.acknowledgement = pending;
