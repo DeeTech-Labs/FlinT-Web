@@ -11,13 +11,14 @@ function guideResults(guides, query) {
   const results = [];
   for (const guide of guides) {
     const title = normalizeGuide(guide.title);
+    const titleMatch = title.includes(phrase);
     let best;
-    for (const [heading, text] of guide.sections) {
+    for (const [heading, text, target] of guide.sections) {
       const section = normalizeGuide(heading);
       const content = normalizeGuide(text);
       const labels = title + " " + section;
       if (!terms.every(term => labels.includes(term) || content.includes(term))) continue;
-      const score = (title === phrase ? 100 : title.includes(phrase) ? 50 : 0)
+      const score = (title === phrase ? 100 : titleMatch ? 50 : 0)
         + (section.includes(phrase) ? 30 : 0) + (content.includes(phrase) ? 10 : 0)
         + terms.filter(term => labels.includes(term)).length;
       if (best && score <= best.score) continue;
@@ -31,7 +32,13 @@ function guideResults(guides, query) {
       }
       const excerpt = (start ? "…" : "") + text.slice(start, start + 200)
         + (text.length > start + 200 ? "…" : "");
-      best = { title: guide.title, url: guide.url, heading, excerpt, score };
+      best = {
+        title: guide.title,
+        url: titleMatch ? guide.url : guide.url + target,
+        heading: titleMatch ? "" : heading,
+        excerpt, score,
+      };
+      if (titleMatch) break;
     }
     if (best) results.push(best);
   }

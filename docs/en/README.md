@@ -40,7 +40,7 @@ Try the example Spark screens on the [home page](https://flint.deetech.ru/). The
 
 ## Ignite documentation search
 
-On the [developer portal](https://flint.deetech.ru/ignite.html#guide-search), enter a title, term or function such as `ignite.read`. Search runs locally on headings and text in the selected language. Switching RU/EN keeps the query. Enter focuses the first result, Tab advances to the next and Escape clears the search. Each link opens the guide at the exact SDK commit pinned in Downloads on GitHub.
+On the [developer portal](https://flint.deetech.ru/ignite.html#guide-search), enter a title, term or function such as `ignite.read`. Search runs locally on headings and text in the selected language. Switching RU/EN keeps the query. Enter focuses the first result, Tab advances to the next and Escape clears the search. Links open the matching section on GitHub at the SDK commit pinned in Downloads. Repeated or formatted headings open at the exact Markdown source line. Title matches open at the top of the guide.
 
 Run `python3 tools/guide_index.py --checkouts-root ..` with the parent directory of the three tagged checkouts. It builds `guides.data.js` from the pinned Markdown files in `docs/ru` and `docs/en`. Pages transfers the generated index with the site.
 

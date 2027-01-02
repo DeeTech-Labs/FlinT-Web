@@ -2,6 +2,7 @@
 import json
 import tempfile
 import unittest
+from urllib.parse import unquote
 from pathlib import Path
 from unittest.mock import patch
 
@@ -20,7 +21,8 @@ ignite doctor --json
 ```"""
         doc = guides.document(source, 'docs/ru/Мой проект#.md', 'b' * 40)
         self.assertEqual(doc['title'], 'Первый проект')
-        self.assertEqual(doc['sections'], [['Сборка', 'Выполни команду проверки. # Shell comment ignite doctor --json']])
+        self.assertEqual(doc['sections'][0][:2], ['Сборка', 'Выполни команду проверки. # Shell comment ignite doctor --json'])
+        self.assertEqual(unquote(doc['sections'][0][2]), '#сборка')
         self.assertIn('/blob/' + 'b' * 40 + '/docs/ru/', doc['url'])
         self.assertTrue(doc['url'].endswith('%23.md'))
         self.assertNotIn(' ', doc['url'])
@@ -43,7 +45,7 @@ ignite doctor --json
             with (patch.object(guides, 'selected', return_value=('0.12.1-preview.4', pins)) as selected,
                   patch.object(guides, 'validate_preview') as validate,
                   patch.object(guides, 'git', side_effect=entries + [entries[0], '']),
-                  patch.object(guides, 'read', return_value='# API\nignite.read') as read):
+                  patch.object(guides, 'read_markdown', return_value='# API\nignite.read') as read):
                 guides.build(root, root)
                 repos = {name: root / folder for name, folder in guides.PATHS.items()}
                 selected.assert_called_once_with('pinned', repos)
@@ -61,3 +63,34 @@ ignite doctor --json
                 with self.assertRaisesRegex(ValueError, 'docs/en'):
                     guides.build(root, root)
                 self.assertEqual(output.read_text(), snapshot)
+
+    def test_duplicate_and_formatted_headings_use_exact_source_lines(self):
+        source = """
+# Guide
+Intro
+## Сеть
+А
+~~~sh
+## Fake
+~~~
+## СЕТЬ
+Б
+### `ignite.read` and **time**
+Details
+## [Link](file.md)
+Text
+## Guide
+Same as title
+## Reads and timers
+Details"""
+        sections = guides.document(source, 'docs/en/API.md', 'b' * 40)['sections']
+        self.assertEqual([target for _, _, target in sections], [
+            '', '?plain=1#L4', '?plain=1#L9', '?plain=1#L11', '?plain=1#L13',
+            '?plain=1#L15', '#reads-and-timers'])
+        self.assertEqual(sections[3][0], 'ignite.read and time')
+        self.assertEqual(sections[4][0], 'Link')
+
+    def test_read_preserves_leading_blank_lines(self):
+        with patch.object(guides.subprocess, 'check_output', return_value='\n\n# Guide\n') as run:
+            self.assertEqual(guides.read_markdown('sdk', 'a' * 40, 'docs/en/G.md'), '\n\n# Guide\n')
+            self.assertEqual(run.call_args.args[0][-1], 'a' * 40 + ':docs/en/G.md')

@@ -2,10 +2,12 @@
 import argparse
 import json
 import re
+import subprocess
+from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 
-from compatibility import PATHS, PROJECTS, ROOT, git, read, validate_preview
+from compatibility import PATHS, PROJECTS, ROOT, git, validate_preview
 from source_previews import selected
 
 
@@ -14,11 +16,24 @@ def plain(text):
     return ' '.join(text.replace('`', '').replace('**', '').split())
 
 
+def read_markdown(repo, revision, path):
+    # Preserve leading blank lines for GitHub's one-based source permalinks.
+    return subprocess.check_output(
+        ['git', '-C', str(repo), 'cat-file', 'blob', f'{revision}:{path}'], encoding='utf-8')
+
+
+def section_slug(text):
+    return re.sub(r'[^a-zа-яё0-9 -]', '', plain(text).lower()).replace(' ', '-')
+
+
 def document(markdown, path, revision):
     title = heading = fence = ''
     sections = []
     lines = []
-    for line in markdown.splitlines():
+    heading_line = 0
+    slugs = Counter()
+    source = markdown.split('\n')
+    for number, line in enumerate(source, 1):
         marker = re.match(r'^ {0,3}(`{3,}|~{3,})', line)
         if marker and (not fence or marker[1].startswith(fence)):
             fence = '' if fence else marker[1]
@@ -26,12 +41,15 @@ def document(markdown, path, revision):
         header = not fence and re.match(r'^ {0,3}(#{1,6})\s+(.+)', line)
         if header:
             if lines or heading:
-                sections.append([heading, ' '.join(lines)])
+                sections.append([heading, ' '.join(lines), heading_line])
             lines = []
+            label = re.sub(r'\s+#+\s*$', '', header[2]).strip()
+            slugs[section_slug(label)] += 1
             if not title:
-                title = plain(header[2])
+                title = plain(label)
             else:
-                heading = plain(header[2])
+                heading = plain(label)
+                heading_line = number
             continue
         if not fence and (line.startswith('<!--') or re.fullmatch(r'[ |:-]+', line)
                           or re.fullmatch(r'\[.+\]\(.+\)( · \[.+\]\(.+\))+', line)):
@@ -42,9 +60,22 @@ def document(markdown, path, revision):
         if value:
             lines.append(value)
     if lines or heading:
-        sections.append([heading, ' '.join(lines)])
+        sections.append([heading, ' '.join(lines), heading_line])
     if not title or not sections:
         raise ValueError(f'Missing guide title or content: {path}')
+    # Use rendered anchors only for unambiguous plain headings. Markdown,
+    # duplicate slugs and generated numeric suffixes can change GitHub IDs.
+    for section in sections:
+        heading, _, number = section
+        slug = section_slug(heading)
+        if not number:
+            section[2] = ''
+        elif (slugs[slug] == 1 and not re.search(r'-[0-9]+$', slug)
+              and re.fullmatch(r' {0,3}#{1,6} [A-Za-zА-Яа-яЁё0-9 -]+', source[number - 1])
+              and '  ' not in source[number - 1].strip()):
+            section[2] = '#' + quote(slug)
+        else:
+            section[2] = f'?plain=1#L{number}'
     url = f'https://github.com/DeeTech-Labs/{PROJECTS["SDK"]}/blob/{revision}/{quote(path)}'
     return dict(title=title, url=url, sections=sections)
 
@@ -65,7 +96,7 @@ def build(checkouts_root, root=ROOT):
             mode, path = entry.split('\t', 1)
             if not mode.startswith('100') or not path.startswith(folder):
                 raise ValueError(f'Expected regular guide: {path}')
-            guides.append(document(read(sdk, revision, path), path, revision))
+            guides.append(document(read_markdown(sdk, revision, path), path, revision))
         if not guides:
             raise ValueError(f'Missing SDK guides under {folder}')
         index[lang] = guides
