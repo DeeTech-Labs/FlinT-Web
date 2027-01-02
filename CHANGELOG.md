@@ -32,6 +32,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Keep the keyboard focus outline clear of highlighted text below each documentation search result.
 - Keep the package version and close button visible without covering the Store description or installation steps while scrolling.
 
 - Closing Ignite Store cards with × or Escape now restores the catalog history entry. One Back returns to the previous page after browsing multiple packages.
