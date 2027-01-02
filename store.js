@@ -2,7 +2,7 @@
 
 const descriptions = {
   "flint.calculator": ["Калькулятор", "Decimal arithmetic with up to five fractional digits. Operations run left to right.", "Десятичные дроби до пяти знаков после точки. Действия выполняются слева направо."],
-  "flint.world-clock": ["Мировое время", "Compare local time with up to three saved UTC offsets. Tap + Add, set the offset in hours and minutes, then tap Save. Adjust offsets manually for daylight saving time.", "Смотри местное время и добавь до трёх часовых поясов. Нажми «+ Добавить», задай смещение от UTC в часах и минутах и нажми «Сохранить». При переходе на летнее или зимнее время меняй смещение вручную."],
+  "flint.world-clock": ["Мировое время", "Compare local time with up to three saved UTC offsets. Tap + Add, set the offset in hours and minutes, then tap Save. Adjust offsets manually for daylight saving time.", "Сравни местное время с показаниями для трёх сохранённых смещений UTC. Нажми «+ Добавить», задай смещение от UTC в часах и минутах и нажми «Сохранить». При переходе на летнее или зимнее время меняй смещение вручную."],
   "flint.timer": ["Таймер", "Set a countdown from 00:01 to 99:59 and repeat intervals. Keep Timer open until it ends.", "Обратный отсчёт от 00:01 до 99:59 с повтором. Оставь таймер открытым до конца отсчёта."],
   "flint.stopwatch": ["Секундомер", "Record up to eight laps. Pause and save one result to open it again later.", "Запиши до восьми кругов. На паузе можно сохранить один результат для следующего запуска."],
   "flint.calendar": ["Календарь", "Browse months and jump back to today. The separate Events app saves events locally without notifications or alarms.", "Листай месяцы и возвращайся к сегодняшней дате. Встроенное приложение «События» сохраняет записи на часах без уведомлений и сигналов."],
@@ -31,6 +31,24 @@ function readSaved(value) {
     if (Array.isArray(ids)) return new Set(ids.filter(id => typeof id === "string"));
   } catch { /* A damaged entry can be replaced on the next save. */ }
   return new Set();
+}
+
+function openCard(event, history, showPackage) {
+  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+      event.shiftKey || event.altKey) return;
+  const link = event.currentTarget;
+  history.pushState({ flintStoreCard: link.hash }, "", link.href);
+  event.preventDefault();
+  showPackage();
+}
+
+function closeCard(history, location) {
+  if (history.state?.flintStoreCard === location.hash) {
+    history.back();
+  } else {
+    // A shared URL has no known catalog entry to return to.
+    history.replaceState(history.state, "", location.href.split("#")[0]);
+  }
 }
 
 function startStore(data) {
@@ -77,6 +95,7 @@ function startStore(data) {
   function card(pkg) {
     const article = element("article");
     const open = link("", "#" + pkg.id);
+    open.addEventListener("click", event => openCard(event, history, showPackage));
     const preview = element("div", "", "store-shot");
     preview.append(image(pkg));
     open.append(preview, element("h2", name(pkg)), element("span", type(pkg) + " · v" + pkg.version));
@@ -182,7 +201,7 @@ function startStore(data) {
   window.addEventListener("hashchange", showPackage);
   dialog.addEventListener("close", () => {
     if (!dialog.open && data.packages.some(pkg => "#" + pkg.id === location.hash)) {
-      history.replaceState(null, "", location.href.split("#")[0]);
+      closeCard(history, location);
     }
   });
   document.querySelector("#language").addEventListener("click", localize);
@@ -195,6 +214,6 @@ function startStore(data) {
   localize();
 }
 
-if (typeof module !== "undefined") module.exports = { matchesPackage, readSaved };
+if (typeof module !== "undefined") module.exports = { matchesPackage, readSaved, openCard, closeCard };
 else if (globalThis.flintStore?.packages?.length) startStore(globalThis.flintStore);
 else document.querySelector("#unavailable").hidden = false;

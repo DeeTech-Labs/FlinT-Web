@@ -28,6 +28,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Closing Ignite Store cards with × or Escape now restores the catalog history entry. One Back returns to the previous page after browsing multiple packages.
 - Renamed the USB and Bluetooth section on the OS page in both languages to distinguish it from the Events calendar on Spark.
 - Fixed direct links to filtered products and their headings in Downloads, including percent-encoded fragments.
 - Corrected the English and Russian Flare setup steps for USB and Bluetooth, installing and viewing simulator apps, assigning a watchface and testing temperature access. Fixed the Russian GitHub link label.

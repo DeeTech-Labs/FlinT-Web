@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { matchesPackage, readSaved } = require("../store.js");
+const { matchesPackage, readSaved, openCard, closeCard } = require("../store.js");
 
 const timer = { id: "flint.timer", type: "app", name: "Timer", publisher: "deetech", authors: ["deexsed"] };
 const orbit = { id: "flint.face.orbit", type: "watchface", name: "Orbit", publisher: "deetech", authors: ["deexsed"] };
@@ -55,5 +55,51 @@ test("World Clock is searchable in both languages under Apps", () => {
   for (const query of ["мировое время", "World clock offsets", "flint.world-clock"]) {
     assert.equal(matchesPackage(clock, "app", query, saved), true);
     assert.equal(matchesPackage(clock, "watchface", query, saved), false);
+  }
+});
+
+test("closing several cards leaves Home one Back away and preserves Forward", () => {
+  const catalog = new URL("https://flint.deetech.ru/store.html?q=1#main");
+  const entries = [{ url: new URL("/", catalog) }, { url: catalog, state: { tab: 2 } }];
+  let index = 1;
+  const history = {
+    get state() { return entries[index].state; },
+    pushState(state, title, href) {
+      entries.splice(index + 1, entries.length, { state, url: new URL(href) });
+      index++;
+    },
+    back() { index--; },
+    forward() { index++; },
+  };
+  for (const pkg of [timer, orbit, timer]) {
+    const currentTarget = new URL("#" + pkg.id, catalog);
+    let prevented = false;
+    let opened = false;
+    openCard({ currentTarget, button: 0, preventDefault() { prevented = true; } },
+      history, () => { opened = true; });
+    assert.ok(prevented && opened);
+    assert.equal(entries[index].url.href, currentTarget.href);
+    closeCard(history, entries[index].url);
+    assert.equal(entries[index].url, catalog);
+    assert.deepEqual(history.state, { tab: 2 });
+  }
+  history.back();
+  assert.equal(entries[index].url.pathname, "/");
+  history.forward();
+  history.forward();
+  assert.equal(entries[index].url.hash, "#flint.timer");
+});
+
+test("direct package URLs close in place and keep the query and unrelated state", () => {
+  const url = new URL("https://flint.deetech.ru/store.html?q=timer#flint.timer");
+  const state = { tab: 2 };
+  let replacement;
+  closeCard({ state, replaceState(...args) { replacement = args; } }, url);
+  assert.deepEqual(replacement, [state, "", "https://flint.deetech.ru/store.html?q=timer"]);
+});
+
+test("modified, secondary and cancelled clicks retain native link behaviour", () => {
+  for (const option of ["ctrlKey", "metaKey", "shiftKey", "altKey", "defaultPrevented", "button"]) {
+    openCard({ button: 0, [option]: 1, preventDefault: assert.fail }, { pushState: assert.fail }, assert.fail);
   }
 });
