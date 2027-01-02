@@ -68,12 +68,12 @@ class StoreMetadataTests(unittest.TestCase):
     def test_world_clock_version_must_match_even_with_identical_capabilities(self):
         manifest, info = fixture('world-clock')
         self.assertEqual(info['required_capabilities'], 71875)
-        for version in (2, 3):
+        for version in (2, 3, 4):
             manifest['version'] = version
             info['version'] = version
             item = store.metadata('world-clock', manifest, info, DATA, SHA)
             self.assertEqual(item['version'], version)
-            info['version'] = 2 if version == 3 else 3
+            info['version'] = 3 if version != 3 else 2
             with self.assertRaisesRegex(ValueError, 'Unexpected Spark package: world-clock'):
                 store.metadata('world-clock', manifest, info, DATA, SHA)
 
