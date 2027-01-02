@@ -6,6 +6,8 @@ const { createHash } = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 
+const { validCapabilities } = require("../store.js");
+
 const root = path.resolve(__dirname, "..");
 const read = name => fs.readFileSync(path.join(root, name));
 const checksums = JSON.parse(read("build/store-checksums.json").toString("utf8"));
@@ -43,6 +45,7 @@ const expectedIds = new Set([
 const ids = new Set();
 for (const item of catalog.packages) {
   assert(expectedIds.has(item.id), "Unexpected package " + item.id);
+  assert(validCapabilities(item), "Invalid required_capabilities for " + item.id);
   assert(!ids.has(item.id), "Duplicate " + item.id);
   ids.add(item.id);
   assert(item.authors.length && item.authors.every(name => name.trim()));

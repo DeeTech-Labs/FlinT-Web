@@ -21,7 +21,8 @@ def fixture(project='calculator'):
     component = dict(id='main', type='watchface' if face else 'app',
                      permissions=['ui.render', 'system.locale.read', 'ui.resources'])
     manifest = dict(identity, components=[component])
-    info = dict(identity, contract_revision=0x20261115, runtime_compatible=True,
+    info = dict(identity, required_capabilities=71875 if project == 'world-clock' else 6339,
+                contract_revision=0x20261115, runtime_compatible=True,
                 package_bytes=len(DATA), components=[dict(id='main', type=2 if face else 1)],
                 permissions=[dict(id=k, scope='') for k in reversed(component['permissions'])])
     return manifest, info
@@ -55,6 +56,27 @@ class StoreMetadataTests(unittest.TestCase):
             manifest['id'] = info['id'] = 'flint.' + project.replace('-', '.')
             with self.subTest(project=project), self.assertRaises(ValueError):
                 store.metadata(project, manifest, info, DATA, SHA)
+
+    def test_required_capabilities_from_validator(self):
+        for project, mask in [('world-clock', 71875), ('timer', 6337), ('face-orbit', 195)]:
+            manifest, info = fixture(project)
+            info['required_capabilities'] = mask
+            item = store.metadata(project, manifest, info, DATA, SHA)
+            self.assertEqual(item['required_capabilities'], mask)
+
+    def test_reject_invalid_capabilities(self):
+        for project in ('timer', 'face-orbit', 'world-clock'):
+            manifest, info = fixture(project)
+            del info['required_capabilities']
+            with self.assertRaisesRegex(ValueError, 'required_capabilities'):
+                store.metadata(project, manifest, info, DATA, SHA)
+            for mask in (None, True, '71875', 1.5, -1, 2**53):
+                with self.subTest(project=project, mask=mask), self.assertRaisesRegex(ValueError, 'required_capabilities'):
+                    store.metadata(project, manifest, dict(info, required_capabilities=mask), DATA, SHA)
+        manifest, info = fixture('world-clock')
+        info['required_capabilities'] = 6339
+        with self.assertRaisesRegex(ValueError, 'required_capabilities'):
+            store.metadata('world-clock', manifest, info, DATA, SHA)
 
     def test_metadata_describes_downloaded_bytes(self):
         manifest, info = fixture()

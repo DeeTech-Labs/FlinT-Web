@@ -34,6 +34,24 @@ function readSaved(value) {
   return new Set();
 }
 
+const CAP_TOUCH_BOUNDS = 65536;
+
+function hasTouchBounds(pkg) {
+  return (pkg.required_capabilities & CAP_TOUCH_BOUNDS) !== 0;
+}
+
+function validCapabilities(pkg) {
+  return Number.isSafeInteger(pkg.required_capabilities) && pkg.required_capabilities >= 0 &&
+    (pkg.id !== "flint.world-clock" || hasTouchBounds(pkg));
+}
+
+function updateNotice(pkg, version, lang) {
+  if (pkg.type !== "app" || !hasTouchBounds(pkg)) return "";
+  return lang === "ru"
+    ? `Если Ignite Hub сообщает, что часы не отслеживают выход пальца за границы кнопки, обнови FlinT OS и подключись заново. Версия ОС для этой подборки — ${version}.`
+    : `If Ignite Hub says the watch cannot track a finger sliding off a button, update FlinT OS and reconnect. This collection uses ${version}.`;
+}
+
 function openCard(event, history, showPackage) {
   if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
       event.shiftKey || event.altKey) return;
@@ -155,6 +173,8 @@ function startStore(data) {
     const info = element("div");
     info.append(element("p", type(pkg) + " · v" + pkg.version, "eyebrow"), title,
       element("p", text(description[1], description[2])), download);
+    const notice = updateNotice(pkg, data.version, language());
+    if (notice) info.insertBefore(element("p", notice), download);
     const head = element("div", "", "package-head");
     head.append(visual, info);
     const fields = element("dl");
@@ -215,6 +235,6 @@ function startStore(data) {
   localize();
 }
 
-if (typeof module !== "undefined") module.exports = { matchesPackage, readSaved, openCard, closeCard };
+if (typeof module !== "undefined") module.exports = { matchesPackage, readSaved, openCard, closeCard, validCapabilities, updateNotice };
 else if (globalThis.flintStore?.packages?.length) startStore(globalThis.flintStore);
 else document.querySelector("#unavailable").hidden = false;
